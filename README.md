@@ -32,4 +32,6 @@ O SQL das tabelas está em `supabase/migrations/`.
 
 ## Deploy
 
-Importe o repositório na Vercel, defina as duas variáveis acima e publique. Para permitir a criação de contas, mantenha o cadastro por e-mail e a confirmação de e-mail habilitados no Supabase Auth. Em URL Configuration, configure a URL do site e autorize a página inicial de produção como destino dos links de confirmação. Para receber cadastros públicos, configure um SMTP que entregue mensagens aos usuários externos.
+Importe o repositório na Vercel, defina as duas variáveis acima e publique. O cadastro por e-mail está habilitado com a confirmação de e-mail temporariamente desativada no Supabase Auth. O cadastro inicia uma sessão diretamente. O endereço informado não comprova identidade. Não o use para autorizar acesso a dados de terceiros.
+
+Para reativar a confirmação, configure o SMTP e as URLs de produção no Supabase Auth, valide a entrega e ative Confirm Email. A opção vale para todo o projeto. A recuperação de senha continua dependendo de e-mail.

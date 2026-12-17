@@ -236,7 +236,7 @@ function Login() {
         } else if (!data.session) {
           mudarModo(false);
           setAviso(
-            "Check your inbox for a confirmation link before signing in. If you already have an account, sign in or reset your password.",
+            "No session was started. Check your inbox for any instructions or sign in if you already have an account.",
           );
         }
       } else {
@@ -271,7 +271,7 @@ function Login() {
         <h1>{criando ? "Create account" : "Welcome back"}</h1>
         <p className="text-muted text-sm">
           {criando
-            ? "We’ll email you a link to confirm your account."
+            ? "Create your account and start writing right away."
             : "Sign in to continue your study."}
         </p>
         <label
