@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -424,7 +425,7 @@ export default function Hoje() {
           {lidos && notas && (
             <>
               <section className="journey">
-                <div className="hills">
+                <AnimatedLandscape variant="hills">
                   <p>
                     <Icon nome="livro" />
                     {proximo ? "Continue reading" : "Reading complete"}
@@ -441,7 +442,7 @@ export default function Hoje() {
                       Bible <Icon nome="seta" />
                     </Link>
                   )}
-                </div>
+                </AnimatedLandscape>
                 <div className="progress">
                   <p>
                     {lidosN} of {TOTAL_CAPITULOS.toLocaleString("en-US")}{" "}

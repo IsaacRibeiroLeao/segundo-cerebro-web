@@ -700,7 +700,7 @@ button:not(:disabled) {
   overflow: hidden;
 }
 .hills {
-  background: #e0ebe2 url(/hills.svg) center bottom/cover;
+  background: linear-gradient(175deg, #dceae2, #fff0cf 62%, #d5e2d7);
   color: #173f35;
   aspect-ratio: 1.8;
   padding: 22px;
@@ -813,9 +813,6 @@ progress::-webkit-progress-value {
   }
   .reading {
     grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
-  }
-  .hills {
-    background-size: 100% 100%;
   }
 }
 @media (max-width: 767px) {
@@ -1477,11 +1474,13 @@ progress::-webkit-progress-value {
   stroke: var(--ink);
   stroke-width: 4px;
 }
-/* The sky and the landscape move independently from the form. */
-.landscape.dawn {
+/* Keep the animation behind the text and controls. */
+.dawn {
   isolation: isolate;
   position: relative;
   overflow: hidden;
+}
+.landscape.dawn {
   background: linear-gradient(
     175deg,
     #c5dfda,
@@ -1789,5 +1788,78 @@ main > div > .home-screen {
     font-size: 11px;
     gap: 4px;
     padding-inline: 6px;
+  }
+}
+
+.hills.dawn {
+  width: 100%;
+  container-type: inline-size;
+}
+.hills .forest {
+  height: 96%;
+}
+.hills .sunrise {
+  width: 16%;
+  left: 68%;
+  bottom: 42%;
+  box-shadow: 0 0 36px 12px #fff4c57a;
+  animation-delay: -6s;
+}
+.hills .mist {
+  inset: 51% -55% 10%;
+}
+.hills .flock {
+  top: 29%;
+  width: 24%;
+  height: 14%;
+  animation: reading-flight 17s linear -5s infinite;
+}
+@keyframes reading-flight {
+  0% {
+    transform: translate(192%, 8%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(316%, -55%);
+  }
+  100% {
+    transform: translate(425%, -35%);
+  }
+}
+.hills .motion-control {
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+  width: 36px;
+  height: 36px;
+}
+.hills a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.hills a svg {
+  flex: none;
+}
+@container (max-width:360px) {
+  .hills .flock {
+    top: 14%;
+  }
+  .hills a {
+    font-size: clamp(21px, 9cqw, 27px);
+    margin-top: 10px;
+  }
+  .hills .forest {
+    height: 82%;
+  }
+  .hills .sunrise {
+    bottom: 35%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hills .flock {
+    left: 55%;
   }
 }
