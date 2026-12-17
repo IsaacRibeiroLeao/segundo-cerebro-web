@@ -32,4 +32,4 @@ O SQL das tabelas está em `supabase/migrations/`.
 
 ## Deploy
 
-Importe o repositório na Vercel, defina as duas variáveis acima e publique. Depois do primeiro cadastro, desative novos cadastros em Supabase → Authentication → Sign In / Providers → Email → "Allow new users to sign up".
+Importe o repositório na Vercel, defina as duas variáveis acima e publique. Para permitir a criação de contas, mantenha o cadastro por e-mail e a confirmação de e-mail habilitados no Supabase Auth. Em URL Configuration, configure a URL do site e autorize a página inicial de produção como destino dos links de confirmação. Para receber cadastros públicos, configure um SMTP que entregue mensagens aos usuários externos.
