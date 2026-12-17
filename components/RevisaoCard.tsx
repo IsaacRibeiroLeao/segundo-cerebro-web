@@ -64,7 +64,7 @@ export function RevisaoCard() {
         </div>
       ) : (
         <div className="mt-3">
-          <p className="text-sm text-muted">A summary of what the Lord has been saying to you over the last 7 days, with themes, passages and a question for next week.</p>
+          <p className="text-sm text-muted">Revisit the passages and themes in your notes from the last seven days.</p>
           <button onClick={gerar} className="press btn-accent mt-4 rounded-xl px-4 py-2 text-sm font-medium text-paper">
             Generate review
           </button>

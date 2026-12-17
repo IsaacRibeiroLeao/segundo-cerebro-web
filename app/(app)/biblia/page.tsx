@@ -17,7 +17,10 @@ const RASCUNHO = "sc_rascunho_v1";
 
 function posicaoInicial(): { livro: number; capitulo: number } {
   try {
-    const p = JSON.parse(localStorage.getItem(POS) ?? "null");
+    const query = new URLSearchParams(window.location.search);
+    const p = query.has("livro") && query.has("capitulo")
+      ? { livro: Number(query.get("livro")), capitulo: Number(query.get("capitulo")) }
+      : JSON.parse(localStorage.getItem(POS) ?? "null");
     if (p && Number.isInteger(p.livro) && Number.isInteger(p.capitulo) && p.livro >= 0 && p.livro < CAPITULOS.length && p.capitulo >= 1 && p.capitulo <= CAPITULOS[p.livro]) return p;
   } catch { /* posição ilegível: começa do início */ }
   return { livro: 0, capitulo: 1 };
@@ -119,9 +122,8 @@ export default function Biblia() {
 
   return (
     <div className="pb-28">
-      <h1 className="font-serif text-3xl">Bible</h1>
 
-      <div role="tablist" className="mt-4 inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
+      <div className="reader-tools"><div role="tablist" className="mt-4 inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
         {[["Old Testament", false], ["New Testament", true]].map(([nome, nt]) => (
           <button key={String(nome)} role="tab" aria-selected={novo === nt}
             onClick={() => novo !== nt && setPos({ livro: nt ? PRIMEIRO_NT : 0, capitulo: 1 })}
@@ -144,9 +146,9 @@ export default function Biblia() {
         </div>
       </div>
 
-      <article className="mx-auto mt-8 max-w-prose">
-        <p className="text-center text-xs uppercase tracking-[0.2em] text-muted">{NOMES_LIVROS[pos.livro]}</p>
-        <h2 className="mt-1 text-center font-serif text-5xl text-accent">{pos.capitulo}</h2>
+      </div><div className="reader-grid"><article>
+
+        <h2 className="chapter-title">{NOMES_LIVROS[pos.livro]} {pos.capitulo}</h2>
         {!texto && !erro && <p className="mt-6 text-center text-muted"><Pensando texto="Loading" /></p>}
         {erro && <p className="mt-6 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
         {texto && (
@@ -178,7 +180,7 @@ export default function Biblia() {
           </button>
           {seguinte && <button onClick={() => setPos(seguinte)} className="press rounded-xl border border-line px-5 py-2.5 text-sm hover:bg-accent-soft">Next chapter →</button>}
         </div>
-      </article>
+      </article><div className="study-side">
 
       {selecionados.size > 0 && (
         <div role="toolbar" aria-label="Verse actions" className="anim-fade-up fixed inset-x-3 bottom-[6.25rem] z-20 mx-auto flex max-w-lg flex-wrap items-center justify-center gap-2 rounded-2xl border border-line bg-card px-3 py-3 shadow-xl md:bottom-6">
@@ -228,7 +230,7 @@ export default function Biblia() {
         )}
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer text-muted">Go to a book</summary>
-          <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <ul className="mt-3 grid gap-x-6 gap-y-3">
             {NOMES_LIVROS.map((n, i) => (
               <li key={n}>
                 <button onClick={() => setPos({ livro: i, capitulo: 1 })} className="press block w-full text-left">
@@ -248,7 +250,7 @@ export default function Biblia() {
             ))}
           </ul>
         </details>
-      </section>
+      </section></div></div>
     </div>
   );
 }

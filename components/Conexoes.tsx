@@ -2,9 +2,9 @@ import Link from "next/link";
 import { GRUPO, type Conexao, type GrupoConexao, type Nota } from "@/lib/types";
 
 export const ROTULO_GRUPO: Record<GrupoConexao, { nome: string; cor: string }> = {
-  sentido: { nome: "Sentido", cor: "text-accent" },
-  passagem: { nome: "Passagem", cor: "text-sage" },
-  tema: { nome: "Tema", cor: "text-muted" },
+  sentido: { nome: "Meaning", cor: "text-accent" },
+  passagem: { nome: "Passage", cor: "text-sage" },
+  tema: { nome: "Theme", cor: "text-muted" },
 };
 
 export function conexoesDaNota(id: string, conexoes: Conexao[]) {

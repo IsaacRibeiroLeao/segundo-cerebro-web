@@ -5,7 +5,7 @@ import { conversar, processarNota, prosear, transcrever } from "@/lib/cerebro";
 import { supabase } from "@/lib/supabase";
 import type { Mensagem, Percepcao } from "@/lib/types";
 import { ListaFontes, TextoComCitacoes } from "@/components/Citacoes";
-import Image from "next/image";
+import { Mark } from "@/components/Mark";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { useDitado } from "@/components/useDitado";
@@ -21,7 +21,7 @@ const SUGESTOES = [
 const CHAVE = "sc_chat_v1";
 const CHAVE_PROSA = "sc_prosa_v1";
 const CHAVE_MODO = "sc_chat_modo_v1";
-const ABERTURAS = ["I'm here. What's been on your heart today?", "What have you been thinking about lately?", "Was there something in your reading that stayed with you?"];
+const ABERTURAS = ["Help me reflect on my day.", "I’d like to talk through a concern.", "A passage stayed with me today."];
 
 export default function Conversar() {
   const [modo, setModo] = useState<"conversa" | "notas">("conversa");
@@ -67,7 +67,7 @@ export default function Conversar() {
     } catch {
       /* ignora */
     }
-    fim.current?.scrollIntoView({ behavior: "smooth" });
+    if (msgs.length) fim.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs, modo, carregado]);
 
   function trocarModo(novo: "conversa" | "notas") {
@@ -120,34 +120,33 @@ export default function Conversar() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-10rem)] flex-col md:min-h-[calc(100vh-6rem)]">
-      <div className="flex items-baseline justify-between">
-        <h1 className="font-serif text-3xl">Chat</h1>
+    <div className="chat-room">
+      <div className="chat-reset">
         {msgs.length > 0 && (
           <button onClick={() => setMsgs([])} className="text-sm text-muted hover:text-ink">
             New conversation
           </button>
         )}
       </div>
-      <div role="tablist" className="mt-3 inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
+      <div role="tablist" className="switcher inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
         {([["conversa", "Talk"], ["notas", "Ask my notes"]] as const).map(([k, nome]) => (
           <button key={k} role="tab" aria-selected={modo === k} onClick={() => trocarModo(k)}
             className={`press rounded-xl px-3 py-1.5 transition ${modo === k ? "btn-accent font-medium" : "text-muted"}`}>{nome}</button>
         ))}
       </div>
-      <p className="mt-2 text-muted">{modo === "conversa" ? "Talk like you would with a friend. If I notice something, I'll tell you." : "Think alongside your notes."}</p>
+      <p className="sr-only">{modo === "conversa" ? "Talk like you would with a friend. If I notice something, I'll tell you." : "Think alongside your notes."}</p>
 
-      <div className="mt-6 flex-1 space-y-5">
+      <div className="messages space-y-5">{!msgs.length && <div className="chat-intro"><Mark/><h2>{modo==="conversa"?"What’s on your heart?":"Explore your notes"}</h2></div>}
         {msgs.length === 0 && modo === "conversa" && (
-          <div className="grid gap-2">
+          <div className="prompts">
             {ABERTURAS.map((s) => (
               <button key={s} onClick={() => enviar(s)} className="press lift rounded-2xl border border-line bg-card px-4 py-3 text-left text-sm hover:border-accent/60">{s}</button>
             ))}
-            <p className="mt-2 text-xs text-muted">I listen, remember what you&apos;ve already written and, now and then, offer an insight. It&apos;s a hypothesis to take to prayer; you are the one who discerns.</p>
+            <p className="mt-2 text-xs text-muted">AI can draw on your notes. Consider its suggestions in prayer.</p>
           </div>
         )}
         {msgs.length === 0 && modo === "notas" && (
-          <div className="grid gap-2">
+          <div className="prompts">
             {SUGESTOES.map((s) => (
               <button
                 key={s}
@@ -173,7 +172,7 @@ export default function Conversar() {
             </div>
           ) : (
             <div key={i} className="anim-fade-up flex max-w-[94%] items-end gap-2">
-              <Image src="/logo.png" alt="" width={28} height={28} className="shrink-0 rounded-full" />
+              <span className="shrink-0 text-accent"><Mark/></span>
               <div className="min-w-0 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3 shadow-sm">
                 <TextoComCitacoes texto={m.content} fontes={m.fontes ?? []} />
                 <ListaFontes fontes={(m.fontes ?? []).filter((f) => m.content.includes(`[${f.n}]`))} />
@@ -198,8 +197,8 @@ export default function Conversar() {
         )}
 
         {enviando && (
-          <div className="anim-fade-up flex items-end gap-2" role="status" aria-label="Claude is typing">
-            <Image src="/logo.png" alt="" width={28} height={28} className="shrink-0 rounded-full" />
+          <div className="anim-fade-up flex items-end gap-2" role="status" aria-label="Second Brain is typing">
+            <span className="shrink-0 text-accent"><Mark/></span>
             <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3.5 shadow-sm" aria-hidden="true">
               {[0, 1, 2].map((i) => (
                 <span key={i} className="h-2 w-2 rounded-full bg-accent" style={{ animation: "pulo 1s infinite ease-in-out", animationDelay: `${i * 0.15}s` }} />
@@ -216,7 +215,7 @@ export default function Conversar() {
           e.preventDefault();
           enviar(texto);
         }}
-        className="sticky bottom-20 mt-6 flex gap-2 md:bottom-4"
+        className="composer sticky bottom-20 mt-6 flex gap-2 md:bottom-4"
       >
         {gravador.gravando ? (
           <div className="flex flex-1 items-center justify-between rounded-xl border border-accent bg-card px-4 py-3 shadow-sm">
@@ -230,7 +229,7 @@ export default function Conversar() {
             aria-label="Message"
             onChange={(e) => { setTexto(e.target.value); e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 160)}px`; }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-            placeholder={transcrevendo ? "Transcribing your voice message…" : ditado.ativo ? "Listening… speak now" : modo === "conversa" ? "Tell me what's on your heart… (Shift+Enter for a new line)" : "Ask something about your notes… (Shift+Enter for a new line)"}
+            placeholder={transcrevendo ? "Transcribing your voice message…" : ditado.ativo ? "Listening… speak now" : modo === "conversa" ? "Tell me what's on your heart…" : "Ask something about your notes…"}
             className="flex-1 resize-none rounded-xl border border-line bg-card px-4 py-3 shadow-sm outline-none focus:border-accent"
           />
         )}
@@ -246,7 +245,7 @@ export default function Conversar() {
           <button type="button" onClick={gravador.gravando ? gravador.parar : gravador.iniciar} disabled={enviando || transcrevendo}
             aria-label={gravador.gravando ? "Stop and send voice message" : "Record a voice message"} title={gravador.gravando ? "Stop and send" : "Record a voice message"}
             className={`press self-end rounded-xl px-3 py-3 disabled:opacity-50 ${gravador.gravando ? "btn-accent text-paper" : "border border-line bg-card text-muted"}`}>
-            {gravador.gravando ? <span className="block h-5 w-5 rounded-sm bg-current" /> : <span className="block text-lg leading-5">🎙️</span>}
+            {gravador.gravando ? <span className="block h-5 w-5 rounded-sm bg-current" /> : <svg width="20" height="20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M2 8v4M6 5v10M10 2v16M14 6v8M18 8v4"/></svg>}
           </button>
         )}
         {!gravador.gravando && (

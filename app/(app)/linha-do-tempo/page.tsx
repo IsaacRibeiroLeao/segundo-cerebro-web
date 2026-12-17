@@ -94,14 +94,13 @@ export default function LinhaDoTempo() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl">Notes</h1>
       <ModoNotas atual="tempo" />
-      <p className="mt-1 text-muted">See how each theme has grown over the months.</p>
 
-      <div className="mt-5 inline-flex rounded-xl border border-line bg-card p-1 text-sm">
+
+      <div className="timeline-mode">
         {(["notas", "revisoes"] as const).map((a) => (
           <button key={a} onClick={() => setAba(a)} className={`press rounded-lg px-4 py-1.5 transition-colors ${aba === a ? "bg-accent text-paper" : "text-muted hover:text-ink"}`}>
-            {a === "notas" ? "Notas" : "Reviews"}
+            {a === "notas" ? "Notes" : "Reviews"}
           </button>
         ))}
       </div>
@@ -132,7 +131,7 @@ export default function LinhaDoTempo() {
           {!notas && <p className="mt-8"><Pensando texto="Loading" /></p>}
           {notas && lista.length === 0 && <p className="mt-8 text-center text-muted">No notes in this selection.</p>}
 
-          <div className="relative mt-8 ml-3 border-l border-line pl-6">
+          <div className="chronology relative mt-8 ml-3 border-l border-line pl-6">
             {grupos.map(([mes, itens], gi) => (
               <section key={mes} className="mb-8">
                 <h2 className="anim-fade-up -ml-[34px] mb-4 flex items-center gap-3 font-serif text-lg first-letter:uppercase" style={{ animationDelay: `${gi * 60}ms` }}>

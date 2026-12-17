@@ -36,7 +36,7 @@ const PERIODOS = [
   { id: "30", nome: "30 days", dias: 30 },
   { id: "90", nome: "90 days", dias: 90 },
   { id: "365", nome: "1 year", dias: 365 },
-  { id: "tudo", nome: "Tudo", dias: 0 },
+  { id: "tudo", nome: "All time", dias: 0 },
 ];
 
 function etiqueta(n: Nota) {
@@ -120,9 +120,16 @@ export default function Mapa() {
   const noSel = sel?.tipo === "no" ? porId.get(sel.id) : undefined;
 
   const mostrarRotulos = nos.length <= 36;
-  const w = L / zoom;
-  const h = A / zoom;
-  const viewBox = `${(L - w) / 2} ${(A - h) / 2} ${w} ${h}`;
+  // Keep a small graph readable while reserving room for labels at the edges.
+  const xs = nos.map(n => n.x);
+  const ys = nos.map(n => n.y);
+  const left = nos.length ? Math.min(...xs) : 0;
+  const right = nos.length ? Math.max(...xs) : L;
+  const top = nos.length ? Math.min(...ys) : 0;
+  const bottom = nos.length ? Math.max(...ys) : A;
+  const w = Math.max(455, right - left + 206, (bottom - top + 132) * L / A) / zoom;
+  const h = w * A / L;
+  const viewBox = [(left + right - w) / 2, (top + bottom - h) / 2, w, h].join(" ");
 
   const chip = (ativo: boolean) => `press rounded-full border px-3 py-1 text-sm ${ativo ? "border-accent bg-accent text-paper" : "border-line text-muted hover:text-ink"}`;
 
@@ -135,13 +142,13 @@ export default function Mapa() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl">Map</h1>
-      <p className="mt-1 text-muted">Tap a link to see why the two notes connect.</p>
+      <div className="map-heading"><span>{nos.length} notes · {arestas.length} connections</span><span>Select a note or link to explore it.</span></div>
 
-      <div className="mt-4 space-y-3">
+      <div className="map-tools"><div className="periods">
         <div className="flex flex-wrap gap-2">
           {PERIODOS.map((p) => <button key={p.id} onClick={() => setPeriodo(p.id)} className={chip(periodo === p.id)}>{p.nome}</button>)}
         </div>
+</div><details><summary>Filters{tag ? " · #"+tag : ""}</summary>
         {todasTags.length > 0 && (
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setTag(null)} className={chip(!tag)}>All tags</button>
@@ -161,18 +168,18 @@ export default function Mapa() {
             Connected notes only
           </label>
         </div>
-      </div>
+</details></div>
 
       {erro && <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
       {!notas && <p className="mt-8"><Pensando texto="Building the map" /></p>}
 
       {notas && (
-        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_320px]">
-          <div className="relative overflow-hidden rounded-2xl border border-line bg-card">
+        <div className={noSel||arestaSel?"map-grid selected":"map-grid"}>
+          <div className="graph relative overflow-hidden rounded-2xl border border-line bg-card">
             {nos.length === 0 ? (
               <p className="p-10 text-center text-muted">{notas.length === 0 ? "The map appears once you write your first notes." : "Nothing in this selection."}</p>
             ) : (
-              <svg viewBox={viewBox} className="block h-auto w-full touch-manipulation" role="img" aria-label="Map of connections between your notes" onClick={() => setSel(null)}>
+              <svg viewBox={viewBox} className="block h-auto w-full touch-manipulation" role="group" aria-label="Map of connections between your notes" onClick={() => setSel(null)}>
                 <g>
                   {arestas.map((e) => {
                     const a = porId.get(e.a)!;
@@ -206,7 +213,8 @@ export default function Mapa() {
                     const mostra = mostrarRotulos || vizinhos.has(n.nota.id) || ativo;
                     return (
                       <g key={n.nota.id} transform={`translate(${n.x} ${n.y})`} style={{ opacity: dim ? 0.25 : 1, transition: "opacity .2s" }}
-                        className="cursor-pointer"
+                        className="cursor-pointer" role="button" tabIndex={0} aria-label={n.etiqueta}
+                        onKeyDown={(ev) => { if(ev.key==="Enter"||ev.key===" "){ev.preventDefault(); setSel({tipo:"no", id:n.nota.id});} }}
                         onMouseEnter={() => setHover(n.nota.id)} onMouseLeave={() => setHover(null)}
                         onClick={(ev) => { ev.stopPropagation(); setSel({ tipo: "no", id: n.nota.id }); }}>
                         <g className="anim-pop" style={{ animationDelay: `${Math.min(i, 30) * 25}ms` }}>

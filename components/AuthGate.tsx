@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import Image from "next/image";
+import { Mark } from "./Mark";
 import { supabase } from "@/lib/supabase";
-import { Icon } from "./Icon";
 import { limparDadosLocais } from "@/lib/sessao";
 
 export function AuthGate({ children }: { children: (session: Session) => React.ReactNode }) {
@@ -28,7 +27,7 @@ export function AuthGate({ children }: { children: (session: Session) => React.R
   if (carregando) {
     return (
       <div className="min-h-screen grid place-items-center">
-        <Image src="/logo.png" alt="" width={72} height={72} className="anim-float rounded-2xl" priority />
+        <Mark/>
       </div>
     );
   }
@@ -37,28 +36,7 @@ export function AuthGate({ children }: { children: (session: Session) => React.R
   return <>{children(session)}</>;
 }
 
-const NOS = [
-  { x: 12, y: 18, d: 0 }, { x: 78, y: 12, d: 0.6 }, { x: 90, y: 46, d: 1.2 }, { x: 70, y: 82, d: 0.3 },
-  { x: 24, y: 76, d: 0.9 }, { x: 8, y: 48, d: 1.5 }, { x: 50, y: 92, d: 0.2 },
-];
-const LIGACOES = [[0, 1], [1, 2], [2, 3], [3, 6], [6, 4], [4, 5], [5, 0], [0, 4], [1, 3]];
-
-function FundoNos() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="anim-drift absolute -top-24 -left-20 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
-      <div className="anim-drift-slow absolute -bottom-28 -right-16 h-96 w-96 rounded-full bg-sage/25 blur-3xl" />
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {LIGACOES.map(([a, b], i) => (
-          <line key={i} x1={NOS[a].x} y1={NOS[a].y} x2={NOS[b].x} y2={NOS[b].y} stroke="var(--accent)" strokeOpacity="0.28" strokeWidth="0.25" vectorEffect="non-scaling-stroke" className="anim-line" style={{ animationDelay: `${i * 0.18}s` }} />
-        ))}
-      </svg>
-      {NOS.map((n, i) => (
-        <span key={i} className="anim-node absolute h-2.5 w-2.5 rounded-full bg-sage" style={{ left: `${n.x}%`, top: `${n.y}%`, animationDelay: `${n.d}s` }} />
-      ))}
-    </div>
-  );
-}
+function Landscape(){return <div className="landscape"><div className="brand"><Mark/>Second Brain</div><p>Your Bible study notes,<br/>connected.</p></div>}
 
 const CADASTRO_ABERTO = process.env.NEXT_PUBLIC_CADASTRO === "1";
 
@@ -75,7 +53,7 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
     else aoTerminar();
   }
   return (
-    <main className="grid min-h-screen place-items-center px-5">
+    <main className="auth"><Landscape/>
       <form onSubmit={enviar} className="glass anim-fade-up w-full max-w-sm rounded-3xl p-7">
         <h1 className="font-serif text-2xl">New password</h1>
         <p className="mt-1 text-sm text-muted">Choose the password you&apos;ll use from now on.</p>
@@ -125,30 +103,23 @@ function Login() {
   }
 
   return (
-    <main className="relative min-h-screen grid place-items-center px-5 overflow-hidden">
-      <FundoNos />
+<main className="auth"><Landscape/>
       <form key={tremer} onSubmit={enviar} className={`glass relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}>
-        <div className="flex flex-col items-center text-center">
-          <Image src="/logo.png" alt="" width={84} height={84} priority className="anim-float rounded-[22px] shadow-lg" />
-          <h1 className="mt-5 font-serif text-3xl text-ink anim-fade-up" style={{ animationDelay: "0.1s" }}>Second Brain</h1>
-          <p className="mt-1.5 text-muted anim-fade-up" style={{ animationDelay: "0.18s" }}>Your notes, connected.</p>
-        </div>
-
+<h1>{criando?"Create account":"Welcome back"}</h1>
+<p className="text-muted text-sm">{criando?"Start your Bible study journal.":"Sign in to continue your study."}</p>
         <label className="campo mt-7 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 anim-fade-up" style={{ animationDelay: "0.24s" }}>
-          <Icon nome="hoje" className="h-5 w-5 text-accent shrink-0" />
           <input type="email" required placeholder="Email" aria-label="Email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-transparent outline-none placeholder:text-muted/70" />
         </label>
         <label className="campo mt-3 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 anim-fade-up" style={{ animationDelay: "0.3s" }}>
-          <Icon nome="notas" className="h-5 w-5 text-accent shrink-0" />
           <input type={ver ? "text" : "password"} required minLength={6} placeholder="Password" aria-label="Password" autoComplete={criando ? "new-password" : "current-password"} value={senha} onChange={(e) => setSenha(e.target.value)} className="w-full bg-transparent outline-none placeholder:text-muted/70" />
-          <button type="button" onClick={() => setVer(!ver)} className="text-xs text-muted hover:text-ink press" aria-label={ver ? "Hide password" : "Show password"}>{ver ? "ocultar" : "ver"}</button>
+          <button type="button" onClick={() => setVer(!ver)} className="text-xs text-muted hover:text-ink press" aria-label={ver ? "Hide password" : "Show password"}>{ver ? "Hide" : "Show"}</button>
         </label>
 
         {erro && <p role="alert" className="mt-3 rounded-xl bg-accent-soft p-3 text-sm text-ink anim-fade-in">{erro}</p>}
         {aviso && <p className="mt-3 text-sm text-sage anim-fade-in">{aviso}</p>}
 
         <button disabled={enviando} className="btn-accent press mt-6 w-full rounded-2xl px-4 py-3.5 font-medium text-paper disabled:opacity-60 anim-fade-up" style={{ animationDelay: "0.36s" }}>
-          {enviando ? "Please wait…" : criando ? "Create account" : "Entrar"}
+          {enviando ? "Please wait…" : criando ? "Create account" : "Sign in"}
         </button>
         {!criando && (
           <button type="button" onClick={esqueci} className="mt-4 w-full text-sm text-muted underline-offset-4 hover:underline">Forgot my password</button>

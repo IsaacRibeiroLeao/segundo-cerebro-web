@@ -7,8 +7,8 @@ export function ModoNotas({ atual }: { atual: "lista" | "tempo" }) {
       className={`press rounded-xl px-3 py-1.5 transition ${on ? "btn-accent font-medium" : "text-muted hover:text-ink"}`}>{nome}</Link>
   );
   return (
-    <div className="mt-3 inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
-      {item("/notas", "Lista", atual === "lista")}
+    <div className="switcher inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
+      {item("/notas", "List", atual === "lista")}
       {item("/linha-do-tempo", "Timeline", atual === "tempo")}
     </div>
   );

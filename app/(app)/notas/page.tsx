@@ -12,7 +12,7 @@ import { Icon } from "@/components/Icon";
 import { Passagem } from "@/components/Passagem";
 import { Pensando } from "@/components/Pensando";
 import { ModoNotas } from "@/components/ModoNotas";
-import { Tile } from "@/components/Tile";
+import { passagemPrincipal } from "@/lib/types";
 import { TagsSugeridas } from "@/components/TagsSugeridas";
 import { TextoComCitacoes } from "@/components/Citacoes";
 import { limparCitacoes } from "@/lib/texto";
@@ -101,7 +101,7 @@ function Cartao({
   return (
     <li
       id={nota.id}
-      className={`anim-fade-up lift scroll-mt-6 rounded-2xl border bg-card transition-colors ${destaque ? "border-accent shadow-[0_0_0_3px_var(--accent-soft)]" : "border-line"}`}
+      className={`note-sheet anim-fade-up scroll-mt-6 rounded-2xl border bg-card transition-colors ${destaque ? "border-accent shadow-[0_0_0_3px_var(--accent-soft)]" : "border-line"}`}
       style={{ animationDelay: `${Math.min(indice, 8) * 40}ms` }}
     >
       <button onClick={aoAlternar} aria-expanded={aberta} className="block w-full p-4 text-left">
@@ -328,7 +328,6 @@ export default function Notas() {
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl">Notes</h1>
           <ModoNotas atual="lista" />
         </div>
         <div className="relative">
@@ -345,7 +344,7 @@ export default function Notas() {
         </div>
       </div>
 
-      <div className="relative mt-4">
+      <div className="note-search relative mt-5"><Icon nome="busca" className="absolute left-4 top-4 size-5 text-muted"/>
         <input ref={campoBusca} aria-label="Search notes" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Search by word or by idea…"
           className="w-full rounded-xl border border-line bg-card px-4 py-3 outline-none transition focus:border-accent" />
         {buscando && <span className="absolute right-4 top-3.5 text-xs text-muted">searching…</span>}
@@ -380,16 +379,16 @@ export default function Notas() {
         );
         const sel = visiveis.find((n) => n.id === aberta) ?? visiveis[0];
         return (
-          <div className="mt-5 grid grid-cols-[20rem_1fr] items-start gap-6">
+          <div className="library mt-5 grid grid-cols-[19rem_minmax(0,1fr)] items-start gap-6">
             <ul className="max-h-[calc(100vh-14rem)] space-y-2 overflow-y-auto pr-1">
               {visiveis.map((n) => (
                 <li key={n.id}>
                   <button onClick={() => setAberta(n.id)} aria-current={sel?.id === n.id}
                     className={`press flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${sel?.id === n.id ? "item-ativo border-transparent" : "border-line bg-card hover:border-accent/50"}`}>
-                    <Tile nome="notas" tamanho={34} ativo={sel?.id === n.id} />
+
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs text-muted">{formatarData(n.created_at)}</span>
-                      <span className="line-clamp-2 block font-serif text-sm">{n.conteudo}</span>
+                      <span className="entry-meta"><strong>{passagemPrincipal(n)?.rotulo ?? "Reflection"}</strong>{formatarData(n.created_at)}</span>
+                      <span className="line-clamp-2 text-sm leading-relaxed">{n.conteudo}</span>
                     </span>
                   </button>
                 </li>

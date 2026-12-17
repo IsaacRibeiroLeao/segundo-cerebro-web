@@ -53,23 +53,22 @@ export default function PerfilPage() {
 
   return (
     <div>
-      <h1 className="anim-fade-up font-serif text-3xl md:text-4xl">Profile</h1>
-      <div className="glass anim-fade-up mt-6 flex flex-col items-center rounded-3xl p-7 text-center" style={{ animationDelay: "60ms" }}>
-        <button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label="Change profile photo">
-          <Avatar tamanho={112} className="anim-pop" />
+      <div className="profile-grid" style={{ animationDelay: "60ms" }}>
+        <section className="identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label="Change profile photo">
+          <Avatar tamanho={90} className="anim-pop" />
           <span className="absolute inset-0 grid place-items-center rounded-full bg-ink/45 text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <Icon nome="editar" />
           </span>
         </button>
         <input ref={arquivo} type="file" accept="image/*" hidden onChange={(e) => { trocarFoto(e.target.files?.[0]); e.target.value = ""; }} />
-        <p className="mt-3 text-sm text-muted">{ocupado ? "Saving…" : "Tap the photo to change it"}</p>
+        <h2>{perfil?.nome || "My account"}</h2><p className="mt-3 text-sm text-muted">{ocupado ? "Saving…" : "Tap the photo to change it"}</p>
         {perfil?.avatar && (
           <button onClick={() => salvar({ avatar: null })} className="mt-1 text-xs text-muted underline-offset-4 hover:underline">Remove photo</button>
         )}
 
         <div className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3">
           {[
-            ["Notas", notas ? notas.length : "–"],
+            ["Notes", notas ? notas.length : "–"],
             ["Chapters read", lidos ? lidos.size : "–"],
           ].map(([r, v]) => (
             <div key={r} className="rounded-2xl border border-line bg-card px-3 py-3">
@@ -80,14 +79,14 @@ export default function PerfilPage() {
         </div>
         {desde && <p className="mt-3 text-xs text-muted">Member since {desde}</p>}
 
-        <form onSubmit={guardarNome} className="mt-5 w-full max-w-sm text-left">
-          <label className="text-sm text-muted" htmlFor="nome">What should I call you?</label>
+        </section><form onSubmit={guardarNome} className="mt-5 w-full max-w-sm text-left">
+          <h2>Account details</h2><label className="text-sm text-muted" htmlFor="nome">Display name</label>
           <div className="campo mt-1.5 rounded-2xl border border-line bg-card px-4 py-3">
             <input id="nome" value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder="Your name" className="w-full bg-transparent outline-none" />
           </div>
-          <p className="mt-2 text-xs text-muted">{email}</p>
+          <p className="mt-5 text-sm text-muted">Email</p><p className="mt-1 text-sm">{email}</p>
           <button disabled={ocupado} className="btn-accent press mt-5 w-full rounded-2xl px-4 py-3 font-medium text-paper disabled:opacity-60">
-            {ok ? "Saved ✓" : "Salvar"}
+            {ok ? "Saved ✓" : "Save changes"}
           </button>
         </form>
         {erro && <p role="alert" className="mt-3 text-sm text-red-600 anim-fade-in">{erro}</p>}

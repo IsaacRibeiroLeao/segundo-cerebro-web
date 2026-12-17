@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Your Bible study notes, connected.",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf6ef",
-    theme_color: "#faf6ef",
+    background_color: "#fafbf9",
+    theme_color: "#fafbf9",
     lang: "en",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

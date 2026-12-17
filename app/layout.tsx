@@ -1,31 +1,59 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { RegistrarSW } from "@/components/RegistrarSW";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
+});
+const newsreader = localFont({
+  src: "./fonts/newsreader.woff2",
+  weight: "200 800",
+  variable: "--font-newsreader",
+});
 
 export const metadata: Metadata = {
   title: "Second Brain",
   description: "Your Bible study notes, connected.",
-  appleWebApp: { capable: true, title: "Second Brain", statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: "Second Brain",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf6ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#16130f" },
+    { media: "(prefers-color-scheme: light)", color: "#fafbf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#141c19" },
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${newsreader.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('sc_tema');if(t)document.documentElement.dataset.theme=t==='claro'?'light':'dark'}catch(e){}" }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('sc_tema');if(t)document.documentElement.dataset.theme=t==='claro'?'light':'dark'}catch(e){}",
+          }}
+        />
       </head>
-      <body className="min-h-full">{children}<RegistrarSW /></body>
+      <body className="min-h-full">
+        {children}
+        <RegistrarSW />
+      </body>
     </html>
   );
 }
