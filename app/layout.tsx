@@ -17,6 +17,7 @@ const newsreader = localFont({
 export const metadata: Metadata = {
   title: "Second Brain",
   description: "Your Bible study notes, connected.",
+  icons: { apple: "/icon-192.png" },
   appleWebApp: {
     capable: true,
     title: "Second Brain",
@@ -43,6 +44,23 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Save the one-shot browser prompt even when it fires before hydration. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+          window.addEventListener('beforeinstallprompt', function(event) {
+            if (matchMedia('(width < 768px)').matches) {
+              event.preventDefault();
+              window.scInstall = event;
+            }
+          });
+          window.addEventListener('appinstalled', function() {
+            window.scInstalled = true;
+            delete window.scInstall;
+          });
+        `,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:

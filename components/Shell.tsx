@@ -1,4 +1,5 @@
 "use client";
+import { HomeScreen } from "@/components/HomeScreen";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -77,6 +78,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
         <div className="flex items-center justify-end gap-4 px-5 pt-4 md:hidden">
+          {pathname === "/" && <HomeScreen />}
           <Link href="/notas?busca=1" aria-label="Search notes">
             <Icon nome="busca" />
           </Link>

@@ -5,6 +5,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Second Brain",
     short_name: "Second Brain",
     description: "Your Bible study notes, connected.",
+    id: "/",
+    scope: "/",
     start_url: "/",
     display: "standalone",
     background_color: "#fafbf9",

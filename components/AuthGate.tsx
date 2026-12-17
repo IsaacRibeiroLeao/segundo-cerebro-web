@@ -1,4 +1,5 @@
 "use client";
+import { HomeScreen } from "@/components/HomeScreen";
 
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -379,6 +380,7 @@ function Login() {
             {criando ? "Sign in" : "Create account"}
           </button>
         </div>
+        {!criando && <HomeScreen />}
       </form>
     </main>
   );
