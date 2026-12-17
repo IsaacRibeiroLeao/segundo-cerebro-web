@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { requisitosSenha, senhaValida } from "@/lib/senha";
 import { Mark } from "./Mark";
 import { supabase } from "@/lib/supabase";
 import { limparDadosLocais } from "@/lib/sessao";
@@ -41,9 +42,68 @@ export function AuthGate({
   return <>{children(session)}</>;
 }
 
-function Landscape() {
+function Regras({ senha, confirmar }: { senha: string; confirmar?: string }) {
+  const itens = requisitosSenha(senha);
+  if (confirmar !== undefined)
+    itens.push({
+      label: "Passwords match",
+      ok: !!senha && confirmar === senha,
+    });
   return (
-    <div className="landscape">
+    <ul className="requirements" id="rules" aria-label="Password requirements">
+      {itens.map((item) => (
+        <li key={item.label} data-ok={item.ok}>
+          <span aria-hidden="true">{item.ok ? "✓" : ""}</span>
+          <span className="sr-only">{item.ok ? "Met: " : "Required: "}</span>
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Landscape() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="landscape dawn" data-paused={paused}>
+      <div aria-hidden="true" className="scenery">
+        <div className="sunrise" />
+        <div className="forest" />
+        <div className="mist" />
+        <div className="flock">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <svg
+              key={i}
+              viewBox="0 0 40 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M20 16Q13 7 2 7" />
+              <path d="M20 16Q27 7 38 7" />
+            </svg>
+          ))}
+        </div>
+      </div>
+      <button
+        className="motion-control"
+        type="button"
+        aria-label={paused ? "Play animation" : "Pause animation"}
+        onClick={() => setPaused(!paused)}
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d={paused ? "M5 3L17 10 5 17Z" : "M5 4h3v12H5zM12 4h3v12h-3z"}
+          />
+        </svg>
+      </button>
       <div className="brand">
         <Mark />
         Second Brain
@@ -63,6 +123,7 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
   const [enviando, setEnviando] = useState(false);
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
+    if (!senhaValida(senha)) return;
     setEnviando(true);
     const { error } = await supabase.auth.updateUser({ password: senha });
     setEnviando(false);
@@ -84,7 +145,8 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
           <input
             type="password"
             required
-            minLength={6}
+            minLength={12}
+            aria-describedby="rules"
             aria-label="New password"
             placeholder="New password"
             autoComplete="new-password"
@@ -93,13 +155,14 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
             className="w-full bg-transparent outline-none"
           />
         </div>
+        <Regras senha={senha} />
         {erro && (
           <p role="alert" className="mt-3 text-sm text-red-600">
             {erro}
           </p>
         )}
         <button
-          disabled={enviando}
+          disabled={enviando || !senhaValida(senha)}
           className="btn-accent press mt-5 w-full rounded-2xl px-4 py-3 font-medium text-paper disabled:opacity-60"
         >
           {enviando ? "Saving…" : "Save password"}
@@ -151,6 +214,10 @@ function Login() {
     if (enviando) return;
     setErro(null);
     setAviso(null);
+    if (criando && !senhaValida(senha)) {
+      setErro("Please meet all password requirements.");
+      return;
+    }
     if (criando && senha !== confirmacao) {
       setErro("Passwords do not match. Please check both fields.");
       return;
@@ -197,14 +264,14 @@ function Login() {
     <main className="auth">
       <Landscape />
       <form
-        key={tremer}
+        key={String(criando) + tremer}
         onSubmit={enviar}
         className={`glass relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
       >
         <h1>{criando ? "Create account" : "Welcome back"}</h1>
         <p className="text-muted text-sm">
           {criando
-            ? "Start your Bible study journal."
+            ? "We’ll email you a link to confirm your account."
             : "Sign in to continue your study."}
         </p>
         <label
@@ -229,7 +296,8 @@ function Login() {
           <input
             type={ver ? "text" : "password"}
             required
-            minLength={6}
+            minLength={criando ? 12 : 6}
+            aria-describedby={criando ? "rules" : undefined}
             placeholder="Password"
             aria-label="Password"
             autoComplete={criando ? "new-password" : "current-password"}
@@ -253,7 +321,8 @@ function Login() {
               <input
                 type={ver ? "text" : "password"}
                 required
-                minLength={6}
+                minLength={12}
+                aria-describedby="rules"
                 placeholder="Confirm password"
                 aria-label="Confirm password"
                 autoComplete="new-password"
@@ -262,10 +331,7 @@ function Login() {
                 className="w-full bg-transparent outline-none placeholder:text-muted/70"
               />
             </label>
-            <p className="mt-2 text-sm text-muted">
-              Use at least 6 characters. We’ll send a confirmation link to your
-              email.
-            </p>
+            <Regras senha={senha} confirmar={confirmacao} />
           </>
         )}
 
@@ -284,7 +350,10 @@ function Login() {
         )}
 
         <button
-          disabled={enviando}
+          disabled={
+            enviando ||
+            (criando && (!senhaValida(senha) || senha !== confirmacao))
+          }
           className="btn-accent press mt-6 w-full rounded-2xl px-4 py-3.5 font-medium text-paper disabled:opacity-60 anim-fade-up"
           style={{ animationDelay: "0.36s" }}
         >

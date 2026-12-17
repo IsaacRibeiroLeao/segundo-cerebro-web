@@ -1465,6 +1465,234 @@ progress::-webkit-progress-value {
     padding-inline: 7px !important;
   }
 }
-@media(max-width:767px){.graph text[y]{font-size:17px}}
-.graph g[role=button]:focus-visible{outline:none}
-.graph g[role=button]:focus-visible circle{stroke:var(--ink);stroke-width:4px}
+@media (max-width: 767px) {
+  .graph text[y] {
+    font-size: 17px;
+  }
+}
+.graph g[role="button"]:focus-visible {
+  outline: none;
+}
+.graph g[role="button"]:focus-visible circle {
+  stroke: var(--ink);
+  stroke-width: 4px;
+}
+/* The sky and the landscape move independently from the form. */
+.landscape.dawn {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    175deg,
+    #c5dfda,
+    #e6eee0 37%,
+    #ffe7bd 65%,
+    #f5cd97
+  );
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.sunrise {
+  position: absolute;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: 67%;
+  bottom: 38%;
+  background: #fffae1;
+  box-shadow:
+    0 0 55px 32px #fff4c57a,
+    0 0 145px 75px #ffdf9666;
+  animation: daybreak 13s ease-in-out infinite alternate;
+}
+.forest {
+  position: absolute;
+  inset: auto -2% 0;
+  height: 75%;
+  background: url(/forest.svg) center bottom/100% 100% no-repeat;
+}
+.mist {
+  position: absolute;
+  inset: 62% -55% 8%;
+  background:
+    radial-gradient(ellipse 32% 17% at 36% 29%, #fff9e693, transparent),
+    radial-gradient(ellipse 30% 12% at 70% 58%, #e2f2e780, transparent);
+  animation: mist-pass 18s ease-in-out infinite alternate;
+}
+.flock {
+  position: absolute;
+  top: 43%;
+  left: 0;
+  width: 27%;
+  height: 12%;
+  animation: cross-sky 27s linear -9s infinite;
+  color: #345a51;
+}
+.flock svg {
+  position: absolute;
+  width: 17%;
+  overflow: visible;
+  animation: wingbeat 1.6s ease-in-out infinite;
+}
+.flock svg:nth-child(2) {
+  left: 27%;
+  top: 32%;
+  width: 13%;
+  animation-delay: -0.7s;
+}
+.flock svg:nth-child(3) {
+  left: 42%;
+  top: 5%;
+  width: 21%;
+  animation-delay: -0.4s;
+}
+.flock svg:nth-child(4) {
+  left: 72%;
+  top: 20%;
+  width: 15%;
+  animation-delay: -1.1s;
+}
+.flock svg:nth-child(5) {
+  left: 12%;
+  top: 58%;
+  width: 10%;
+  animation-delay: -1.4s;
+}
+.motion-control {
+  position: absolute;
+  left: 28px;
+  bottom: 26px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #123c33ac;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.motion-control:focus-visible {
+  outline-color: white;
+}
+.dawn[data-paused="true"] .scenery * {
+  animation-play-state: paused;
+}
+@keyframes daybreak {
+  from {
+    transform: translate(-8%, 24%);
+  }
+  to {
+    transform: translate(7%, -28%);
+  }
+}
+@keyframes mist-pass {
+  from {
+    transform: translateX(-17%);
+  }
+  to {
+    transform: translateX(16%);
+  }
+}
+@keyframes cross-sky {
+  0% {
+    transform: translate(-105%, 65%);
+  }
+  45% {
+    transform: translate(118%, -12%);
+  }
+  100% {
+    transform: translate(390%, 35%);
+  }
+}
+@keyframes wingbeat {
+  0%,
+  55%,
+  100% {
+    transform: scaleY(1);
+  }
+  22% {
+    transform: translateY(4px) scaleY(-0.65);
+  }
+}
+.requirements {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 10px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.requirements li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.requirements li > span:first-child {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-content: center;
+}
+.requirements [data-ok="true"] {
+  color: var(--accent);
+}
+.requirements [data-ok="true"] > span:first-child {
+  background: var(--accent);
+  color: var(--card);
+  border-color: var(--accent);
+}
+@media (max-width: 910px) {
+  .forest {
+    height: 100%;
+  }
+  .sunrise {
+    width: min(19%, 83px);
+    bottom: 37%;
+  }
+  .flock {
+    top: 31%;
+    width: min(30%, 160px);
+  }
+  .mist {
+    top: 49%;
+  }
+  .motion-control {
+    left: auto;
+    right: 15px;
+    bottom: 14px;
+    width: 36px;
+    height: 36px;
+  }
+  .dawn .brand {
+    font-size: 22px;
+  }
+}
+@media (max-width: 425px) {
+  .requirements {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .auth:has(.requirements) .dawn {
+    height: 155px;
+  }
+  .auth:has(.requirements) form {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-control {
+    display: none;
+  }
+  .flock {
+    left: 35%;
+  }
+}
+
+.auth .campo input:focus-visible { outline: none; }
