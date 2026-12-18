@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage, LanguagePicker } from "@/components/Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { HomeScreen } from "@/components/HomeScreen";
 
@@ -45,19 +46,20 @@ export function AuthGate({
 }
 
 function Regras({ senha, confirmar }: { senha: string; confirmar?: string }) {
+  const { tr } = useLanguage();
   const itens = requisitosSenha(senha);
   if (confirmar !== undefined)
     itens.push({
-      label: "Passwords match",
+      label: tr("Passwords match"),
       ok: !!senha && confirmar === senha,
     });
   return (
-    <ul className="requirements" id="rules" aria-label="Password requirements">
+    <ul className="requirements" id="rules" aria-label={tr("Password requirements")}>
       {itens.map((item) => (
         <li key={item.label} data-ok={item.ok}>
           <span aria-hidden="true">{item.ok ? "✓" : ""}</span>
-          <span className="sr-only">{item.ok ? "Met: " : "Required: "}</span>
-          {item.label}
+          <span className="sr-only">{item.ok ? tr("Met:") + " " : tr("Required:") + " "}</span>
+          {tr(item.label)}
         </li>
       ))}
     </ul>
@@ -65,6 +67,7 @@ function Regras({ senha, confirmar }: { senha: string; confirmar?: string }) {
 }
 
 function Landscape() {
+  const { tr } = useLanguage();
   return (
     <AnimatedLandscape variant="landscape">
       <div className="brand">
@@ -72,15 +75,16 @@ function Landscape() {
         Second Brain
       </div>
       <p>
-        Your Bible study notes,
+        {tr("Your Bible study notes,")}
         <br />
-        connected.
+        {tr("connected.")}
       </p>
     </AnimatedLandscape>
   );
 }
 
 function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
+  const { tr } = useLanguage();
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -100,9 +104,10 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
         onSubmit={enviar}
         className="glass anim-fade-up w-full max-w-sm rounded-3xl p-7"
       >
-        <h1 className="font-serif text-2xl">New password</h1>
+        <LanguagePicker />
+        <h1 className="font-serif text-2xl">{tr("New password")}</h1>
         <p className="mt-1 text-sm text-muted">
-          Choose the password you&apos;ll use from now on.
+          {tr("Choose the password you'll use from now on.")}
         </p>
         <div className="campo mt-5 rounded-2xl border border-line bg-card px-4 py-3">
           <input
@@ -110,8 +115,8 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
             required
             minLength={12}
             aria-describedby="rules"
-            aria-label="New password"
-            placeholder="New password"
+            aria-label={tr("New password")}
+            placeholder={tr("New password")}
             autoComplete="new-password"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
@@ -128,7 +133,7 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
           disabled={enviando || !senhaValida(senha)}
           className="btn-accent press mt-5 w-full rounded-2xl px-4 py-3 font-medium text-paper disabled:opacity-60"
         >
-          {enviando ? "Saving…" : "Save password"}
+          {enviando ? tr("Saving…") : tr("Save password")}
         </button>
       </form>
     </main>
@@ -136,6 +141,7 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
 }
 
 function Login() {
+  const { tr } = useLanguage();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
@@ -150,7 +156,7 @@ function Login() {
     setErro(null);
     setAviso(null);
     if (!email) {
-      setErro("Enter your email above and tap again.");
+      setErro(tr("Enter your email above and tap again."));
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -159,7 +165,7 @@ function Login() {
     if (error) setErro(error.message);
     else
       setAviso(
-        "If that email has an account, we sent a link to set a new password.",
+        tr("If that email has an account, we sent a link to set a new password."),
       );
   }
 
@@ -178,11 +184,11 @@ function Login() {
     setErro(null);
     setAviso(null);
     if (criando && !senhaValida(senha)) {
-      setErro("Please meet all password requirements.");
+      setErro(tr("Please meet all password requirements."));
       return;
     }
     if (criando && senha !== confirmacao) {
-      setErro("Passwords do not match. Please check both fields.");
+      setErro(tr("Passwords do not match. Please check both fields."));
       return;
     }
     setEnviando(true);
@@ -199,7 +205,7 @@ function Login() {
         } else if (!data.session) {
           mudarModo(false);
           setAviso(
-            "No session was started. Check your inbox for any instructions or sign in if you already have an account.",
+            tr("No session was started. Check your inbox for any instructions or sign in if you already have an account."),
           );
         }
       } else {
@@ -210,14 +216,14 @@ function Login() {
         if (error) {
           setErro(
             error.code === "email_not_confirmed"
-              ? "Confirm your email before signing in."
-              : "Incorrect email or password.",
+              ? tr("Confirm your email before signing in.")
+              : tr("Incorrect email or password."),
           );
           setTremer((n) => n + 1);
         }
       }
     } catch {
-      setErro("Could not connect. Please try again.");
+      setErro(tr("Could not connect. Please try again."));
     } finally {
       setEnviando(false);
     }
@@ -231,11 +237,12 @@ function Login() {
         onSubmit={enviar}
         className={`glass relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
       >
-        <h1>{criando ? "Create account" : "Welcome back"}</h1>
+        <LanguagePicker />
+        <h1>{criando ? tr("Create account") : tr("Welcome back")}</h1>
         <p className="text-muted text-sm">
           {criando
-            ? "Create your account and start writing right away."
-            : "Sign in to continue your study."}
+            ? tr("Create your account and start writing right away.")
+            : tr("Sign in to continue your study.")}
         </p>
         <label
           className="campo mt-7 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 anim-fade-up"
@@ -244,8 +251,8 @@ function Login() {
           <input
             type="email"
             required
-            placeholder="Email"
-            aria-label="Email"
+            placeholder={tr("Email")}
+            aria-label={tr("Email")}
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -261,8 +268,8 @@ function Login() {
             required
             minLength={criando ? 12 : 6}
             aria-describedby={criando ? "rules" : undefined}
-            placeholder="Password"
-            aria-label="Password"
+            placeholder={tr("Password")}
+            aria-label={tr("Password")}
             autoComplete={criando ? "new-password" : "current-password"}
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
@@ -272,9 +279,9 @@ function Login() {
             type="button"
             onClick={() => setVer(!ver)}
             className="text-xs text-muted hover:text-ink press"
-            aria-label={ver ? "Hide password" : "Show password"}
+            aria-label={ver ? tr("Hide password") : tr("Show password")}
           >
-            {ver ? "Hide" : "Show"}
+            {ver ? tr("Hide") : tr("Show")}
           </button>
         </label>
 
@@ -286,8 +293,8 @@ function Login() {
                 required
                 minLength={12}
                 aria-describedby="rules"
-                placeholder="Confirm password"
-                aria-label="Confirm password"
+                placeholder={tr("Confirm password")}
+                aria-label={tr("Confirm password")}
                 autoComplete="new-password"
                 value={confirmacao}
                 onChange={(e) => setConfirmacao(e.target.value)}
@@ -320,7 +327,7 @@ function Login() {
           className="btn-accent press mt-6 w-full rounded-2xl px-4 py-3.5 font-medium text-paper disabled:opacity-60 anim-fade-up"
           style={{ animationDelay: "0.36s" }}
         >
-          {enviando ? "Please wait…" : criando ? "Create account" : "Sign in"}
+          {enviando ? tr("Please wait…") : criando ? tr("Create account") : tr("Sign in")}
         </button>
         {!criando && (
           <button
@@ -328,18 +335,18 @@ function Login() {
             onClick={esqueci}
             className="mt-4 w-full text-sm text-muted underline-offset-4 hover:underline"
           >
-            Forgot my password
+            {tr("Forgot my password")}
           </button>
         )}
         <div className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
-          {criando ? "Already have an account?" : "New to Second Brain?"}{" "}
+          {criando ? tr("Already have an account?") : tr("New to Second Brain?")}{" "}
           <button
             type="button"
             disabled={enviando}
             onClick={() => mudarModo(!criando)}
             className="font-semibold text-accent underline underline-offset-4 disabled:opacity-60"
           >
-            {criando ? "Sign in" : "Create account"}
+            {criando ? tr("Sign in") : tr("Create account")}
           </button>
         </div>
         {!criando && <HomeScreen />}

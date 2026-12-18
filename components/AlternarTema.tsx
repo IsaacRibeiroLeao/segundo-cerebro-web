@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
@@ -10,6 +11,7 @@ function temaAtual(): "claro" | "escuro" {
 }
 
 export function AlternarTema() {
+  const { tr } = useLanguage();
   const [tema, setTema] = useState<"claro" | "escuro" | null>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -24,7 +26,7 @@ export function AlternarTema() {
   return (
     <button
       onClick={alternar}
-      aria-label={tema === "escuro" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={tema === "escuro" ? tr("Switch to light theme") : tr("Switch to dark theme")}
       className="press flex items-center gap-2 rounded-full border border-line px-1 py-1 text-muted"
     >
       <span className={`tile ${tema === "claro" ? "tile-on" : ""}`} style={{ width: 28, height: 28, borderRadius: 999 }}><Icon nome="sol" className="h-4 w-4" /></span>

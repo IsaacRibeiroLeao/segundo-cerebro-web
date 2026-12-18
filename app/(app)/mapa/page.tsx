@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -47,6 +48,7 @@ function etiqueta(n: Nota) {
 }
 
 export default function Mapa() {
+  const { tr, locale } = useLanguage();
   const { notas, conexoes, erro } = useDados();
   const [periodo, setPeriodo] = useState("tudo");
   const [tag, setTag] = useState<string | null>(null);
@@ -142,16 +144,16 @@ export default function Mapa() {
 
   return (
     <div>
-      <div className="map-heading"><span>{nos.length} notes · {arestas.length} connections</span><span>Select a note or link to explore it.</span></div>
+      <div className="map-heading"><span>{nos.length} {tr("notes ·")} {arestas.length} {tr("connections")}</span><span>{tr("Select a note or link to explore it.")}</span></div>
 
       <div className="map-tools"><div className="periods">
         <div className="flex flex-wrap gap-2">
-          {PERIODOS.map((p) => <button key={p.id} onClick={() => setPeriodo(p.id)} className={chip(periodo === p.id)}>{p.nome}</button>)}
+          {PERIODOS.map((p) => <button key={p.id} onClick={() => setPeriodo(p.id)} className={chip(periodo === p.id)}>{tr(p.nome)}</button>)}
         </div>
-</div><details><summary>Filters{tag ? " · #"+tag : ""}</summary>
+</div><details><summary>{tr("Filters")}{tag ? " · #"+tag : ""}</summary>
         {todasTags.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => setTag(null)} className={chip(!tag)}>All tags</button>
+            <button onClick={() => setTag(null)} className={chip(!tag)}>{tr("All tags")}</button>
             {todasTags.map((t) => <button key={t} onClick={() => setTag(tag === t ? null : t)} className={chip(tag === t)}>#{t}</button>)}
           </div>
         )}
@@ -160,26 +162,26 @@ export default function Mapa() {
             <button key={g} onClick={() => setGrupos((s) => ({ ...s, [g]: !s[g] }))} aria-pressed={grupos[g]}
               className={`press inline-flex items-center gap-2 rounded-full border px-3 py-1 ${grupos[g] ? "border-line text-ink" : "border-line text-muted opacity-60"}`}>
               <svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke={ESTILO_GRUPO[g].cor} strokeWidth="2.4" strokeDasharray={ESTILO_GRUPO[g].dash} strokeLinecap="round" /></svg>
-              {ROTULO_GRUPO[g].nome}
+              {tr(ROTULO_GRUPO[g].nome)}
             </button>
           ))}
           <label className="ml-1 inline-flex items-center gap-2 text-muted">
             <input type="checkbox" checked={soConectadas} onChange={(e) => setSoConectadas(e.target.checked)} className="accent-[var(--accent)]" />
-            Connected notes only
+            {tr("Connected notes only")}
           </label>
         </div>
 </details></div>
 
       {erro && <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
-      {!notas && <p className="mt-8"><Pensando texto="Building the map" /></p>}
+      {!notas && <p className="mt-8"><Pensando texto={tr("Building the map")} /></p>}
 
       {notas && (
         <div className={noSel||arestaSel?"map-grid selected":"map-grid"}>
           <div className="graph relative overflow-hidden rounded-2xl border border-line bg-card">
             {nos.length === 0 ? (
-              <p className="p-10 text-center text-muted">{notas.length === 0 ? "The map appears once you write your first notes." : "Nothing in this selection."}</p>
+              <p className="p-10 text-center text-muted">{notas.length === 0 ? tr("The map appears once you write your first notes.") : tr("Nothing in this selection.")}</p>
             ) : (
-              <svg viewBox={viewBox} className="block h-auto w-full touch-manipulation" role="group" aria-label="Map of connections between your notes" onClick={() => setSel(null)}>
+              <svg viewBox={viewBox} className="block h-auto w-full touch-manipulation" role="group" aria-label={tr("Map of connections between your notes")} onClick={() => setSel(null)}>
                 <g>
                   {arestas.map((e) => {
                     const a = porId.get(e.a)!;
@@ -237,26 +239,26 @@ export default function Mapa() {
             )}
 
             <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-xl border border-line bg-card/95 text-lg shadow-sm">
-              <button onClick={() => setZoom((z) => Math.min(2.2, z + 0.25))} className="press px-3 py-1 hover:bg-accent-soft" aria-label="Zoom in">+</button>
-              <button onClick={() => setZoom((z) => Math.max(0.8, z - 0.25))} className="press border-t border-line px-3 py-1 hover:bg-accent-soft" aria-label="Zoom out">−</button>
+              <button onClick={() => setZoom((z) => Math.min(2.2, z + 0.25))} className="press px-3 py-1 hover:bg-accent-soft" aria-label={tr("Zoom in")}>+</button>
+              <button onClick={() => setZoom((z) => Math.max(0.8, z - 0.25))} className="press border-t border-line px-3 py-1 hover:bg-accent-soft" aria-label={tr("Zoom out")}>−</button>
             </div>
           </div>
 
           {(noSel || arestaSel) && (
             <aside key={sel?.id} className="anim-panel fixed inset-x-0 bottom-16 z-20 max-h-[62vh] overflow-y-auto rounded-t-3xl border border-line bg-card p-5 shadow-2xl md:static md:z-auto md:max-h-[640px] md:rounded-2xl md:shadow-none">
-              <button onClick={() => setSel(null)} className="press float-right text-sm text-muted hover:text-ink" aria-label="Close">Close ✕</button>
+              <button onClick={() => setSel(null)} className="press float-right text-sm text-muted hover:text-ink" aria-label={tr("Close")}>{tr("Close ✕")}</button>
 
               {noSel && (
                 <div className="space-y-4">
-                  <p className="text-xs text-muted">{formatarData(noSel.nota.created_at)}</p>
+                  <p className="text-xs text-muted">{formatarData(noSel.nota.created_at, locale)}</p>
                   <p className="whitespace-pre-wrap font-serif leading-relaxed">{noSel.nota.conteudo}</p>
                   <div className="flex flex-wrap gap-2">
                     {noSel.nota.sc_nota_refs.map((r) => <Passagem key={r.rotulo} rotulo={r.rotulo} sugerida={r.origem === "ia"} motivo={noSel.nota.passagem_ia?.motivo} />)}
                   </div>
                   {noSel.nota.tags.length > 0 && <p className="flex flex-wrap gap-1.5 text-xs text-muted">{noSel.nota.tags.map((t) => <span key={t}>#{t}</span>)}</p>}
                   <div>
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Why it&apos;s linked</p>
-                    {conexoesDoNo(noSel.nota.id).length === 0 && <p className="text-sm text-muted">No connections in this selection.</p>}
+                    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{tr("Why it's linked")}</p>
+                    {conexoesDoNo(noSel.nota.id).length === 0 && <p className="text-sm text-muted">{tr("No connections in this selection.")}</p>}
                     <ul className="space-y-2">
                       {conexoesDoNo(noSel.nota.id).map(({ aresta, outro }) => {
                         const o = porId.get(outro);
@@ -264,7 +266,7 @@ export default function Mapa() {
                           <li key={aresta.chave}>
                             <button onClick={() => setSel({ tipo: "aresta", id: aresta.chave })} className="press block w-full rounded-xl border border-line px-3 py-2 text-left text-sm hover:border-accent/50">
                               {aresta.conexoes.map((c) => (
-                                <span key={c.id} className="block"><span className={`text-xs font-medium uppercase tracking-wide ${ROTULO_GRUPO[GRUPO[c.tipo]].cor}`}>{ROTULO_GRUPO[GRUPO[c.tipo]].nome}</span> {c.motivo}</span>
+                                <span key={c.id} className="block"><span className={`text-xs font-medium uppercase tracking-wide ${ROTULO_GRUPO[GRUPO[c.tipo]].cor}`}>{tr(ROTULO_GRUPO[GRUPO[c.tipo]].nome)}</span> {c.motivo}</span>
                               ))}
                               {o && <span className="mt-1 line-clamp-1 block text-muted">{o.nota.conteudo}</span>}
                             </button>
@@ -273,17 +275,17 @@ export default function Mapa() {
                       })}
                     </ul>
                   </div>
-                  <Link href={`/notas#${noSel.nota.id}`} className="press inline-block text-sm font-medium text-accent hover:underline">Open note →</Link>
+                  <Link href={`/notas#${noSel.nota.id}`} className="press inline-block text-sm font-medium text-accent hover:underline">{tr("Open note →")}</Link>
                 </div>
               )}
 
               {arestaSel && (
                 <div className="space-y-4">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted">Why these notes link</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Why these notes link")}</p>
                   <ul className="space-y-2">
                     {arestaSel.conexoes.map((c) => (
                       <li key={c.id} className="rounded-xl bg-accent-soft p-3 text-sm">
-                        <span className={`text-xs font-medium uppercase tracking-wide ${ROTULO_GRUPO[GRUPO[c.tipo]].cor}`}>{ROTULO_GRUPO[GRUPO[c.tipo]].nome}</span>
+                        <span className={`text-xs font-medium uppercase tracking-wide ${ROTULO_GRUPO[GRUPO[c.tipo]].cor}`}>{tr(ROTULO_GRUPO[GRUPO[c.tipo]].nome)}</span>
                         <span className="block">{c.motivo}</span>
                       </li>
                     ))}
@@ -293,7 +295,7 @@ export default function Mapa() {
                     if (!n) return null;
                     return (
                       <button key={id} onClick={() => setSel({ tipo: "no", id })} className="press block w-full rounded-xl border border-line p-3 text-left text-sm hover:border-accent/50">
-                        <span className="text-xs text-muted">{formatarData(n.nota.created_at)} · {n.etiqueta}</span>
+                        <span className="text-xs text-muted">{formatarData(n.nota.created_at, locale)} · {n.etiqueta}</span>
                         <span className="mt-1 line-clamp-3 block font-serif">{n.nota.conteudo}</span>
                       </button>
                     );
@@ -307,12 +309,12 @@ export default function Mapa() {
 
       {nos.length > 0 && (
         <div className="anim-fade-in mt-4 rounded-2xl border border-line bg-card p-4 text-xs text-muted">
-          <p className="font-medium text-ink">How to read the map</p>
+          <p className="font-medium text-ink">{tr("How to read the map")}</p>
           <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-            <li><span aria-hidden="true">❖</span> note with your passage · <span aria-hidden="true">✦</span> suggested passage (dashed ring)</li>
-            <li>Size = how many links the note has</li>
-            <li>Color = main theme (first tag or book)</li>
-            <li>Solid line = meaning · dashed = passage · dotted = theme</li>
+            <li><span aria-hidden="true">❖</span> {tr("note with your passage ·")} <span aria-hidden="true">✦</span> {tr("suggested passage (dashed ring)")}</li>
+            <li>{tr("Size = how many links the note has")}</li>
+            <li>{tr("Color = main theme (first tag or book)")}</li>
+            <li>{tr("Solid line = meaning · dashed = passage · dotted = theme")}</li>
           </ul>
           {temas.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1">

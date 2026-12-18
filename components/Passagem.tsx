@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useState } from "react";
 import { versiculo } from "@/lib/cerebro";
@@ -7,6 +8,7 @@ import { Esqueleto } from "./Pensando";
 
 // Chip de passagem; ao abrir mostra o texto do versículo vindo do servidor.
 export function Passagem({ rotulo, sugerida, motivo }: { rotulo: string; sugerida?: boolean; motivo?: string }) {
+  const { tr } = useLanguage();
   const [aberto, setAberto] = useState(false);
   const [texto, setTexto] = useState<Versiculos | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export function Passagem({ rotulo, sugerida, motivo }: { rotulo: string; sugerid
       try {
         setTexto(await versiculo(rotulo));
       } catch (e) {
-        setErro(e instanceof Error ? e.message : "Couldn't load the text.");
+        setErro(e instanceof Error ? e.message : tr("Couldn't load the text."));
       } finally {
         setLoading(false);
       }
@@ -59,7 +61,7 @@ export function Passagem({ rotulo, sugerida, motivo }: { rotulo: string; sugerid
                   </span>
                 ))}
               </p>
-              {texto.truncado && <p className="mt-2 text-xs text-muted">Showing the first verses of {texto.total}.</p>}
+              {texto.truncado && <p className="mt-2 text-xs text-muted">{tr("Showing the first verses of")} {texto.total}.</p>}
             </>
           )}
         </div>

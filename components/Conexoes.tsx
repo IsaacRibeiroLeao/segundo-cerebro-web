@@ -1,3 +1,5 @@
+"use client";
+import { useLanguage } from "@/components/Language";
 import Link from "next/link";
 import { GRUPO, type Conexao, type GrupoConexao, type Nota } from "@/lib/types";
 
@@ -16,8 +18,9 @@ export function conexoesDaNota(id: string, conexoes: Conexao[]) {
 
 // Lista "por que está ligada": cada conexão com o motivo.
 export function ListaConexoes({ notaId, conexoes, notas }: { notaId: string; conexoes: Conexao[]; notas: Nota[] }) {
+  const { tr } = useLanguage();
   const lista = conexoesDaNota(notaId, conexoes);
-  if (!lista.length) return <p className="text-sm text-muted">No connections to other notes yet.</p>;
+  if (!lista.length) return <p className="text-sm text-muted">{tr("No connections to other notes yet.")}</p>;
   const porId = new Map(notas.map((n) => [n.id, n]));
   return (
     <ul className="space-y-2">
@@ -27,7 +30,7 @@ export function ListaConexoes({ notaId, conexoes, notas }: { notaId: string; con
         return (
           <li key={c.id} className="anim-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
             <Link href={`/notas#${c.outro}`} className="press block rounded-xl border border-line bg-card px-3 py-2 text-sm hover:border-accent/50">
-              <span className={`text-xs font-medium uppercase tracking-wide ${g.cor}`}>{g.nome}</span>
+              <span className={`text-xs font-medium uppercase tracking-wide ${g.cor}`}>{tr(g.nome)}</span>
               <span className="block">{c.motivo}</span>
               {outra && <span className="mt-0.5 line-clamp-1 block text-muted">{outra.conteudo}</span>}
             </Link>

@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./Icon";
@@ -48,6 +49,7 @@ function subscribe(update: () => void) {
 }
 
 export function HomeScreen() {
+  const { tr } = useLanguage();
   const device = useSyncExternalStore(subscribe, platform, () => null);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
@@ -97,7 +99,7 @@ export function HomeScreen() {
           <rect x="5" y="2" width="14" height="20" rx="3" />
           <path d="M9 10h6m-3-3v6m-1 5h2" />
         </svg>
-        Add to Home Screen
+        {tr("Add to Home Screen")}
       </button>
       <dialog
         ref={dialog}
@@ -108,27 +110,27 @@ export function HomeScreen() {
         }}
       >
         <div>
-          <h2 id={title}>Add to Home Screen</h2>
-          <p>Open Second Brain from your home screen without an app store.</p>
+          <h2 id={title}>{tr("Add to Home Screen")}</h2>
+          <p>{tr("Open Second Brain from your home screen without an app store.")}</p>
           {device !== "android" && (
             <>
-              <h3>iPhone &amp; iPad</h3>
+              <h3>{tr("iPhone & iPad")}</h3>
               <ol>
                 <li>
-                  Open this site in <strong>Safari</strong>.
+                  {tr("Open this site in")} <strong>Safari</strong>.
                 </li>
                 <li>
-                  Tap{" "}
+                  {tr("Tap")}{" "}
                   <Icon
                     nome="compartilhar"
                     className="inline size-4 align-text-bottom"
                   />{" "}
-                  <strong>Share</strong> in the toolbar or the ••• menu.
+                  <strong>{tr("Share")}</strong> {tr("in the toolbar or the ••• menu.")}
                 </li>
                 <li>
-                  Choose <strong>Add to Home Screen</strong>. Turn on{" "}
-                  <strong>Open as Web App</strong> if available, then tap{" "}
-                  <strong>Add</strong>.
+                  {tr("Choose")} <strong>{tr("Add to Home Screen")}</strong>{tr(". Turn on")}{" "}
+                  <strong>{tr("Open as Web App")}</strong> {tr("if available, then tap")}{" "}
+                  <strong>{tr("Add")}</strong>.
                 </li>
               </ol>
             </>
@@ -138,16 +140,16 @@ export function HomeScreen() {
               <h3>Android</h3>
               <ol>
                 <li>
-                  Open this site in <strong>Chrome</strong>.
+                  {tr("Open this site in")} <strong>Chrome</strong>.
                 </li>
                 <li>
-                  Tap <strong>⋮</strong> and choose{" "}
-                  <strong>Add to Home screen</strong> or{" "}
-                  <strong>Install and create shortcut</strong>.
+                  {tr("Tap")} <strong>⋮</strong> {tr("and choose")}{" "}
+                  <strong>{tr("Add to Home screen")}</strong> {tr("or")}{" "}
+                  <strong>{tr("Install and create shortcut")}</strong>.
                 </li>
                 <li>
-                  Choose <strong>Create shortcut</strong> or{" "}
-                  <strong>Install</strong> and confirm.
+                  {tr("Choose")} <strong>{tr("Create shortcut")}</strong> {tr("or")}{" "}
+                  <strong>{tr("Install")}</strong> {tr("and confirm.")}
                 </li>
               </ol>
             </>
@@ -157,7 +159,7 @@ export function HomeScreen() {
             className="btn-accent"
             onClick={() => dialog.current?.close()}
           >
-            Got it
+            {tr("Got it")}
           </button>
         </div>
       </dialog>

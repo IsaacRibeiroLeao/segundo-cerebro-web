@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -15,6 +16,7 @@ type Reconhecimento = {
 
 // Ditado por voz com a Web Speech API (Chrome, Edge e Safari).
 export function useDitado(aoFinalizarTrecho: (texto: string) => void, idioma = "en-US") {
+  const { tr } = useLanguage();
   const [ativo, setAtivo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const rec = useRef<Reconhecimento | null>(null);
@@ -44,13 +46,13 @@ export function useDitado(aoFinalizarTrecho: (texto: string) => void, idioma = "
         if (e.results[i].isFinal) cb.current(e.results[i][0].transcript.trim());
       }
     };
-    r.onerror = (e) => setErro(e.error === "not-allowed" ? "Allow microphone use in your browser." : "Couldn't listen right now.");
+    r.onerror = (e) => setErro(e.error === "not-allowed" ? tr("Allow microphone use in your browser.") : tr("Couldn't listen right now."));
     r.onend = () => setAtivo(false);
     setErro(null);
     rec.current = r;
     r.start();
     setAtivo(true);
-  }, [ativo, idioma]);
+  }, [ativo, idioma, tr]);
 
   useEffect(() => () => rec.current?.stop(), []);
   return { ativo, suportado, erro, alternar };

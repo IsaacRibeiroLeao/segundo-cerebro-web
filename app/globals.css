@@ -1863,3 +1863,34 @@ main > div > .home-screen {
     left: 55%;
   }
 }
+.preferences, .language-row, .language {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.language-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-block: 20px;
+}
+.language {
+  position: relative;
+  width: fit-content;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  padding: 0 13px;
+  border-radius: 24px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+.language.compact { gap: 5px; padding: 0 9px; font-size: 12px; }
+.language select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.language:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.language:hover { background:var(--accent-soft); }
+.auth .language { margin: 0 0 24px auto; }
+@media (max-width: 767px) {
+  .auth .language { margin-bottom: 16px; }
+  .auth form { margin-top: 0; }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
@@ -33,6 +34,7 @@ function Cartao({
   nota: Nota; notas: Nota[]; conexoes: Conexao[]; aberta: boolean; destaque: boolean;
   aoAlternar: () => void; aoApagar: () => void; recarregar: () => Promise<void>; indice: number;
 }) {
+  const { tr, locale } = useLanguage();
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState("");
   const [refs, setRefs] = useState("");
@@ -78,7 +80,7 @@ function Cartao({
     try {
       await processarNota(nota.id, "edicao");
     } catch (e) {
-      setErro(`Changes saved, but the new reflection failed: ${(e as Error).message}`);
+      setErro(`${tr("Changes saved, but the new reflection failed")}: ${(e as Error).message}`);
     }
     setVersoes(null);
     await recarregar();
@@ -106,10 +108,10 @@ function Cartao({
     >
       <button onClick={aoAlternar} aria-expanded={aberta} className="block w-full p-4 text-left">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          <span>{formatarData(nota.created_at)}</span>
+          <span>{formatarData(nota.created_at, locale)}</span>
           {refsUsuario.map((r) => <span key={r.rotulo} className="rounded-full bg-accent-soft px-2 py-0.5 text-accent">{r.rotulo}</span>)}
           {refsIa.map((r) => <span key={r.rotulo} className="rounded-full border border-dashed border-sage px-2 py-0.5 text-sage">✦ {r.rotulo}</span>)}
-          {nConexoes > 0 && <span className="ml-auto">{nConexoes} {nConexoes === 1 ? "connection" : "connections"}</span>}
+          {nConexoes > 0 && <span className="ml-auto">{nConexoes} {nConexoes === 1 ? "connection" : tr("connections")}</span>}
         </div>
         <p className={`mt-2 whitespace-pre-wrap font-serif leading-relaxed ${aberta ? "" : "line-clamp-3"}`}>{nota.conteudo}</p>
         {nota.tags.length > 0 && (
@@ -121,24 +123,24 @@ function Cartao({
         <div className="anim-expand space-y-5 border-t border-line p-4">
           {editando ? (
             <div className="space-y-2">
-              <textarea aria-label="Note text" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6}
+              <textarea aria-label={tr("Note text")} value={texto} onChange={(e) => setTexto(e.target.value)} rows={6}
                 className="w-full resize-y rounded-xl border border-line bg-paper p-3 font-serif leading-relaxed outline-none focus:border-accent" />
               <div className="grid gap-2 sm:grid-cols-2">
-                <input aria-label="Passage" value={refs} onChange={(e) => setRefs(e.target.value)} placeholder="Passage (optional)"
+                <input aria-label={tr("Passage")} value={refs} onChange={(e) => setRefs(e.target.value)} placeholder={tr("Passage (optional)")}
                   className="rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent" />
-                <input aria-label="Tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Tags"
+                <input aria-label={tr("Tags")} value={tags} onChange={(e) => setTags(e.target.value)} placeholder={tr("Tags")}
                   className="rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none focus:border-accent" />
               </div>
               <div className="flex gap-2">
-                <button onClick={salvarEdicao} disabled={!texto.trim() || ocupado !== null} className="press btn-accent rounded-xl px-4 py-2 text-sm font-medium text-paper disabled:opacity-50">Save and redo reflection</button>
-                <button onClick={() => setEditando(false)} className="press rounded-xl px-4 py-2 text-sm text-muted hover:text-ink">Cancel</button>
+                <button onClick={salvarEdicao} disabled={!texto.trim() || ocupado !== null} className="press btn-accent rounded-xl px-4 py-2 text-sm font-medium text-paper disabled:opacity-50">{tr("Save and redo reflection")}</button>
+                <button onClick={() => setEditando(false)} className="press rounded-xl px-4 py-2 text-sm text-muted hover:text-ink">{tr("Cancel")}</button>
               </div>
             </div>
           ) : (
             <>
               {(refsUsuario.length > 0 || refsIa.length > 0) && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted">Passage and context</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Passage and context")}</p>
                   <div className="flex flex-wrap gap-2">
                     {refsUsuario.map((r) => <Passagem key={r.rotulo} rotulo={r.rotulo} />)}
                     {refsIa.map((r) => <Passagem key={r.rotulo} rotulo={r.rotulo} sugerida motivo={nota.passagem_ia?.motivo} />)}
@@ -149,28 +151,28 @@ function Cartao({
               <TagsSugeridas nota={nota} aoMudar={recarregar} />
 
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">Reflection</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Reflection")}</p>
                 {ocupado === "refletindo" ? (
-                  <p className="mt-2"><Pensando texto="Thinking again about this note" /></p>
+                  <p className="mt-2"><Pensando texto={tr("Thinking again about this note")} /></p>
                 ) : nota.reflexao ? (
                   nota.reflexao_fontes?.length ? <div className="mt-2"><TextoComCitacoes texto={nota.reflexao} fontes={nota.reflexao_fontes} /></div> : <p className="mt-2 whitespace-pre-wrap leading-relaxed">{limparCitacoes(nota.reflexao)}</p>
                 ) : (
-                  <p className="mt-2 text-sm text-muted">No reflection yet.</p>
+                  <p className="mt-2 text-sm text-muted">{tr("No reflection yet.")}</p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-3 text-sm">
                   <button onClick={novaReflexao} disabled={ocupado !== null} className="press inline-flex items-center gap-1.5 text-accent hover:underline disabled:opacity-50">
-                    <Icon nome="refazer" className="h-4 w-4" /> Generate new reflection
+                    <Icon nome="refazer" className="h-4 w-4" /> {tr("Generate new reflection")}
                   </button>
                   <button onClick={() => (versoes ? setVersoes(null) : carregarVersoes())} className="press text-muted hover:text-ink">
-                    {versoes ? "Hide versions" : "See versions"}
+                    {versoes ? tr("Hide versions") : tr("See versions")}
                   </button>
                 </div>
                 {versoes && (
                   <ul className="anim-fade-up mt-3 space-y-2">
-                    {versoes.length === 0 && <li className="text-sm text-muted">No saved versions yet.</li>}
+                    {versoes.length === 0 && <li className="text-sm text-muted">{tr("No saved versions yet.")}</li>}
                     {versoes.map((v, i) => (
                       <li key={v.id} className="rounded-xl border border-line bg-paper p-3 text-sm">
-                        <p className="text-xs text-muted">{i === 0 ? "Current · " : ""}{ORIGEM[v.origem]} · {formatarData(v.created_at)}</p>
+                        <p className="text-xs text-muted">{i === 0 ? tr("Current ·") + " " : ""}{tr(ORIGEM[v.origem])} · {formatarData(v.created_at, locale)}</p>
                         <div className="mt-1">{v.fontes?.length ? <TextoComCitacoes texto={v.texto} fontes={v.fontes} /> : <p className="whitespace-pre-wrap">{limparCitacoes(v.texto)}</p>}</div>
                       </li>
                     ))}
@@ -179,19 +181,19 @@ function Cartao({
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Why it&apos;s linked to other notes</p>
+                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{tr("Why it's linked to other notes")}</p>
                 <ListaConexoes notaId={nota.id} conexoes={conexoes} notas={notas} />
               </div>
 
               <div className="flex items-center gap-4 border-t border-line pt-3 text-sm">
-                <button onClick={abrirEdicao} className="press inline-flex items-center gap-1.5 text-muted hover:text-ink"><Icon nome="editar" className="h-4 w-4" /> Edit</button>
+                <button onClick={abrirEdicao} className="press inline-flex items-center gap-1.5 text-muted hover:text-ink"><Icon nome="editar" className="h-4 w-4" /> {tr("Edit")}</button>
                 {confirmaApagar ? (
                   <span className="anim-fade-in inline-flex items-center gap-3">
-                    <button onClick={aoApagar} className="press font-medium text-red-700 dark:text-red-300">Delete for good</button>
-                    <button onClick={() => setConfirmaApagar(false)} className="press text-muted">Cancel</button>
+                    <button onClick={aoApagar} className="press font-medium text-red-700 dark:text-red-300">{tr("Delete for good")}</button>
+                    <button onClick={() => setConfirmaApagar(false)} className="press text-muted">{tr("Cancel")}</button>
                   </span>
                 ) : (
-                  <button onClick={() => setConfirmaApagar(true)} className="press inline-flex items-center gap-1.5 text-muted hover:text-ink"><Icon nome="apagar" className="h-4 w-4" /> Delete</button>
+                  <button onClick={() => setConfirmaApagar(true)} className="press inline-flex items-center gap-1.5 text-muted hover:text-ink"><Icon nome="apagar" className="h-4 w-4" /> {tr("Delete")}</button>
                 )}
               </div>
             </>
@@ -204,6 +206,7 @@ function Cartao({
 }
 
 export default function Notas() {
+  const { tr, locale } = useLanguage();
   const { notas, conexoes, erro, recarregar } = useDados();
   // Apagar com desfazer: a nota some da lista na hora e só é apagada de verdade depois de 6 s.
   const [ocultas, setOcultas] = useState<Set<string>>(new Set());
@@ -332,24 +335,24 @@ export default function Notas() {
         </div>
         <div className="relative">
           <button onClick={() => setMenuExport((v) => !v)} disabled={!notas?.length} className="press inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink disabled:opacity-40">
-            <Icon nome="baixar" className="h-4 w-4" /> Export
+            <Icon nome="baixar" className="h-4 w-4" /> {tr("Export")}
           </button>
           {menuExport && (
             <div className="anim-fade-up absolute right-0 z-10 mt-2 w-48 overflow-hidden rounded-xl border border-line bg-card text-sm shadow-lg">
               <button onClick={() => exportar("md")} className="block w-full px-4 py-2.5 text-left hover:bg-accent-soft">Markdown (.md)</button>
               <button onClick={() => exportar("obsidian")} className="block w-full px-4 py-2.5 text-left hover:bg-accent-soft">Obsidian (.zip)</button>
-              <button onClick={() => exportar("json")} className="block w-full px-4 py-2.5 text-left hover:bg-accent-soft">Full (.json)</button>
+              <button onClick={() => exportar("json")} className="block w-full px-4 py-2.5 text-left hover:bg-accent-soft">{tr("Full (.json)")}</button>
             </div>
           )}
         </div>
       </div>
 
       <div className="note-search relative mt-5"><Icon nome="busca" className="absolute left-4 top-4 size-5 text-muted"/>
-        <input ref={campoBusca} aria-label="Search notes" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Search by word or by idea…"
+        <input ref={campoBusca} aria-label={tr("Search notes")} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={tr("Search by word or by idea…")}
           className="w-full rounded-xl border border-line bg-card px-4 py-3 outline-none transition focus:border-accent" />
-        {buscando && <span className="absolute right-4 top-3.5 text-xs text-muted">searching…</span>}
+        {buscando && <span className="absolute right-4 top-3.5 text-xs text-muted">{tr("searching…")}</span>}
       </div>
-      {achados && !achados.semantica && <p className="mt-2 text-xs text-muted">Searching by words only for now (search by meaning is unavailable at the moment).</p>}
+      {achados && !achados.semantica && <p className="mt-2 text-xs text-muted">{tr("Searching by words only for now (search by meaning is unavailable at the moment).")}</p>}
 
       {todasTags.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -361,9 +364,9 @@ export default function Notas() {
       )}
 
       {erro && <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
-      {!notas && <p className="mt-8 text-muted"><Pensando texto="Loading" /></p>}
+      {!notas && <p className="mt-8 text-muted"><Pensando texto={tr("Loading")} /></p>}
       {notas && lista.length === 0 && (
-        <p className="anim-fade-in mt-8 text-center text-muted">{notas.length === 0 ? "You haven't written any notes yet." : "Nothing found."}</p>
+        <p className="anim-fade-in mt-8 text-center text-muted">{notas.length === 0 ? tr("You haven't written any notes yet.") : tr("Nothing found.")}</p>
       )}
 
       {(() => {
@@ -387,7 +390,7 @@ export default function Notas() {
                     className={`press flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${sel?.id === n.id ? "item-ativo border-transparent" : "border-line bg-card hover:border-accent/50"}`}>
 
                     <span className="min-w-0 flex-1">
-                      <span className="entry-meta"><strong>{passagemPrincipal(n)?.rotulo ?? "Reflection"}</strong>{formatarData(n.created_at)}</span>
+                      <span className="entry-meta"><strong>{passagemPrincipal(n)?.rotulo ?? tr("Reflection")}</strong>{formatarData(n.created_at, locale)}</span>
                       <span className="line-clamp-2 text-sm leading-relaxed">{n.conteudo}</span>
                     </span>
                   </button>
@@ -407,8 +410,8 @@ export default function Notas() {
       {erroApagar && <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">{erroApagar}</p>}
       {desfazer && (
         <div role="status" className="anim-fade-up glass fixed bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-4 rounded-2xl px-4 py-3 text-sm shadow-lg md:bottom-8">
-          <span>Note deleted.</span>
-          <button onClick={() => desfazerExclusao(desfazer)} className="press font-medium text-accent">Undo</button>
+          <span>{tr("Note deleted.")}</span>
+          <button onClick={() => desfazerExclusao(desfazer)} className="press font-medium text-accent">{tr("Undo")}</button>
         </div>
       )}
     </div>

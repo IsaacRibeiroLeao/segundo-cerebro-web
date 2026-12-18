@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,6 +28,7 @@ function posicaoInicial(): { livro: number; capitulo: number } {
 }
 
 export default function Biblia() {
+  const { tr } = useLanguage();
   const router = useRouter();
   const [pos, setPos] = useState<{ livro: number; capitulo: number }>({ livro: 0, capitulo: 1 });
   const [pronto, setPronto] = useState(false);
@@ -124,7 +126,7 @@ export default function Biblia() {
     <div className="pb-28">
 
       <div className="reader-tools"><div role="tablist" className="mt-4 inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
-        {[["Old Testament", false], ["New Testament", true]].map(([nome, nt]) => (
+        {[[tr("Old Testament"), false], [tr("New Testament"), true]].map(([nome, nt]) => (
           <button key={String(nome)} role="tab" aria-selected={novo === nt}
             onClick={() => novo !== nt && setPos({ livro: nt ? PRIMEIRO_NT : 0, capitulo: 1 })}
             className={`press rounded-xl px-3 py-1.5 transition ${novo === nt ? "btn-accent font-medium" : "text-muted"}`}>
@@ -134,22 +136,22 @@ export default function Biblia() {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select aria-label="Book" value={pos.livro} onChange={(e) => setPos({ livro: Number(e.target.value), capitulo: 1 })} className={select}>
+        <select aria-label={tr("Book")} value={pos.livro} onChange={(e) => setPos({ livro: Number(e.target.value), capitulo: 1 })} className={select}>
           {NOMES_LIVROS.map((n, i) => (i >= PRIMEIRO_NT) === novo && <option key={n} value={i}>{n}</option>)}
         </select>
-        <select aria-label="Chapter" value={pos.capitulo} onChange={(e) => setPos({ ...pos, capitulo: Number(e.target.value) })} className={select}>
-          {Array.from({ length: CAPITULOS[pos.livro] }, (_, i) => <option key={i + 1} value={i + 1}>Chapter {i + 1}</option>)}
+        <select aria-label={tr("Chapter")} value={pos.capitulo} onChange={(e) => setPos({ ...pos, capitulo: Number(e.target.value) })} className={select}>
+          {Array.from({ length: CAPITULOS[pos.livro] }, (_, i) => <option key={i + 1} value={i + 1}>{tr("Chapter")} {i + 1}</option>)}
         </select>
         <div className="ml-auto flex gap-2">
-          <button disabled={!anterior} onClick={() => anterior && setPos(anterior)} aria-label="Previous chapter" className="press rounded-xl border border-line px-3 py-2 disabled:opacity-30">←</button>
-          <button disabled={!seguinte} onClick={() => seguinte && setPos(seguinte)} aria-label="Next chapter" className="press rounded-xl border border-line px-3 py-2 disabled:opacity-30">→</button>
+          <button disabled={!anterior} onClick={() => anterior && setPos(anterior)} aria-label={tr("Previous chapter")} className="press rounded-xl border border-line px-3 py-2 disabled:opacity-30">←</button>
+          <button disabled={!seguinte} onClick={() => seguinte && setPos(seguinte)} aria-label={tr("Next chapter")} className="press rounded-xl border border-line px-3 py-2 disabled:opacity-30">→</button>
         </div>
       </div>
 
       </div><div className="reader-grid"><article>
 
         <h2 className="chapter-title">{NOMES_LIVROS[pos.livro]} {pos.capitulo}</h2>
-        {!texto && !erro && <p className="mt-6 text-center text-muted"><Pensando texto="Loading" /></p>}
+        {!texto && !erro && <p className="mt-6 text-center text-muted"><Pensando texto={tr("Loading")} /></p>}
         {erro && <p className="mt-6 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
         {texto && (
           <p key={chave} className="anim-fade-in mt-8 font-serif text-[1.22rem] leading-[2.1rem]">
@@ -171,38 +173,38 @@ export default function Biblia() {
             })}
           </p>
         )}
-        {texto && !selecionados.size && <p className="mt-6 text-center text-xs text-muted">Tap a verse to highlight, write a note or share.</p>}
+        {texto && !selecionados.size && <p className="mt-6 text-center text-xs text-muted">{tr("Tap a verse to highlight, write a note or share.")}</p>}
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button onClick={() => alternar(pos.livro, pos.capitulo)} disabled={!lidos}
             className={`press rounded-xl px-5 py-2.5 text-sm font-medium ${lido ? "border border-accent text-accent" : "btn-accent"}`}>
-            {lido ? "✓ Chapter read" : "Mark as read"}
+            {lido ? tr("✓ Chapter read") : tr("Mark as read")}
           </button>
-          {seguinte && <button onClick={() => setPos(seguinte)} className="press rounded-xl border border-line px-5 py-2.5 text-sm hover:bg-accent-soft">Next chapter →</button>}
+          {seguinte && <button onClick={() => setPos(seguinte)} className="press rounded-xl border border-line px-5 py-2.5 text-sm hover:bg-accent-soft">{tr("Next chapter →")}</button>}
         </div>
       </article><div className="study-side">
 
       {selecionados.size > 0 && (
-        <div role="toolbar" aria-label="Verse actions" className="anim-fade-up fixed inset-x-3 bottom-[6.25rem] z-20 mx-auto flex max-w-lg flex-wrap items-center justify-center gap-2 rounded-2xl border border-line bg-card px-3 py-3 shadow-xl md:bottom-6">
+        <div role="toolbar" aria-label={tr("Verse actions")} className="anim-fade-up fixed inset-x-3 bottom-[6.25rem] z-20 mx-auto flex max-w-lg flex-wrap items-center justify-center gap-2 rounded-2xl border border-line bg-card px-3 py-3 shadow-xl md:bottom-6">
           <span className="w-full text-center text-xs text-muted">{rotuloSelecao()}</span>
           <div className="flex items-center gap-1.5">
             {(Object.keys(CORES_GRIFO) as CorGrifo[]).map((k) => (
-              <button key={k} onClick={() => setCor(k)} aria-label={`Color ${k}`} aria-pressed={cor === k}
+              <button key={k} onClick={() => setCor(k)} aria-label={`${tr("Color")} ${k}`} aria-pressed={cor === k}
                 style={{ backgroundColor: CORES_GRIFO[k].replace(/0\.\d+\)/, "0.9)") }}
                 className={`press h-7 w-7 rounded-full ring-offset-2 ring-offset-card ${cor === k ? "ring-2 ring-accent" : ""}`} />
             ))}
           </div>
-          <button onClick={aplicarGrifo} className="press btn-accent rounded-xl px-3.5 py-2 text-sm font-medium">{todosGrifados ? "Remove highlight" : "Grifar"}</button>
-          <button onClick={anotar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">Add note</button>
-          <button onClick={compartilhar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{copiado ? "Copied ✓" : "Compartilhar"}</button>
-          <button onClick={() => setSelecionados(new Set())} aria-label="Clear selection" className="press px-2 text-muted hover:text-ink">✕</button>
+          <button onClick={aplicarGrifo} className="press btn-accent rounded-xl px-3.5 py-2 text-sm font-medium">{todosGrifados ? tr("Remove highlight") : "Grifar"}</button>
+          <button onClick={anotar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{tr("Add note")}</button>
+          <button onClick={compartilhar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{copiado ? tr("Copied ✓") : "Compartilhar"}</button>
+          <button onClick={() => setSelecionados(new Set())} aria-label={tr("Clear selection")} className="press px-2 text-muted hover:text-ink">✕</button>
         </div>
       )}
-      {(erroLeitura || erroGrifo) && <p className="mt-2 text-center text-xs text-muted">Couldn&apos;t save: {erroGrifo ?? erroLeitura}</p>}
+      {(erroLeitura || erroGrifo) && <p className="mt-2 text-center text-xs text-muted">{tr("Couldn't save:")} {erroGrifo ?? erroLeitura}</p>}
 
       {doCapitulo.length > 0 && (
         <section className="mx-auto mt-10 max-w-prose">
-          <h3 className="text-xs font-medium uppercase tracking-wide text-muted">Your notes in this chapter</h3>
+          <h3 className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Your notes in this chapter")}</h3>
           <ul className="mt-2 space-y-2">
             {doCapitulo.map((n) => (
               <li key={n.id}>
@@ -217,19 +219,19 @@ export default function Biblia() {
 
       <section className="mx-auto mt-10 max-w-prose rounded-2xl border border-line bg-card p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-serif text-xl">Your progress</h3>
-          <span className="text-sm text-muted">{totalLidos} of {TOTAL_CAPITULOS} chapters</span>
+          <h3 className="font-serif text-xl">{tr("Your progress")}</h3>
+          <span className="text-sm text-muted">{totalLidos} {tr("of")} {TOTAL_CAPITULOS} {tr("chapters")}</span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-accent-soft" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL_CAPITULOS} aria-valuenow={totalLidos}>
           <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${(totalLidos / TOTAL_CAPITULOS) * 100}%` }} />
         </div>
         {proximo && (
           <button onClick={() => setPos(proximo)} className="press mt-3 text-sm text-accent">
-            Continue in {NOMES_LIVROS[proximo.livro]} {proximo.capitulo} →
+            {tr("Continue in")} {NOMES_LIVROS[proximo.livro]} {proximo.capitulo} →
           </button>
         )}
         <details className="mt-4 text-sm">
-          <summary className="cursor-pointer text-muted">Go to a book</summary>
+          <summary className="cursor-pointer text-muted">{tr("Go to a book")}</summary>
           <ul className="mt-3 grid gap-x-6 gap-y-3">
             {NOMES_LIVROS.map((n, i) => (
               <li key={n}>
@@ -237,7 +239,7 @@ export default function Biblia() {
                   <span className="flex justify-between gap-2">
                     <span>{n}</span>
                     <span className="text-muted">
-                      {porLivro[i] >= CAPITULOS[i] ? <span className="text-accent">✓ complete</span> : porLivro[i] > 0 ? `${porLivro[i]} read` : ""}
+                      {porLivro[i] >= CAPITULOS[i] ? <span className="text-accent">{tr("✓ complete")}</span> : porLivro[i] > 0 ? `${porLivro[i]} ${tr("read")}` : ""}
                     </span>
                   </span>
                   {porLivro[i] > 0 && (

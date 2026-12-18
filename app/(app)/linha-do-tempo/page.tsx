@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -13,11 +14,12 @@ import { limparCitacoes } from "@/lib/texto";
 
 type Filtro = { tipo: "tag" | "livro"; valor: string | number } | null;
 
-function mesAno(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+function mesAno(iso: string, locale: string) {
+  return new Date(iso).toLocaleDateString(locale, { month: "long", year: "numeric" });
 }
 
 export default function LinhaDoTempo() {
+  const { tr, locale } = useLanguage();
   const { notas } = useDados();
   const [aba, setAba] = useState<"notas" | "revisoes">("notas");
   const [filtro, setFiltro] = useState<Filtro>(null);
@@ -54,11 +56,11 @@ export default function LinhaDoTempo() {
   const grupos = useMemo(() => {
     const m = new Map<string, typeof lista>();
     for (const n of lista) {
-      const k = mesAno(n.created_at);
+      const k = mesAno(n.created_at, locale);
       m.set(k, [...(m.get(k) ?? []), n]);
     }
     return [...m.entries()];
-  }, [lista]);
+  }, [lista, locale]);
 
   function escolher(f: Filtro) {
     setFiltro(f);
@@ -100,7 +102,7 @@ export default function LinhaDoTempo() {
       <div className="timeline-mode">
         {(["notas", "revisoes"] as const).map((a) => (
           <button key={a} onClick={() => setAba(a)} className={`press rounded-lg px-4 py-1.5 transition-colors ${aba === a ? "bg-accent text-paper" : "text-muted hover:text-ink"}`}>
-            {a === "notas" ? "Notes" : "Reviews"}
+            {a === "notas" ? tr("Notes") : tr("Reviews")}
           </button>
         ))}
       </div>
@@ -110,26 +112,26 @@ export default function LinhaDoTempo() {
       {aba === "notas" ? (
         <>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => escolher(null)} className={chip(!filtro)}>All</button>
+            <button onClick={() => escolher(null)} className={chip(!filtro)}>{tr("All")}</button>
             {tags.map((t) => <button key={t} onClick={() => escolher({ tipo: "tag", valor: t })} className={chip(filtro?.tipo === "tag" && filtro.valor === t)}>#{t}</button>)}
             {livros.map((l) => <button key={l} onClick={() => escolher({ tipo: "livro", valor: l })} className={chip(filtro?.tipo === "livro" && filtro.valor === l)}>{NOMES_LIVROS[l]}</button>)}
           </div>
 
           {filtro && lista.length >= 2 && (
             <div className="anim-fade-up mt-4 rounded-2xl border border-accent/40 bg-accent-soft p-4">
-              {pensando ? <Pensando texto="Tracing this theme's path" /> : evo ? (
+              {pensando ? <Pensando texto={tr("Tracing this theme's path")} /> : evo ? (
                 <>
-                  <p className="text-xs font-medium uppercase tracking-wide text-accent">How {evo.tema} evolved</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-accent">{tr("How")} {evo.tema} {tr("evolved")}</p>
                   <div className="mt-2"><TextoComCitacoes texto={evo.texto} fontes={evo.fontes} /></div>
                 </>
               ) : (
-                <button onClick={contarEvolucao} className="press text-sm font-medium text-accent hover:underline">How has this theme evolved? →</button>
+                <button onClick={contarEvolucao} className="press text-sm font-medium text-accent hover:underline">{tr("How has this theme evolved? →")}</button>
               )}
             </div>
           )}
 
-          {!notas && <p className="mt-8"><Pensando texto="Loading" /></p>}
-          {notas && lista.length === 0 && <p className="mt-8 text-center text-muted">No notes in this selection.</p>}
+          {!notas && <p className="mt-8"><Pensando texto={tr("Loading")} /></p>}
+          {notas && lista.length === 0 && <p className="mt-8 text-center text-muted">{tr("No notes in this selection.")}</p>}
 
           <div className="chronology relative mt-8 ml-3 border-l border-line pl-6">
             {grupos.map(([mes, itens], gi) => (
@@ -145,7 +147,7 @@ export default function LinhaDoTempo() {
                       <li key={n.id} className="anim-fade-up relative" style={{ animationDelay: `${gi * 60 + i * 40}ms` }}>
                         <span className="absolute -left-[29px] top-5 h-2 w-2 rounded-full bg-accent/60" aria-hidden="true" />
                         <Link href={`/notas#${n.id}`} className="lift block rounded-2xl border border-line bg-card p-4 hover:border-accent/50">
-                          <p className="text-xs text-muted">{formatarData(n.created_at)}{p ? ` · ${p.sugerida ? "✦ " : ""}${p.rotulo}` : ""}</p>
+                          <p className="text-xs text-muted">{formatarData(n.created_at, locale)}{p ? ` · ${p.sugerida ? "✦ " : ""}${p.rotulo}` : ""}</p>
                           <p className="mt-1 line-clamp-3 font-serif">{n.conteudo}</p>
                           {n.tags.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted">{n.tags.map((t) => <span key={t}>#{t}</span>)}</p>}
                         </Link>
@@ -160,14 +162,14 @@ export default function LinhaDoTempo() {
       ) : (
         <div className="mt-5">
           <button onClick={novaRevisao} disabled={gerando} className="press btn-accent rounded-xl px-4 py-2 text-sm font-medium text-paper disabled:opacity-50">
-            {gerando ? "Generating…" : "Generate review of the last 7 days"}
+            {gerando ? tr("Generating…") : tr("Generate review of the last 7 days")}
           </button>
-          {gerando && <p className="mt-3"><Pensando texto="Rereading your week" /></p>}
-          {revisoes && revisoes.length === 0 && !gerando && <p className="mt-6 text-center text-muted">No reviews yet.</p>}
+          {gerando && <p className="mt-3"><Pensando texto={tr("Rereading your week")} /></p>}
+          {revisoes && revisoes.length === 0 && !gerando && <p className="mt-6 text-center text-muted">{tr("No reviews yet.")}</p>}
           <ul className="mt-5 space-y-3">
             {(revisoes ?? []).map((r, i) => (
               <li key={r.id} className="anim-fade-up rounded-2xl border border-line bg-card p-5" style={{ animationDelay: `${i * 50}ms` }}>
-                <p className="text-xs text-muted">{formatarData(r.inicio)} a {formatarData(r.fim)}</p>
+                <p className="text-xs text-muted">{formatarData(r.inicio, locale)} a {formatarData(r.fim, locale)}</p>
                 <p className="mt-2 whitespace-pre-wrap leading-relaxed">{limparCitacoes(r.texto)}</p>
               </li>
             ))}

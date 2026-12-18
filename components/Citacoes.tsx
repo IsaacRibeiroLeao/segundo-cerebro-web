@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/Language";
 import Link from "next/link";
 import type { Fonte } from "@/lib/types";
 import { formatarData } from "@/lib/cerebro";
@@ -31,6 +32,7 @@ export function TextoComCitacoes({ texto, fontes }: { texto: string; fontes: Fon
 }
 
 export function ListaFontes({ fontes }: { fontes: Fonte[] }) {
+  const { locale } = useLanguage();
   if (!fontes.length) return null;
   return (
     <ul className="mt-3 space-y-1.5">
@@ -41,7 +43,7 @@ export function ListaFontes({ fontes }: { fontes: Fonte[] }) {
               {f.n}
             </span>
             <span className="line-clamp-2">
-              {formatarData(f.created_at)}
+              {formatarData(f.created_at, locale)}
               {f.referencias?.length ? ` · ${f.referencias.join(", ")}` : ""} — {f.motivo ?? f.trecho}
             </span>
           </Link>

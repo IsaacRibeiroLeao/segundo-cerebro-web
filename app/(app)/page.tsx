@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import Image from "next/image";
@@ -58,6 +59,7 @@ function diasSeguidos(datas: string[]) {
 }
 
 export default function Hoje() {
+  const { tr, locale } = useLanguage();
   const { notas, recarregar } = useDados();
   const [conteudo, setConteudo] = useState("");
   const [refs, setRefs] = useState("");
@@ -112,7 +114,7 @@ export default function Hoje() {
       campo.current?.focus();
   }, []);
 
-  const ditado = useDitado((t) => setConteudo((c) => (c ? `${c} ${t}` : t)));
+  const ditado = useDitado((t) => setConteudo((c) => (c ? `${c} ${t}` : t)), locale);
 
   // Notas antigas sem análise: processa em segundo plano, poucas por vez.
   const pendentes =
@@ -138,7 +140,7 @@ export default function Hoje() {
       setPendenteId(null);
     } catch (e) {
       setPendenteId(notaId);
-      setErro(`Note saved, but the analysis failed: ${(e as Error).message}`);
+      setErro(`${tr("Note saved, but the analysis failed")}: ${(e as Error).message}`);
     }
     await recarregar();
     setConectando(false);
@@ -160,7 +162,7 @@ export default function Hoje() {
       .select("id")
       .single();
     if (error || !data) {
-      setErro(error?.message ?? "Couldn't save.");
+      setErro(error?.message ?? tr("Couldn't save."));
       setFase("livre");
       return;
     }
@@ -194,14 +196,14 @@ export default function Hoje() {
     <div>
       <header className="welcome">
         <p>
-          {new Date().toLocaleDateString("en-US", {
+          {new Date().toLocaleDateString(locale, {
             weekday: "long",
             month: "long",
             day: "numeric",
           })}
         </p>
         <h1>
-          {saudacao()}
+          {tr(saudacao())}
           {nomeUsuario ? `, ${nomeUsuario}` : ""}.
         </h1>
       </header>
@@ -210,7 +212,7 @@ export default function Hoje() {
           <form className="journal" onSubmit={salvar}>
             <h2>
               <Icon nome="editar" />
-              New reflection
+              {tr("New reflection")}
             </h2>
             <div className="relative">
               <textarea
@@ -223,8 +225,8 @@ export default function Hoje() {
                     e.currentTarget.form?.requestSubmit();
                   }
                 }}
-                aria-label="Your note"
-                placeholder="What did the Holy Spirit bring to mind today?"
+                aria-label={tr("Your note")}
+                placeholder={tr("What did the Holy Spirit bring to mind today?")}
                 rows={4}
                 className="w-full resize-y bg-transparent pr-10 font-serif text-lg leading-relaxed outline-none placeholder:text-muted/70"
               />
@@ -234,9 +236,9 @@ export default function Hoje() {
                   onClick={ditado.alternar}
                   aria-pressed={ditado.ativo}
                   aria-label={
-                    ditado.ativo ? "Stop listening" : "Dictate by voice"
+                    ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")
                   }
-                  title={ditado.ativo ? "Parar" : "Dictate by voice"}
+                  title={ditado.ativo ? "Parar" : tr("Dictate by voice")}
                   className={`press absolute right-0 top-0 grid h-9 w-9 place-items-center rounded-full ${ditado.ativo ? "bg-accent text-paper" : "text-muted hover:text-ink"}`}
                 >
                   {ditado.ativo && (
@@ -259,8 +261,8 @@ export default function Hoje() {
                 <input
                   value={refs}
                   onChange={(e) => setRefs(e.target.value)}
-                  aria-label="Bible passages, separated by commas"
-                  placeholder="Add passage"
+                  aria-label={tr("Bible passages, separated by commas")}
+                  placeholder={tr("Add passage")}
                 />
               </label>
               <label>
@@ -268,31 +270,31 @@ export default function Hoje() {
                 <input
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
-                  aria-label="Tags, separated by commas"
-                  placeholder="Add tags"
+                  aria-label={tr("Tags, separated by commas")}
+                  placeholder={tr("Add tags")}
                 />
               </label>
             </div>
             <footer>
-              <span>Ctrl + Enter to save</span>
+              <span>{tr("Ctrl + Enter to save")}</span>
               <button
                 disabled={fase !== "livre" || !conteudo.trim()}
                 className="btn-accent"
               >
                 <Icon nome="mapa" className="size-4" />
-                {fase === "guardando" ? "Saving…" : "Save and connect"}
+                {fase === "guardando" ? tr("Saving…") : tr("Save and connect")}
               </button>
             </footer>
           </form>
 
           {conectando && (
             <p className="anim-fade-in mt-5 text-sm">
-              <Pensando texto="Looking for links to what you've already written" />
+              <Pensando texto={tr("Looking for links to what you've already written")} />
             </p>
           )}
           {analisando && !conectando && (
             <p className="anim-fade-in mt-5 text-sm">
-              <Pensando texto="Analyzing your older notes" />
+              <Pensando texto={tr("Analyzing your older notes")} />
             </p>
           )}
           {erro && (
@@ -306,7 +308,7 @@ export default function Hoje() {
                   }}
                   className="press ml-3 font-medium text-accent underline-offset-4 hover:underline"
                 >
-                  Try again
+                  {tr("Try again")}
                 </button>
               )}
             </div>
@@ -328,14 +330,14 @@ export default function Hoje() {
                   <path className="anim-check" d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
                 <p className="text-xs font-medium uppercase tracking-wide text-accent">
-                  Note saved and connected
+                  {tr("Note saved and connected")}
                 </p>
               </div>
 
               {resultado.passagem && (
                 <div>
                   <p className="mb-1.5 text-xs text-muted">
-                    To give your note context:
+                    {tr("To give your note context:")}
                   </p>
                   <Passagem
                     rotulo={resultado.passagem.ref}
@@ -363,16 +365,16 @@ export default function Hoje() {
                 href="/conversar"
                 className="press inline-block text-sm font-medium text-accent underline-offset-4 hover:underline"
               >
-                I want to think more about this →
+                {tr("I want to think more about this →")}
               </Link>
             </section>
           )}
 
           <section className="recent">
             <div className="flex items-baseline justify-between">
-              <h2 className="font-serif text-xl">Latest notes</h2>
+              <h2 className="font-serif text-xl">{tr("Latest notes")}</h2>
               <Link href="/notas" className="text-sm text-muted hover:text-ink">
-                View all →
+                {tr("View all →")}
               </Link>
             </div>
             {notas && recentes.length === 0 ? (
@@ -384,7 +386,7 @@ export default function Hoje() {
                   height={220}
                   className="anim-fade-up"
                 />
-                <p className="mt-2 text-muted">Your first note starts here.</p>
+                <p className="mt-2 text-muted">{tr("Your first note starts here.")}</p>
               </div>
             ) : (
               <ul className="entries">
@@ -401,9 +403,9 @@ export default function Hoje() {
                           <strong>
                             {p
                               ? p.rotulo + (p.sugerida ? " (suggested)" : "")
-                              : "Reflection"}
+                              : tr("Reflection")}
                           </strong>
-                          <time>{formatarData(n.created_at)}</time>
+                          <time>{formatarData(n.created_at, locale)}</time>
                         </span>
                         <span className="line-clamp-2">{n.conteudo}</span>
                         {n.tags.length > 0 && (
@@ -428,7 +430,7 @@ export default function Hoje() {
                 <AnimatedLandscape variant="hills">
                   <p>
                     <Icon nome="livro" />
-                    {proximo ? "Continue reading" : "Reading complete"}
+                    {proximo ? tr("Continue reading") : tr("Reading complete")}
                   </p>
                   {proximo ? (
                     <Link
@@ -439,25 +441,25 @@ export default function Hoje() {
                     </Link>
                   ) : (
                     <Link href="/biblia">
-                      Bible <Icon nome="seta" />
+                      {tr("Bible")} <Icon nome="seta" />
                     </Link>
                   )}
                 </AnimatedLandscape>
                 <div className="progress">
                   <p>
-                    {lidosN} of {TOTAL_CAPITULOS.toLocaleString("en-US")}{" "}
-                    chapters{" "}
+                    {lidosN} {tr("of")} {TOTAL_CAPITULOS.toLocaleString(locale)}{" "}
+                    {tr("chapters")}{" "}
                     <b>{Math.round((100 * lidosN) / TOTAL_CAPITULOS)}%</b>
                   </p>
                   <progress
                     value={lidosN}
                     max={TOTAL_CAPITULOS}
-                    aria-label="Chapters read"
+                    aria-label={tr("Chapters read")}
                   />
                 </div>
               </section>
               <section className="week">
-                <h2>Last 7 days</h2>
+                <h2>{tr("Last 7 days")}</h2>
                 <div className="days">
                   {Array.from({ length: 7 }, (_, i) => {
                     const d = new Date();
@@ -472,10 +474,10 @@ export default function Hoje() {
                         key={i}
                         aria-label={
                           d.toDateString() +
-                          (marked ? ", note written" : ", no note")
+                          (marked ? tr(", note written") : tr(", no note"))
                         }
                       >
-                        {d.toLocaleDateString("en-US", { weekday: "narrow" })}
+                        {d.toLocaleDateString(locale, { weekday: "narrow" })}
                         <i className={marked ? "marked" : ""}>
                           {marked ? "✓" : d.getDate()}
                         </i>
@@ -485,10 +487,10 @@ export default function Hoje() {
                 </div>
                 <div className="stats">
                   <span>
-                    <b>{semana}</b> {semana === 1 ? "note" : "notes"}
+                    <b>{semana}</b> {semana === 1 ? tr("note") : tr("notes")}
                   </span>
                   <span>
-                    <b>{sequencia}</b> day streak
+                    <b>{sequencia}</b> {sequencia === 1 ? tr("day in a row") : tr("day streak")}
                   </span>
                 </div>
               </section>

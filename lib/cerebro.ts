@@ -80,6 +80,6 @@ export function parseLista(texto: string, removerHash = false): string[] {
     .filter(Boolean);
 }
 
-export function formatarData(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" });
+export function formatarData(iso: string, locale = "en-US") {
+  return new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" });
 }

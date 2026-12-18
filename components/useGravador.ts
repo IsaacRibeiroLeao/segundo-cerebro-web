@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -45,6 +46,7 @@ async function converter(blob: Blob): Promise<string> {
 
 // Grava do microfone e entrega o áudio em WAV (base64) para transcrição no servidor.
 export function useGravador(aoTerminar: (wavBase64: string) => void | Promise<void>) {
+  const { tr } = useLanguage();
   const [gravando, setGravando] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [erro, setErro] = useState<string | null>(null);
@@ -86,7 +88,7 @@ export function useGravador(aoTerminar: (wavBase64: string) => void | Promise<vo
         try {
           await cb.current(await converter(new Blob(partes, { type: r.mimeType })));
         } catch {
-          setErro("Couldn't process the recording.");
+          setErro(tr("Couldn't process the recording."));
         }
       };
       rec.current = r;
@@ -101,9 +103,9 @@ export function useGravador(aoTerminar: (wavBase64: string) => void | Promise<vo
       }, 1000);
     } catch {
       limpar();
-      setErro("Allow microphone use in your browser.");
+      setErro(tr("Allow microphone use in your browser."));
     }
-  }, [limpar, parar]);
+  }, [limpar, parar, tr]);
 
   useEffect(() => () => { cancelado.current = true; if (rec.current?.state === "recording") rec.current.stop(); limpar(); }, [limpar]);
   return { gravando, segundos, erro, suportado, iniciar, parar, cancelar };

@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage, LanguagePicker } from "@/components/Language";
 import { HomeScreen } from "@/components/HomeScreen";
 import { BillingPanel } from "@/components/BillingPanel";
 
@@ -11,6 +12,7 @@ import { useDados } from "@/lib/dados";
 import { useLeitura } from "@/lib/leitura";
 
 export default function PerfilPage() {
+  const { tr, locale } = useLanguage();
   const { perfil, salvar } = usePerfil();
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -25,7 +27,7 @@ export default function PerfilPage() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setEmail(data.user?.email ?? "");
-      if (data.user?.created_at) setDesde(new Date(data.user.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" }));
+      if (data.user?.created_at) setDesde(data.user.created_at);
     });
   }, []);
   useEffect(() => {
@@ -56,22 +58,22 @@ export default function PerfilPage() {
   return (
     <div>
       <div className="profile-grid" style={{ animationDelay: "60ms" }}>
-        <section className="identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label="Change profile photo">
+        <section className="identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label={tr("Change profile photo")}>
           <Avatar tamanho={90} className="anim-pop" />
           <span className="absolute inset-0 grid place-items-center rounded-full bg-ink/45 text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <Icon nome="editar" />
           </span>
         </button>
         <input ref={arquivo} type="file" accept="image/*" hidden onChange={(e) => { trocarFoto(e.target.files?.[0]); e.target.value = ""; }} />
-        <h2>{perfil?.nome || "My account"}</h2><p className="mt-3 text-sm text-muted">{ocupado ? "Saving…" : "Tap the photo to change it"}</p>
+        <h2>{perfil?.nome || tr("My account")}</h2><p className="mt-3 text-sm text-muted">{ocupado ? tr("Saving…") : tr("Tap the photo to change it")}</p>
         {perfil?.avatar && (
-          <button onClick={() => salvar({ avatar: null })} className="mt-1 text-xs text-muted underline-offset-4 hover:underline">Remove photo</button>
+          <button onClick={() => salvar({ avatar: null })} className="mt-1 text-xs text-muted underline-offset-4 hover:underline">{tr("Remove photo")}</button>
         )}
 
         <div className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3">
           {[
-            ["Notes", notas ? notas.length : "–"],
-            ["Chapters read", lidos ? lidos.size : "–"],
+            [tr("Notes"), notas ? notas.length : "–"],
+            [tr("Chapters read"), lidos ? lidos.size : "–"],
           ].map(([r, v]) => (
             <div key={r} className="rounded-2xl border border-line bg-card px-3 py-3">
               <p className="font-serif text-2xl text-accent">{v}</p>
@@ -79,25 +81,26 @@ export default function PerfilPage() {
             </div>
           ))}
         </div>
-        {desde && <p className="mt-3 text-xs text-muted">Member since {desde}</p>}
+        {desde && <p className="mt-3 text-xs text-muted">{tr("Member since")} {new Date(desde).toLocaleDateString(locale, { month: "long", year: "numeric" })}</p>}
 
         </section><form onSubmit={guardarNome} className="mt-5 w-full max-w-sm text-left">
-          <h2>Account details</h2><label className="text-sm text-muted" htmlFor="nome">Display name</label>
+          <h2>{tr("Account details")}</h2><label className="text-sm text-muted" htmlFor="nome">{tr("Display name")}</label>
           <div className="campo mt-1.5 rounded-2xl border border-line bg-card px-4 py-3">
-            <input id="nome" value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder="Your name" className="w-full bg-transparent outline-none" />
+            <input id="nome" value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder={tr("Your name")} className="w-full bg-transparent outline-none" />
           </div>
-          <p className="mt-5 text-sm text-muted">Email</p><p className="mt-1 text-sm">{email}</p>
+          <p className="mt-5 text-sm text-muted">{tr("Email")}</p><p className="mt-1 text-sm">{email}</p>
           <button disabled={ocupado} className="btn-accent press mt-5 w-full rounded-2xl px-4 py-3 font-medium text-paper disabled:opacity-60">
-            {ok ? "Saved ✓" : "Save changes"}
+            {ok ? tr("Saved ✓") : tr("Save changes")}
           </button>
         </form>
-        {erro && <p role="alert" className="mt-3 text-sm text-red-600 anim-fade-in">{erro}</p>}
+        {erro && <p role="alert" className="mt-3 text-sm text-red-600 anim-fade-in">{tr(erro)}</p>}
       </div>
 
+      <div className="language-row"><span>{tr("Site language")}</span><LanguagePicker /></div>
       <BillingPanel />
       <HomeScreen />
       <button onClick={() => supabase.auth.signOut()} className="press anim-fade-up mt-6 flex items-center gap-2 text-muted hover:text-ink" style={{ animationDelay: "120ms" }}>
-        <Icon nome="sair" /> Sign out
+        <Icon nome="sair" /> {tr("Sign out")}
       </button>
     </div>
   );

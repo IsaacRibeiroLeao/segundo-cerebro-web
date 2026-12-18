@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage, LanguagePicker } from "@/components/Language";
 import { HomeScreen } from "@/components/HomeScreen";
 
 import Link from "next/link";
@@ -28,6 +29,7 @@ const itens = [
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
+  const { tr } = useLanguage();
   const pathname = usePathname();
   const { perfil } = usePerfil();
   const nomePerfil = perfil?.nome;
@@ -48,12 +50,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       >
         <Icon nome={i.icone} />
         {mobile
-          ? i.nome
+          ? tr(i.nome)
           : i.href === "/notas"
-            ? "My notes"
+            ? tr("My notes")
             : i.href === "/mapa"
-              ? "Connections"
-              : i.nome}
+              ? tr("Connections")
+              : tr(i.nome)}
       </Link>
     ));
   return (
@@ -64,28 +66,29 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <Link className="search" href="/notas?busca=1">
           <Icon nome="busca" />
-          Search notes
+          {tr("Search notes")}
         </Link>
         <nav>{links()}</nav>
         <div className="account">
           <Link href="/perfil#assinatura" className="text-sm font-medium text-accent">Second Brain Pro</Link>
-          <AlternarTema />
+          <div className="preferences"><AlternarTema /><LanguagePicker compact /></div>
           <Link href="/perfil">
             <Avatar tamanho={36} />
-            <span className="truncate">{nomePerfil || "My profile"}</span>
+            <span className="truncate">{nomePerfil || tr("My profile")}</span>
             <Icon nome="seta" className="ml-auto size-4 shrink-0" />
           </Link>
         </div>
       </aside>
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
-        <div className="flex items-center justify-end gap-4 px-5 pt-4 md:hidden">
+        <div className="flex items-center justify-end gap-2 px-3 pt-4 md:hidden">
           {pathname === "/" && <HomeScreen />}
-          <Link href="/notas?busca=1" aria-label="Search notes">
+          <Link href="/notas?busca=1" aria-label={tr("Search notes")}>
             <Icon nome="busca" />
           </Link>
           <Link href="/perfil#assinatura" className="text-sm font-medium text-accent">Pro</Link>
+          <LanguagePicker compact />
           <AlternarTema />
-          <Link href="/perfil" aria-label="My profile">
+          <Link href="/perfil" aria-label={tr("My profile")}>
             <Avatar tamanho={34} />
           </Link>
         </div>
@@ -95,10 +98,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         >
           {pathname !== "/" && (
             <header className="page-head">
-              <h1>{titles[pathname]}</h1>
+              <h1>{tr(titles[pathname])}</h1>
               <Link href="/?novo=1">
                 <Icon nome="mais" className="size-4" />
-                New note
+                {tr("New note")}
               </Link>
             </header>
           )}

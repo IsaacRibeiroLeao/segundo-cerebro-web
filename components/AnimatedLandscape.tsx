@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useState, type ReactNode } from "react";
 
@@ -9,6 +10,7 @@ export function AnimatedLandscape({
   children: ReactNode;
   variant: "landscape" | "hills";
 }) {
+  const { tr } = useLanguage();
   const [paused, setPaused] = useState(false);
   return (
     <div className={variant + " dawn"} data-paused={paused}>
@@ -35,7 +37,7 @@ export function AnimatedLandscape({
       <button
         className="motion-control"
         type="button"
-        aria-label={paused ? "Play animation" : "Pause animation"}
+        aria-label={paused ? tr("Play animation") : tr("Pause animation")}
         onClick={() => setPaused(!paused)}
       >
         <svg

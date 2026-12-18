@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/Language";
 
 import { useEffect, useRef, useState } from "react";
 import { conversar, processarNota, prosear, transcrever } from "@/lib/cerebro";
@@ -24,6 +25,7 @@ const CHAVE_MODO = "sc_chat_modo_v1";
 const ABERTURAS = ["Help me reflect on my day.", "I’d like to talk through a concern.", "A passage stayed with me today."];
 
 export default function Conversar() {
+  const { tr, locale } = useLanguage();
   const [modo, setModo] = useState<"conversa" | "notas">("conversa");
   const [carregado, setCarregado] = useState(false);
   const [msgs, setMsgs] = useState<Mensagem[]>([]);
@@ -31,7 +33,8 @@ export default function Conversar() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const fim = useRef<HTMLDivElement>(null);
-  const [idioma, setIdioma] = useState<"en-US" | "pt-BR">("en-US");
+  const [voz, setIdioma] = useState<"en-US" | "pt-BR">();
+  const idioma = voz ?? locale;
   const [transcrevendo, setTranscrevendo] = useState(false);
   const ditado = useDitado((t) => setTexto((x) => (x ? `${x} ${t}` : t)), idioma);
   const gravador = useGravador(async (wav) => {
@@ -87,10 +90,10 @@ export default function Conversar() {
     if (guardar) {
       const { data, error } = await supabase
         .from("sc_notas")
-        .insert({ conteudo: `Insight from a conversation: ${p.texto}`, referencias: p.passagem ? [p.passagem] : [], tags: ["insight"] })
+        .insert({ conteudo: `${tr("Insight from a conversation")}: ${p.texto}`, referencias: p.passagem ? [p.passagem] : [], tags: ["insight"] })
         .select("id")
         .single();
-      if (error || !data) { setErro(error?.message ?? "Couldn't save."); return; }
+      if (error || !data) { setErro(error?.message ?? tr("Couldn't save.")); return; }
       void processarNota(data.id).catch(() => undefined);
     }
     setMsgs((m) => m.map((x, j) => (j === i && x.percepcao ? { ...x, percepcao: { ...x.percepcao, estado: guardar ? "guardada" : "dispensada" } } : x)));
@@ -124,25 +127,25 @@ export default function Conversar() {
       <div className="chat-reset">
         {msgs.length > 0 && (
           <button onClick={() => setMsgs([])} className="text-sm text-muted hover:text-ink">
-            New conversation
+            {tr("New conversation")}
           </button>
         )}
       </div>
       <div role="tablist" className="switcher inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
-        {([["conversa", "Talk"], ["notas", "Ask my notes"]] as const).map(([k, nome]) => (
+        {([["conversa", tr("Talk")], ["notas", tr("Ask my notes")]] as const).map(([k, nome]) => (
           <button key={k} role="tab" aria-selected={modo === k} onClick={() => trocarModo(k)}
             className={`press rounded-xl px-3 py-1.5 transition ${modo === k ? "btn-accent font-medium" : "text-muted"}`}>{nome}</button>
         ))}
       </div>
-      <p className="sr-only">{modo === "conversa" ? "Talk like you would with a friend. If I notice something, I'll tell you." : "Think alongside your notes."}</p>
+      <p className="sr-only">{modo === "conversa" ? tr("Talk like you would with a friend. If I notice something, I'll tell you.") : tr("Think alongside your notes.")}</p>
 
-      <div className="messages space-y-5">{!msgs.length && <div className="chat-intro"><Mark/><h2>{modo==="conversa"?"What’s on your heart?":"Explore your notes"}</h2></div>}
+      <div className="messages space-y-5">{!msgs.length && <div className="chat-intro"><Mark/><h2>{modo==="conversa"?tr("What’s on your heart?"):tr("Explore your notes")}</h2></div>}
         {msgs.length === 0 && modo === "conversa" && (
           <div className="prompts">
             {ABERTURAS.map((s) => (
-              <button key={s} onClick={() => enviar(s)} className="press lift rounded-2xl border border-line bg-card px-4 py-3 text-left text-sm hover:border-accent/60">{s}</button>
+              <button key={s} onClick={() => enviar(tr(s))} className="press lift rounded-2xl border border-line bg-card px-4 py-3 text-left text-sm hover:border-accent/60">{tr(s)}</button>
             ))}
-            <p className="mt-2 text-xs text-muted">AI can draw on your notes. Consider its suggestions in prayer.</p>
+            <p className="mt-2 text-xs text-muted">{tr("AI can draw on your notes. Consider its suggestions in prayer.")}</p>
           </div>
         )}
         {msgs.length === 0 && modo === "notas" && (
@@ -150,14 +153,14 @@ export default function Conversar() {
             {SUGESTOES.map((s) => (
               <button
                 key={s}
-                onClick={() => enviar(s)}
+                onClick={() => enviar(tr(s))}
                 className="press lift rounded-2xl border border-line bg-card px-4 py-3 text-left text-sm hover:border-accent/60"
               >
-                {s}
+                {tr(s)}
               </button>
             ))}
             <p className="mt-2 text-xs text-muted">
-              I answer based on what you wrote, and raise connections and questions. The interpretation is still yours.
+              {tr("I answer based on what you wrote, and raise connections and questions. The interpretation is still yours.")}
             </p>
           </div>
         )}
@@ -166,7 +169,7 @@ export default function Conversar() {
           m.role === "user" ? (
             <div key={i} className="anim-fade-up ml-auto flex max-w-[88%] items-end gap-2">
               <div className="rounded-2xl rounded-br-md bg-accent px-4 py-3 text-paper shadow-sm">
-                <p className="whitespace-pre-wrap">{m.voz && <span aria-label="Voice message" className="mr-1">🎤</span>}{m.content}</p>
+                <p className="whitespace-pre-wrap">{m.voz && <span aria-label={tr("Voice message")} className="mr-1">🎤</span>}{m.content}</p>
               </div>
               <Avatar tamanho={28} />
             </div>
@@ -178,15 +181,15 @@ export default function Conversar() {
                 <ListaFontes fontes={(m.fontes ?? []).filter((f) => m.content.includes(`[${f.n}]`))} />
                 {m.percepcao && m.percepcao.estado !== "dispensada" && (
                   <div className="cartao-ouro anim-fade-up mt-3 rounded-xl p-3 text-sm">
-                    <p className="text-xs font-medium uppercase tracking-wide text-accent">✦ I noticed something</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-accent">{tr("✦ I noticed something")}</p>
                     <p className="mt-1 font-serif leading-relaxed">{m.percepcao.texto}</p>
                     {m.percepcao.passagem && <p className="mt-1 text-xs text-muted">{m.percepcao.passagem}</p>}
                     {m.percepcao.estado === "guardada" ? (
-                      <p className="mt-2 text-xs text-accent">✓ Saved to your notes</p>
+                      <p className="mt-2 text-xs text-accent">{tr("✓ Saved to your notes")}</p>
                     ) : (
                       <div className="mt-2 flex gap-3">
-                        <button onClick={() => decidirPercepcao(i, m.percepcao!, true)} className="press font-medium text-accent">Save as note</button>
-                        <button onClick={() => decidirPercepcao(i, m.percepcao!, false)} className="press text-muted hover:text-ink">Dismiss</button>
+                        <button onClick={() => decidirPercepcao(i, m.percepcao!, true)} className="press font-medium text-accent">{tr("Save as note")}</button>
+                        <button onClick={() => decidirPercepcao(i, m.percepcao!, false)} className="press text-muted hover:text-ink">{tr("Dismiss")}</button>
                       </div>
                     )}
                   </div>
@@ -197,7 +200,7 @@ export default function Conversar() {
         )}
 
         {enviando && (
-          <div className="anim-fade-up flex items-end gap-2" role="status" aria-label="Second Brain is typing">
+          <div className="anim-fade-up flex items-end gap-2" role="status" aria-label={tr("Second Brain is typing")}>
             <span className="shrink-0 text-accent"><Mark/></span>
             <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3.5 shadow-sm" aria-hidden="true">
               {[0, 1, 2].map((i) => (
@@ -219,31 +222,31 @@ export default function Conversar() {
       >
         {gravador.gravando ? (
           <div className="flex flex-1 items-center justify-between rounded-xl border border-accent bg-card px-4 py-3 shadow-sm">
-            <span className="flex items-center gap-2 text-sm"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />Recording… {Math.floor(gravador.segundos / 60)}:{String(gravador.segundos % 60).padStart(2, "0")}</span>
-            <button type="button" onClick={gravador.cancelar} className="press text-sm text-muted hover:text-ink">Cancel</button>
+            <span className="flex items-center gap-2 text-sm"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />{tr("Recording…")} {Math.floor(gravador.segundos / 60)}:{String(gravador.segundos % 60).padStart(2, "0")}</span>
+            <button type="button" onClick={gravador.cancelar} className="press text-sm text-muted hover:text-ink">{tr("Cancel")}</button>
           </div>
         ) : (
           <textarea
             value={texto}
             rows={1}
-            aria-label="Message"
+            aria-label={tr("Message")}
             onChange={(e) => { setTexto(e.target.value); e.currentTarget.style.height = "auto"; e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 160)}px`; }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-            placeholder={transcrevendo ? "Transcribing your voice message…" : ditado.ativo ? "Listening… speak now" : modo === "conversa" ? "Tell me what's on your heart…" : "Ask something about your notes…"}
+            placeholder={transcrevendo ? tr("Transcribing your voice message…") : ditado.ativo ? tr("Listening… speak now") : modo === "conversa" ? tr("Tell me what's on your heart…") : tr("Ask something about your notes…")}
             className="flex-1 resize-none rounded-xl border border-line bg-card px-4 py-3 shadow-sm outline-none focus:border-accent"
           />
         )}
         {!gravador.gravando && ditado.suportado && (
           <>
-            <button type="button" onClick={() => setIdioma((x) => (x === "en-US" ? "pt-BR" : "en-US"))} disabled={ditado.ativo} aria-label="Dictation language" title="Dictation language"
+            <button type="button" onClick={() => setIdioma(idioma === "en-US" ? "pt-BR" : "en-US")} disabled={ditado.ativo} aria-label={tr("Dictation language")} title={tr("Dictation language")}
               className="press self-end rounded-xl border border-line bg-card px-2 py-3 text-xs font-medium text-muted disabled:opacity-50">{idioma === "en-US" ? "EN" : "PT"}</button>
-            <button type="button" onClick={ditado.alternar} aria-label={ditado.ativo ? "Stop dictation" : "Dictate (speech to text)"} title="Dictate: speech becomes text you can edit"
+            <button type="button" onClick={ditado.alternar} aria-label={ditado.ativo ? tr("Stop dictation") : tr("Dictate (speech to text)")} title={tr("Dictate: speech becomes text you can edit")}
               className={`press self-end rounded-xl border px-3 py-3 ${ditado.ativo ? "border-accent bg-accent-soft text-accent" : "border-line bg-card text-muted"}`}><Icon nome="microfone" /></button>
           </>
         )}
         {gravador.suportado && (
           <button type="button" onClick={gravador.gravando ? gravador.parar : gravador.iniciar} disabled={enviando || transcrevendo}
-            aria-label={gravador.gravando ? "Stop and send voice message" : "Record a voice message"} title={gravador.gravando ? "Stop and send" : "Record a voice message"}
+            aria-label={gravador.gravando ? tr("Stop and send voice message") : tr("Record a voice message")} title={gravador.gravando ? tr("Stop and send") : tr("Record a voice message")}
             className={`press self-end rounded-xl px-3 py-3 disabled:opacity-50 ${gravador.gravando ? "btn-accent text-paper" : "border border-line bg-card text-muted"}`}>
             {gravador.gravando ? <span className="block h-5 w-5 rounded-sm bg-current" /> : <svg width="20" height="20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M2 8v4M6 5v10M10 2v16M14 6v8M18 8v4"/></svg>}
           </button>
@@ -253,7 +256,7 @@ export default function Conversar() {
             disabled={enviando || transcrevendo || !texto.trim()}
             className="press btn-accent self-end rounded-xl px-5 py-3 font-medium text-paper disabled:opacity-50"
           >
-            Send
+            {tr("Send")}
           </button>
         )}
       </form>
