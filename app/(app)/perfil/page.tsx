@@ -3,7 +3,7 @@ import { useLanguage, LanguagePicker } from "@/components/Language";
 import { HomeScreen } from "@/components/HomeScreen";
 import { BillingPanel } from "@/components/BillingPanel";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { reduzirImagem, usePerfil } from "@/lib/perfil";
 import { Avatar } from "@/components/Avatar";
@@ -11,7 +11,17 @@ import { Icon } from "@/components/Icon";
 import { useDados } from "@/lib/dados";
 import { useLeitura } from "@/lib/leitura";
 
+function observeSection(update: () => void) {
+  window.addEventListener("hashchange", update);
+  window.addEventListener("popstate", update);
+  return () => {
+    window.removeEventListener("hashchange", update);
+    window.removeEventListener("popstate", update);
+  };
+}
+
 export default function PerfilPage() {
+  const subscription = useSyncExternalStore(observeSection, () => location.hash === "#assinatura", () => false);
   const { tr, locale } = useLanguage();
   const { perfil, salvar } = usePerfil();
   const [nome, setNome] = useState("");
@@ -57,6 +67,15 @@ export default function PerfilPage() {
 
   return (
     <div>
+      <nav className="profile-tabs" aria-label={tr("My profile")}>
+        <a href="#conta" aria-current={!subscription ? "page" : undefined}>
+          <Icon nome="conta" />{tr("Account details")}
+        </a>
+        <a href="#assinatura" aria-current={subscription ? "page" : undefined}>
+          <Icon nome="tag" />{tr("Subscription")}
+        </a>
+      </nav>
+      {subscription ? <BillingPanel /> : <>
       <div className="profile-grid" style={{ animationDelay: "60ms" }}>
         <section className="panel identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label={tr("Change profile photo")}>
           <Avatar tamanho={90} className="anim-pop" />
@@ -97,11 +116,11 @@ export default function PerfilPage() {
       </div>
 
       <div className="language-row"><span>{tr("Site language")}</span><LanguagePicker /></div>
-      <BillingPanel />
       <HomeScreen />
       <button onClick={() => supabase.auth.signOut()} className="press anim-fade-up mt-6 flex items-center gap-2 text-muted hover:text-ink" style={{ animationDelay: "120ms" }}>
         <Icon nome="sair" /> {tr("Sign out")}
       </button>
+      </>}
     </div>
   );
 }

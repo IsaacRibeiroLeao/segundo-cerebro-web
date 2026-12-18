@@ -1,4 +1,10 @@
 type Nome =
+  | "conta"
+  | "cadeado"
+  | "calendario"
+  | "escudo"
+  | "check"
+  | "avancar"
   | "pro"
   | "tag"
   | "livro"
@@ -22,6 +28,12 @@ type Nome =
   | "seta";
 
 const tracos: Record<Nome, string> = {
+  conta: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z",
+  cadeado: "M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z",
+  calendario: "M7 2v5M17 2v5M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z",
+  escudo: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",
+  check: "m5 12 4 4L19 6",
+  avancar: "M4 12h16m-7-7 7 7-7 7",
   pro: "M10 3C11 9 12 10 18 11C12 12 11 13 10 19C9 13 8 12 2 11C8 10 9 9 10 3ZM19 3V7M17 5H21M19 15V21M16 18H22",
   hoje: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z",
   notas: "M6 3h12q2 0 2 2v14q0 2-2 2H6zM3 7h4M3 12h4M3 17h4M11 8h5M11 12h4",

@@ -33,6 +33,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { perfil } = usePerfil();
   const nomePerfil = perfil?.nome;
+  // Use real fragment navigation on this page so hashchange and browser history stay in sync.
+  const ProfileLink = pathname === "/perfil" ? "a" : Link;
   const ativo = (href: string) =>
     href === "/"
       ? pathname === "/"
@@ -70,13 +72,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav>{links()}</nav>
         <div className="account">
-          <Link href="/perfil#assinatura" className="pro-link"><Icon nome="pro" />Second Brain Pro<Icon nome="seta" className="ml-auto size-4" /></Link>
+          <ProfileLink href="/perfil#assinatura" className="pro-link"><Icon nome="pro" />Second Brain Pro<Icon nome="seta" className="ml-auto size-4" /></ProfileLink>
           <div className="preferences"><AlternarTema /><LanguagePicker compact /></div>
-          <Link className="profile-link" href="/perfil">
+          <ProfileLink className="profile-link" href={pathname === "/perfil" ? "#conta" : "/perfil"}>
             <Avatar tamanho={36} />
             <span className="truncate">{nomePerfil || tr("My profile")}</span>
             <Icon nome="seta" className="ml-auto size-4 shrink-0" />
-          </Link>
+          </ProfileLink>
         </div>
       </aside>
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
@@ -85,12 +87,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/notas?busca=1" aria-label={tr("Search notes")}>
             <Icon nome="busca" />
           </Link>
-          <Link href="/perfil#assinatura" className="pro-link"><Icon nome="pro" className="size-4" />Pro</Link>
+          <ProfileLink href="/perfil#assinatura" className="pro-link"><Icon nome="pro" className="size-4" />Pro</ProfileLink>
           <LanguagePicker compact />
           <AlternarTema />
-          <Link href="/perfil" aria-label={tr("My profile")}>
+          <ProfileLink href={pathname === "/perfil" ? "#conta" : "/perfil"} aria-label={tr("My profile")}>
             <Avatar tamanho={34} />
-          </Link>
+          </ProfileLink>
         </div>
         <div
           key={pathname}
