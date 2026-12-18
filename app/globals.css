@@ -4,6 +4,7 @@
 @import "./subscription.css";
 @import "./account.css";
 @import "./map.css";
+@import "./notes.css";
 
 
 body {
@@ -920,28 +921,6 @@ button:not(:disabled) {
 .note-search input {
   padding-left: 46px;
 }
-.library > ul:first-child button {
-  padding: 16px;
-  border-radius: var(--radius-control);
-}
-.library [aria-current="true"] {
-  box-shadow: inset 3px 0 var(--accent);
-}
-.library .note-sheet {
-  padding: 12px;
-}
-.note-sheet > button p.font-serif {
-  font-size: 19px;
-  line-height: 1.55;
-}
-.note-sheet > button[aria-expanded="true"] p.font-serif {
-  font-size: 22px;
-  margin-block: 18px;
-}
-.note-sheet .text-xs {
-  line-height: 1.6;
-}
-
 .chronology h2 {
   font-size: 26px;
   margin-left: -32px;

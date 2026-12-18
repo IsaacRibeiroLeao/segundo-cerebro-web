@@ -2,6 +2,8 @@
 import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import { supabase } from "@/lib/supabase";
 import { buscar, formatarData, parseLista, processarNota } from "@/lib/cerebro";
 import { baixar, exportarMarkdown, useDados } from "@/lib/dados";
@@ -29,10 +31,10 @@ function useLargo() {
 const ORIGEM: Record<Reflexao["origem"], string> = { auto: "On save", edicao: "After editing", manual: "Requested by you" };
 
 function Cartao({
-  nota, notas, conexoes, aberta, destaque, aoAlternar, aoApagar, recarregar, indice,
+  nota, notas, conexoes, aoApagar, recarregar,
 }: {
-  nota: Nota; notas: Nota[]; conexoes: Conexao[]; aberta: boolean; destaque: boolean;
-  aoAlternar: () => void; aoApagar: () => void; recarregar: () => Promise<void>; indice: number;
+  nota: Nota; notas: Nota[]; conexoes: Conexao[];
+  aoApagar: () => void; recarregar: () => Promise<void>;
 }) {
   const { tr, locale } = useLanguage();
   const [editando, setEditando] = useState(false);
@@ -44,7 +46,7 @@ function Cartao({
   const [versoes, setVersoes] = useState<Reflexao[] | null>(null);
   const [confirmaApagar, setConfirmaApagar] = useState(false);
 
-  const nConexoes = conexoes.filter((c) => c.a === nota.id || c.b === nota.id).length;
+  const principal = passagemPrincipal(nota);
   const refsIa = nota.sc_nota_refs.filter((r) => r.origem === "ia");
   const refsUsuario = nota.sc_nota_refs.filter((r) => r.origem === "usuario");
 
@@ -101,26 +103,35 @@ function Cartao({
   }
 
   return (
-    <li
-      id={nota.id}
-      className={`note-sheet anim-fade-up scroll-mt-6 rounded-2xl border bg-card transition-colors ${destaque ? "border-accent shadow-[0_0_0_3px_var(--accent-soft)]" : "border-line"}`}
-      style={{ animationDelay: `${Math.min(indice, 8) * 40}ms` }}
-    >
-      <button onClick={aoAlternar} aria-expanded={aberta} className="block w-full p-4 text-left">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          <span>{formatarData(nota.created_at, locale)}</span>
-          {refsUsuario.map((r) => <span key={r.rotulo} className="rounded-full bg-accent-soft px-2 py-0.5 text-accent">{r.rotulo}</span>)}
-          {refsIa.map((r) => <span key={r.rotulo} className="rounded-full border border-dashed border-sage px-2 py-0.5 text-sage">✦ {r.rotulo}</span>)}
-          {nConexoes > 0 && <span className="ml-auto">{nConexoes} {nConexoes === 1 ? "connection" : tr("connections")}</span>}
+    <article className="panel note-sheet" id={nota.id}>
+      <AnimatedLandscape variant="hills">
+        <div className="note-top">
+          <time dateTime={nota.created_at}><Icon nome="calendario" />
+            {new Date(nota.created_at).toLocaleDateString(locale, {dateStyle: "long"})}
+          </time>
+          {!editando && (
+            <div className="note-actions">
+              <button onClick={abrirEdicao} disabled={!!ocupado} aria-label={tr("Edit")}>
+                <Icon nome="editar" className="size-4" /><span>{tr("Edit")}</span>
+              </button>
+              <details onToggle={e => {if (!e.currentTarget.open) setConfirmaApagar(false);}}
+                onKeyDown={e => {if(e.key === "Escape") e.currentTarget.open = false;}}
+                onBlur={e => {if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;}}>
+                <summary aria-label={tr("More options")}>•••</summary>
+                <div>
+                  {confirmaApagar ? <>
+                    <button onClick={aoApagar} className="danger-text">{tr("Delete for good")}</button>
+                    <button onClick={() => setConfirmaApagar(false)}>{tr("Cancel")}</button>
+                  </> : <button disabled={!!ocupado} onClick={() => setConfirmaApagar(true)} className="danger-text"><Icon nome="apagar" />{tr("Delete")}</button>}
+                </div>
+              </details>
+            </div>
+          )}
         </div>
-        <p className={`mt-2 whitespace-pre-wrap font-serif leading-relaxed ${aberta ? "" : "line-clamp-3"}`}>{nota.conteudo}</p>
-        {nota.tags.length > 0 && (
-          <p className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted">{nota.tags.map((t) => <span key={t}>#{t}</span>)}</p>
-        )}
-      </button>
-
-      {aberta && (
-        <div className="anim-expand space-y-5 border-t border-line p-4">
+        <h2>{principal?.rotulo ?? tr("Reflection")}</h2>
+        {principal?.sugerida && <span className="text-xs">✦ {tr("suggested")}</span>}
+      </AnimatedLandscape>
+      <div className="note-body">
           {editando ? (
             <div className="space-y-2">
               <textarea aria-label={tr("Note text")} value={texto} onChange={(e) => setTexto(e.target.value)} rows={6}
@@ -131,27 +142,29 @@ function Cartao({
                 <input aria-label={tr("Tags")} value={tags} onChange={(e) => setTags(e.target.value)} placeholder={tr("Tags")}
                   className="field" />
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button onClick={salvarEdicao} disabled={!texto.trim() || ocupado !== null} className="action action-primary">{tr("Save and redo reflection")}</button>
                 <button onClick={() => setEditando(false)} className="action action-outline">{tr("Cancel")}</button>
               </div>
             </div>
           ) : (
             <>
-              {(refsUsuario.length > 0 || refsIa.length > 0) && (
-                <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Passage and context")}</p>
+              <p className="note-text">{nota.conteudo}</p>
+              {nota.tags.length > 0 && <div className="note-tags">{nota.tags.map(t => <span key={t}>#{t}</span>)}</div>}
+              {nota.sc_nota_refs.length > 0 && (
+                <details className="note-context">
+                  <summary><Icon nome="livro" />{tr("Passage and context")}<Icon nome="seta" /></summary>
                   <div className="flex flex-wrap gap-2">
                     {refsUsuario.map((r) => <Passagem key={r.rotulo} rotulo={r.rotulo} />)}
                     {refsIa.map((r) => <Passagem key={r.rotulo} rotulo={r.rotulo} sugerida motivo={nota.passagem_ia?.motivo} />)}
                   </div>
-                </div>
+                </details>
               )}
 
               <TagsSugeridas nota={nota} aoMudar={recarregar} />
 
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Reflection")}</p>
+              <section className="reflection-box">
+                <h3><Icon nome="pro" />{tr("Reflection")}</h3>
                 {ocupado === "refletindo" ? (
                   <p className="mt-2"><Pensando texto={tr("Thinking again about this note")} /></p>
                 ) : nota.reflexao ? (
@@ -163,8 +176,8 @@ function Cartao({
                   <button onClick={novaReflexao} disabled={ocupado !== null} className="press inline-flex items-center gap-1.5 text-accent hover:underline disabled:opacity-50">
                     <Icon nome="refazer" className="h-4 w-4" /> {tr("Generate new reflection")}
                   </button>
-                  <button onClick={() => (versoes ? setVersoes(null) : carregarVersoes())} className="press text-muted hover:text-ink">
-                    {versoes ? tr("Hide versions") : tr("See versions")}
+                  <button onClick={() => (versoes ? setVersoes(null) : carregarVersoes())} className="inline-flex items-center gap-1.5 text-accent hover:underline">
+                    <Icon nome="tempo" className="size-4" />{versoes ? tr("Hide versions") : tr("See versions")}
                   </button>
                 </div>
                 {versoes && (
@@ -178,30 +191,16 @@ function Cartao({
                     ))}
                   </ul>
                 )}
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">{tr("Why it's linked to other notes")}</p>
+              </section>
+              <section className="note-links">
+                <h3><Icon nome="mapa" />{tr("Connections to this note")}</h3>
                 <ListaConexoes notaId={nota.id} conexoes={conexoes} notas={notas} />
-              </div>
-
-              <div className="flex items-center gap-4 border-t border-line pt-3 text-sm">
-                <button onClick={abrirEdicao} className="press inline-flex items-center gap-1.5 text-muted hover:text-ink"><Icon nome="editar" className="h-4 w-4" /> {tr("Edit")}</button>
-                {confirmaApagar ? (
-                  <span className="anim-fade-in inline-flex items-center gap-3">
-                    <button onClick={aoApagar} className="press font-medium danger-text">{tr("Delete for good")}</button>
-                    <button onClick={() => setConfirmaApagar(false)} className="press text-muted">{tr("Cancel")}</button>
-                  </span>
-                ) : (
-                  <button onClick={() => setConfirmaApagar(true)} className="press inline-flex items-center gap-1.5 text-muted hover:text-ink"><Icon nome="apagar" className="h-4 w-4" /> {tr("Delete")}</button>
-                )}
-              </div>
+              </section>
             </>
           )}
           {erro && <p role="alert" className="notice">{erro}</p>}
-        </div>
-      )}
-    </li>
+      </div>
+    </article>
   );
 }
 
@@ -251,7 +250,7 @@ export default function Notas() {
   const [buscando, setBuscando] = useState(false);
   const [tag, setTag] = useState<string | null>(null);
   const [aberta, setAberta] = useState<string | null>(null);
-  const [destaque, setDestaque] = useState<string | null>(null);
+  const [ordem, setOrdem] = useState("auto");
   const [menuExport, setMenuExport] = useState(false);
   const largo = useLargo();
   const campoBusca = useRef<HTMLInputElement>(null);
@@ -268,20 +267,24 @@ export default function Notas() {
     if (q.length < 2) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAchados(null);
+      setBuscando(false);
       return;
     }
+    let cancelada = false;
     const t = setTimeout(async () => {
       setBuscando(true);
       try {
         const r = await buscar(q);
+        if (cancelada) return;
         setAchados({ ids: r.resultados.map((x) => x.id), semantica: r.semantica });
       } catch {
+        if (cancelada) return;
         const min = q.toLowerCase();
         setAchados({ ids: (notasRef.current ?? []).filter((n) => n.conteudo.toLowerCase().includes(min)).map((n) => n.id), semantica: false });
       }
       setBuscando(false);
     }, 600);
-    return () => clearTimeout(t);
+    return () => { cancelada = true; clearTimeout(t); };
   }, [busca]);
 
   // Abre e rola até a nota indicada em #id.
@@ -289,9 +292,14 @@ export default function Notas() {
     const id = window.location.hash.replace("#", "");
     if (!id) return;
     setAberta(id);
-    setDestaque(id);
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
-    setTimeout(() => setDestaque(null), 2500);
+    setBusca("");
+    setTag(null);
+    setAchados(null);
+    requestAnimationFrame(() => {
+      document.querySelector(".library")?.scrollIntoView({ block: "start" });
+      document.querySelector('.note-index [aria-current="true"]')?.scrollIntoView({block: "nearest"});
+    });
+
   }, []);
   useEffect(() => {
     if (notas && !rolou.current) {
@@ -316,8 +324,33 @@ export default function Notas() {
       const ordem = new Map(achados.ids.map((id, i) => [id, i]));
       base = base.filter((n) => ordem.has(n.id)).sort((a, b) => ordem.get(a.id)! - ordem.get(b.id)!);
     }
-    return tag ? base.filter((n) => n.tags.includes(tag)) : base;
-  }, [notas, achados, tag]);
+    const visiveis = base.filter(n => !ocultas.has(n.id) && (!tag || n.tags.includes(tag)));
+    if (ordem !== "auto") {
+      const sentido = ordem === "asc" ? 1 : -1;
+      visiveis.sort((a,b) => sentido * (Date.parse(a.created_at) - Date.parse(b.created_at)));
+    }
+    return visiveis;
+  }, [notas, achados, tag, ocultas, ordem]);
+
+  const sel = lista.find(n => n.id === aberta) ?? (largo ? lista[0] : undefined);
+  const hoje = new Date();
+  const ontem = new Date(hoje);
+  ontem.setDate(hoje.getDate()-1);
+  function dataCurta(valor: string) {
+    const data = new Date(valor);
+    if (data.toDateString() === hoje.toDateString()) return tr("Today");
+    if (data.toDateString() === ontem.toDateString()) return tr("Yesterday");
+    return data.toLocaleDateString(locale, {day:"numeric", month:"short", year:data.getFullYear() === hoje.getFullYear() ? undefined : "numeric"});
+  }
+
+  function selecionar(id: string | null) {
+    setAberta(id);
+    window.history.replaceState(null, "", location.pathname + location.search + (id ? "#" + id : ""));
+    requestAnimationFrame(() => {
+      const alvo = document.querySelector(".library");
+      if (alvo && (!largo || alvo.getBoundingClientRect().top < 0)) alvo.scrollIntoView({block:"start"});
+    });
+  }
 
   function exportar(formato: "md" | "json" | "obsidian") {
     const dia = new Date().toISOString().slice(0, 10);
@@ -329,8 +362,8 @@ export default function Notas() {
 
   return (
     <div>
-      <div className="view-tools">
-        <ModoNotas atual="lista" />
+      <header className="page-head">
+        <h1>{tr("My notes")}</h1>
         <div className="relative">
           <button onClick={() => setMenuExport((v) => !v)} disabled={!notas?.length} aria-expanded={menuExport} className="action action-outline">
             <Icon nome="baixar" className="h-4 w-4" /> {tr("Export")}
@@ -343,19 +376,23 @@ export default function Notas() {
             </div>
           )}
         </div>
-      </div>
-
-      <div className="note-search relative mt-5"><Icon nome="busca" className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted"/>
-        <input ref={campoBusca} aria-label={tr("Search notes")} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={tr("Search by word or by idea…")}
+        <Link className="action action-primary" href="/?novo=1"><Icon nome="mais" className="size-4" />{tr("New note")}</Link>
+      </header>
+      <div className="view-tools">
+        <ModoNotas atual="lista" />
+      <div className="note-search relative"><Icon nome="busca" className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted"/>
+        <input ref={campoBusca} aria-label={tr("Search notes")} value={busca} onChange={(e) => {setBusca(e.target.value); if (!largo) setAberta(null);}} placeholder={tr("Search by word or by idea…")}
           className="field w-full" />
         {buscando && <span className="absolute right-4 top-3.5 text-xs text-muted">{tr("searching…")}</span>}
+      </div>
       </div>
       {achados && !achados.semantica && <p className="mt-2 text-xs text-muted">{tr("Searching by words only for now (search by meaning is unavailable at the moment).")}</p>}
 
       {todasTags.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
+          <button className="filter-chip" aria-pressed={!tag} onClick={() => {setTag(null); if (!largo) setAberta(null);}}>{tr("All notes")}</button>
           {todasTags.map((t) => (
-            <button key={t} onClick={() => setTag(tag === t ? null : t)}
+            <button key={t} onClick={() => {setTag(tag === t ? null : t); if (!largo) setAberta(null);}}
               className="filter-chip" aria-pressed={tag === t}>#{t}</button>
           ))}
         </div>
@@ -367,44 +404,42 @@ export default function Notas() {
         <p className="anim-fade-in mt-8 text-center text-muted">{notas.length === 0 ? tr("You haven't written any notes yet.") : tr("Nothing found.")}</p>
       )}
 
-      {(() => {
-        const visiveis = lista.filter((n) => !ocultas.has(n.id));
-        if (!largo) return (
-          <ul className="mt-5 space-y-3">
-            {visiveis.map((n, i) => (
-              <Cartao key={n.id} nota={n} notas={notas ?? []} conexoes={conexoes} indice={i}
-                aberta={aberta === n.id} destaque={destaque === n.id}
-                aoAlternar={() => setAberta(aberta === n.id ? null : n.id)} aoApagar={() => agendarExclusao(n.id)} recarregar={recarregar} />
-            ))}
-          </ul>
-        );
-        const sel = visiveis.find((n) => n.id === aberta) ?? visiveis[0];
-        return (
-          <div className="library mt-5 grid grid-cols-[19rem_minmax(0,1fr)] items-start gap-6">
-            <ul className="max-h-[calc(100vh-14rem)] space-y-2 overflow-y-auto pr-1">
-              {visiveis.map((n) => (
-                <li key={n.id}>
-                  <button onClick={() => setAberta(n.id)} aria-current={sel?.id === n.id}
-                    className={`press flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${sel?.id === n.id ? "item-ativo border-transparent" : "border-line bg-card hover:border-accent/50"}`}>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="entry-meta"><strong>{passagemPrincipal(n)?.rotulo ?? tr("Reflection")}</strong>{formatarData(n.created_at, locale)}</span>
+      {lista.length > 0 && (
+        <div className="library">
+          {(largo || !sel) && (
+            <section className="panel note-index">
+              <header>
+                <strong><Icon nome="livro" />{lista.length} {tr(lista.length === 1 ? "note" : "notes")}</strong>
+                <label><Icon nome="filtros" className="size-4" />
+                  <select aria-label={tr("Sort notes")} value={!achados && ordem === "desc" ? "auto" : ordem} onChange={e => setOrdem(e.target.value)}>
+                    {achados && <option value="auto">{tr("Relevance")}</option>}
+                    <option value={achados ? "desc" : "auto"}>{tr("Newest first")}</option>
+                    <option value="asc">{tr("Oldest first")}</option>
+                  </select>
+                </label>
+              </header>
+              <ul>
+                {lista.map(n => (
+                  <li key={n.id}>
+                    <button onClick={() => selecionar(n.id)} aria-current={sel?.id === n.id}>
+                      <span className="entry-meta">
+                        <strong>{passagemPrincipal(n)?.rotulo ?? tr("Reflection")}</strong>
+                        <time dateTime={n.created_at}>{dataCurta(n.created_at)}</time>
+                      </span>
                       <span className="line-clamp-2 text-sm leading-relaxed">{n.conteudo}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {sel && (
-              <ul className="sticky top-6">
-                <Cartao key={sel.id} nota={sel} notas={notas ?? []} conexoes={conexoes} indice={0}
-                  aberta destaque={destaque === sel.id} aoAlternar={() => undefined}
-                  aoApagar={() => agendarExclusao(sel.id)} recarregar={recarregar} />
+                    </button>
+                  </li>
+                ))}
               </ul>
-            )}
-          </div>
-        );
-      })()}
+            </section>
+          )}
+          {sel && <div className="min-w-0">
+            {!largo && <button className="note-back" onClick={() => selecionar(null)}>← {tr("Back to list")}</button>}
+            <Cartao key={sel.id} nota={sel} notas={notas ?? []} conexoes={conexoes}
+              aoApagar={() => agendarExclusao(sel.id)} recarregar={recarregar} />
+          </div>}
+        </div>
+      )}
       {erroApagar && <p role="alert" className="mt-4 notice">{erroApagar}</p>}
       {desfazer && (
         <div role="status" className="anim-fade-up fixed bottom-24 left-1/2 z-20 flex -translate-x-1/2 items-center gap-4 rounded-2xl px-4 py-3 text-sm shadow-lg md:bottom-8">

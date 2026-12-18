@@ -98,7 +98,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           key={pathname}
           className={`anim-fade-in mx-auto w-full px-5 py-6 ${pathname === "/" ? "dashboard" : "workspace route-" + pathname.split("/")[1]}`}
         >
-          {pathname !== "/" && (
+          {pathname !== "/" && pathname !== "/notas" && (
             <header className="page-head">
               <h1>{tr(titles[pathname])}</h1>
               <Link className="action action-primary" href="/?novo=1">

@@ -1,7 +1,8 @@
 "use client";
 import { useLanguage } from "@/components/Language";
-import Link from "next/link";
-import { GRUPO, type Conexao, type GrupoConexao, type Nota } from "@/lib/types";
+import { Icon } from "./Icon";
+import { corDoTema } from "@/lib/grafo";
+import { passagemPrincipal, GRUPO, type Conexao, type GrupoConexao, type Nota } from "@/lib/types";
 
 export const ROTULO_GRUPO: Record<GrupoConexao, { nome: string; cor: string }> = {
   sentido: { nome: "Meaning", cor: "text-accent" },
@@ -29,11 +30,14 @@ export function ListaConexoes({ notaId, conexoes, notas }: { notaId: string; con
         const g = ROTULO_GRUPO[GRUPO[c.tipo]];
         return (
           <li key={c.id} className="anim-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-            <Link href={`/notas#${c.outro}`} className="press block rounded-xl border border-line bg-card px-3 py-2 text-sm hover:border-accent/50">
-              <span className={`text-xs font-medium uppercase tracking-wide ${g.cor}`}>{tr(g.nome)}</span>
-              <span className="block">{c.motivo}</span>
-              {outra && <span className="mt-0.5 line-clamp-1 block text-muted">{outra.conteudo}</span>}
-            </Link>
+            <a href={`#${c.outro}`} className="note-link">
+              <span className="size-3 rounded-full" style={{background: corDoTema(outra?.tags[0] ?? null)}} />
+              <span>
+                <strong>{(outra && passagemPrincipal(outra)?.rotulo) || outra?.conteudo.slice(0, 46) || tr("Reflection")}</strong>
+                <span className="block text-xs text-muted">{tr(g.nome)} · {c.motivo}</span>
+              </span>
+              <Icon nome="seta" />
+            </a>
           </li>
         );
       })}

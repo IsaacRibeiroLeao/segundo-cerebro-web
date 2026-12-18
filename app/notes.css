@@ -1,0 +1,331 @@
+.workspace.route-notas {
+  padding: 28px clamp(24px, 2.5vw, 40px);
+}
+.route-notas .page-head {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.route-notas .page-head h1 {
+  margin-right: auto;
+}
+.route-notas .view-tools {
+  gap: 20px;
+}
+.note-search {
+  flex: 1;
+  min-width: min(100%, 265px);
+}
+.library {
+  display: grid;
+  grid-template-columns: minmax(300px, 32%) minmax(0, 1fr);
+  margin-top: 20px;
+  gap: 20px;
+  scroll-margin-top: 20px;
+}
+.panel.note-index,
+.panel.note-sheet {
+  padding: 0;
+  min-width: 0;
+}
+.note-index header,
+.note-index strong,
+.note-index label,
+.note-top,
+.note-top time,
+.note-actions,
+.note-actions button,
+.note-body h3,
+.note-context summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.note-index header,
+.note-top {
+  justify-content: space-between;
+}
+.note-index header {
+  padding: 20px 18px;
+}
+.note-index header strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+.note-index label {
+  font-size: 13px;
+  gap: 5px;
+}
+.note-index select {
+  cursor: pointer;
+  background: transparent;
+}
+.note-index option {
+  background: var(--card);
+}
+.note-index ul {
+  max-height: max(560px, calc(100dvh - 310px));
+  overflow: auto;
+  padding: 0 7px 8px;
+}
+.note-index li + li {
+  border-top: 1px solid var(--line);
+}
+.note-index button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 12px;
+  padding: 18px 15px;
+}
+.note-index button:hover,
+.note-index [aria-current="true"] {
+  background: var(--accent-soft);
+}
+.note-index [aria-current="true"] {
+  box-shadow: inset 4px 0 var(--accent);
+}
+.note-index .entry-meta strong,
+.note-link strong {
+  color: var(--ink);
+  font:
+    600 21px/1.2 var(--font-newsreader),
+    serif;
+}
+.note-sheet {
+  overflow: hidden;
+  scroll-margin-top: 22px;
+}
+.note-sheet .hills {
+  aspect-ratio: auto;
+  min-height: clamp(185px, 15vw, 225px);
+  padding: 16px var(--panel-pad) 94px;
+  background: linear-gradient(160deg, #e4ede4, #fff0cd 58%, #f3d498);
+}
+.note-sheet .hills .forest {
+  height: 78%;
+}
+.note-sheet .hills .sunrise {
+  width: min(14%, 84px);
+  left: 72%;
+  bottom: 36%;
+}
+.note-sheet .hills .motion-control {
+  width: 42px;
+  height: 42px;
+}
+.note-sheet .hills h2 {
+  font-size: clamp(27px, 6cqw, 42px);
+  max-width: 60%;
+  margin-top: 6px;
+}
+.note-top {
+  font-size: 14px;
+}
+.note-top time {
+  font-weight: 500;
+  gap: 8px;
+}
+.note-actions {
+  position: relative;
+  flex: none;
+  gap: 7px;
+}
+.note-actions > button,
+.note-actions summary {
+  background: #ffffffce;
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 22px;
+  justify-content: center;
+  cursor: pointer;
+}
+.note-actions > button {
+  padding: 0 16px;
+  gap: 6px;
+}
+.note-actions summary {
+  display: grid;
+  place-items: center;
+  letter-spacing: 2px;
+}
+.note-actions summary::-webkit-details-marker,
+.note-context summary::-webkit-details-marker {
+  display: none;
+}
+.note-actions details div {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  z-index: 2;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  width: max-content;
+  box-shadow: var(--shadow-surface);
+  padding: 4px;
+}
+.note-actions details button {
+  padding: 9px 14px;
+  width: 100%;
+  border-radius: 8px;
+}
+.note-actions details button:hover {
+  background: var(--accent-soft);
+}
+.note-body {
+  padding: 16px var(--panel-pad) 22px;
+}
+.note-text {
+  white-space: pre-wrap;
+  font:
+    400 23px/1.45 var(--font-newsreader),
+    serif;
+}
+.note-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.note-tags span {
+  border-radius: 25px;
+  padding: 5px 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 13px;
+  min-width: 0;
+}
+.note-context {
+  border-block: 1px solid var(--line);
+  margin-top: 16px;
+}
+.note-context summary {
+  font-size: 15px;
+  cursor: pointer;
+  padding: 14px 0;
+}
+.note-context summary svg:last-child {
+  margin-left: auto;
+  transform: rotate(90deg);
+}
+.note-context[open] summary svg:last-child {
+  transform: rotate(-90deg);
+}
+.note-context[open] {
+  padding-bottom: 14px;
+}
+.reflection-box {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--card));
+  border-radius: 16px;
+  padding: 18px;
+  margin: 16px -8px 20px;
+  font-size: 15px;
+}
+.note-body h3 svg,
+.note-context svg {
+  color: var(--accent);
+  flex: none;
+}
+.note-links h3 {
+  margin-bottom: 12px;
+}
+.note-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 4px 5px;
+}
+.note-link:hover strong {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.note-back {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 14px;
+  padding-block: 6px;
+}
+@media (max-width: 1023px) {
+  .library {
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: 74px;
+  }
+  .note-index ul {
+    max-height: none;
+  }
+  .note-sheet {
+    scroll-margin-top: 75px;
+  }
+}
+@media (max-width: 767px) {
+  .workspace.route-notas {
+    padding: var(--page-y) var(--gutter);
+  }
+  .route-notas .page-head {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .route-notas .page-head h1 {
+    width: 100%;
+  }
+  .route-notas .view-tools {
+    gap: 12px;
+  }
+  .note-index header {
+    padding: 16px 12px;
+  }
+  .note-index label {
+    font-size: 12px;
+  }
+  .note-top {
+    font-size: 12px;
+  }
+  .note-top time svg {
+    flex: none;
+    width: 16px;
+  }
+  .note-actions > button {
+    padding: 0;
+  }
+  .note-actions > button span {
+    display: none;
+  }
+  .note-sheet .hills {
+    padding: 12px 14px 86px;
+  }
+  .note-text {
+    font-size: 20px;
+  }
+  .note-body {
+    padding-inline: 16px;
+  }
+  .reflection-box {
+    padding: 14px;
+  }
+}
+.note-sheet .hills .flock {
+  width: 16%;
+  height: 11%;
+  left: 64%;
+  top: auto;
+  bottom: 49%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note-sheet .hills .flock {
+    animation-name: note-flight;
+  }
+}
+@container (max-width: 410px) {
+  .note-sheet .hills .flock {
+    bottom: 42%;
+  }
+}
+@keyframes note-flight {
+  0% { transform: translateY(8%); opacity: 0; }
+  15% { opacity: 1; }
+  60% { transform: translate(140%, -55%); }
+  100% { transform: translate(230%, -35%); }
+}
