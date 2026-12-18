@@ -305,5 +305,18 @@
   "read": "lidos",
   "Insight from a conversation": "Reflexão de uma conversa",
   "Changes saved, but the new reflection failed": "Alterações salvas, mas não foi possível gerar a nova reflexão",
-  "Note saved, but the analysis failed": "Nota salva, mas não foi possível fazer a análise"
+  "Note saved, but the analysis failed": "Nota salva, mas não foi possível fazer a análise",
+  "Highlight": "Grifar",
+  "suggested": "sugerida",
+  "Thinking": "Pensando",
+  "gold": "dourada",
+  "green": "verde",
+  "blue": "azul",
+  "pink": "rosa",
+  "chapter read": "capítulo lido",
+  "chapters read": "capítulos lidos",
+  "User already registered": "Este e-mail já está cadastrado.",
+  "Email rate limit exceeded": "Limite de e-mails atingido. Tente novamente mais tarde.",
+  "New password should be different from the old password.": "A nova senha deve ser diferente da anterior.",
+  "Failed to fetch": "Não foi possível conectar. Tente novamente."
 }

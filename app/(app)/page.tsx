@@ -238,7 +238,7 @@ export default function Hoje() {
                   aria-label={
                     ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")
                   }
-                  title={ditado.ativo ? "Parar" : tr("Dictate by voice")}
+                  title={ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")}
                   className={`press absolute right-0 top-0 grid h-9 w-9 place-items-center rounded-full ${ditado.ativo ? "bg-accent text-paper" : "text-muted hover:text-ink"}`}
                 >
                   {ditado.ativo && (
@@ -473,7 +473,7 @@ export default function Hoje() {
                       <span
                         key={i}
                         aria-label={
-                          d.toDateString() +
+                          d.toLocaleDateString(locale, { dateStyle: "full" }) +
                           (marked ? tr(", note written") : tr(", no note"))
                         }
                       >

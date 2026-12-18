@@ -189,14 +189,14 @@ export default function Biblia() {
           <span className="w-full text-center text-xs text-muted">{rotuloSelecao()}</span>
           <div className="flex items-center gap-1.5">
             {(Object.keys(CORES_GRIFO) as CorGrifo[]).map((k) => (
-              <button key={k} onClick={() => setCor(k)} aria-label={`${tr("Color")} ${k}`} aria-pressed={cor === k}
+              <button key={k} onClick={() => setCor(k)} aria-label={`${tr("Color")} ${tr({ ouro: "gold", azul: "blue", verde: "green", rosa: "pink" }[k])}`} aria-pressed={cor === k}
                 style={{ backgroundColor: CORES_GRIFO[k].replace(/0\.\d+\)/, "0.9)") }}
                 className={`press h-7 w-7 rounded-full ring-offset-2 ring-offset-card ${cor === k ? "ring-2 ring-accent" : ""}`} />
             ))}
           </div>
-          <button onClick={aplicarGrifo} className="press btn-accent rounded-xl px-3.5 py-2 text-sm font-medium">{todosGrifados ? tr("Remove highlight") : "Grifar"}</button>
+          <button onClick={aplicarGrifo} className="press btn-accent rounded-xl px-3.5 py-2 text-sm font-medium">{todosGrifados ? tr("Remove highlight") : tr("Highlight")}</button>
           <button onClick={anotar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{tr("Add note")}</button>
-          <button onClick={compartilhar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{copiado ? tr("Copied ✓") : "Compartilhar"}</button>
+          <button onClick={compartilhar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{copiado ? tr("Copied ✓") : tr("Share")}</button>
           <button onClick={() => setSelecionados(new Set())} aria-label={tr("Clear selection")} className="press px-2 text-muted hover:text-ink">✕</button>
         </div>
       )}
@@ -239,7 +239,7 @@ export default function Biblia() {
                   <span className="flex justify-between gap-2">
                     <span>{n}</span>
                     <span className="text-muted">
-                      {porLivro[i] >= CAPITULOS[i] ? <span className="text-accent">{tr("✓ complete")}</span> : porLivro[i] > 0 ? `${porLivro[i]} ${tr("read")}` : ""}
+                      {porLivro[i] >= CAPITULOS[i] ? <span className="text-accent">{tr("✓ complete")}</span> : porLivro[i] > 0 ? `${porLivro[i]} ${tr(porLivro[i] === 1 ? "chapter read" : "chapters read")}` : ""}
                     </span>
                   </span>
                   {porLivro[i] > 0 && (

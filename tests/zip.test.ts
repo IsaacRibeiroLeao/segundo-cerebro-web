@@ -39,6 +39,8 @@ describe("obsidian", () => {
     const notas = [nota("a1", "Amor de Deus", "2026-01-01"), nota("b2", "Amor de Deus", "2026-01-01")];
     const con: Conexao[] = [{ id: "c", a: "a1", b: "b2", tipo: "tag", peso: 1, motivo: "Mesma tag: #fe" }];
     const cofre = montarCofre(notas, con);
+    expect(montarCofre(notas, con, "pt-BR")[0].conteudo).toContain("## Conexões");
+    expect(cofre[0].conteudo).toContain("## Connections");
     expect(new Set(cofre.map((c) => c.nome)).size).toBe(2);
     expect(cofre[0].conteudo).toContain("[[2026-01-01 Amor de Deus (b2");
     expect(cofre[0].conteudo).toContain('tags: ["fe"]');

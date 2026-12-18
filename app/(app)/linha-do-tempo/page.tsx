@@ -169,7 +169,7 @@ export default function LinhaDoTempo() {
           <ul className="mt-5 space-y-3">
             {(revisoes ?? []).map((r, i) => (
               <li key={r.id} className="anim-fade-up rounded-2xl border border-line bg-card p-5" style={{ animationDelay: `${i * 50}ms` }}>
-                <p className="text-xs text-muted">{formatarData(r.inicio, locale)} a {formatarData(r.fim, locale)}</p>
+                <p className="text-xs text-muted">{formatarData(r.inicio, locale)} – {formatarData(r.fim, locale)}</p>
                 <p className="mt-2 whitespace-pre-wrap leading-relaxed">{limparCitacoes(r.texto)}</p>
               </li>
             ))}

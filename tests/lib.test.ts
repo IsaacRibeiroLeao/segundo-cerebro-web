@@ -48,6 +48,11 @@ describe("exportarMarkdown", () => {
     expect(md).toContain("João 3:16 (suggested)");
     expect(md).toContain("#fé");
   });
+  it("localiza a exportação sem traduzir o texto da nota", () => {
+    const md = exportarMarkdown([nota({ conteudo: "Welcome back", reflexao: "Minha reflexão" })], "pt-BR");
+    expect(md).toContain("Welcome back");
+    expect(md).toContain("> Reflexão: Minha reflexão");
+  });
   it("quotes the reflection", () => expect(exportarMarkdown([nota({ reflexao: "Linha 1\nLinha 2" })])).toContain("> Reflection: Linha 1\n> Linha 2"));
 });
 

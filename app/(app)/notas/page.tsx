@@ -321,8 +321,8 @@ export default function Notas() {
 
   function exportar(formato: "md" | "json" | "obsidian") {
     const dia = new Date().toISOString().slice(0, 10);
-    if (formato === "md") baixar(`second-brain-${dia}.md`, exportarMarkdown(notas ?? []), "text/markdown");
-    else if (formato === "obsidian") baixar(`second-brain-obsidian-${dia}.zip`, criarZip(montarCofre(notas ?? [], conexoes)), "application/zip");
+    if (formato === "md") baixar(`second-brain-${dia}.md`, exportarMarkdown(notas ?? [], locale), "text/markdown");
+    else if (formato === "obsidian") baixar(`second-brain-obsidian-${dia}.zip`, criarZip(montarCofre(notas ?? [], conexoes, locale)), "application/zip");
     else baixar(`second-brain-${dia}.json`, JSON.stringify({ notas, conexoes }, null, 2), "application/json");
     setMenuExport(false);
   }

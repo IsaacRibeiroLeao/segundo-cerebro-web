@@ -126,7 +126,7 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
         <Regras senha={senha} />
         {erro && (
           <p role="alert" className="mt-3 text-sm text-red-600">
-            {erro}
+            {tr(erro)}
           </p>
         )}
         <button
@@ -156,7 +156,7 @@ function Login() {
     setErro(null);
     setAviso(null);
     if (!email) {
-      setErro(tr("Enter your email above and tap again."));
+      setErro("Enter your email above and tap again.");
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -165,7 +165,7 @@ function Login() {
     if (error) setErro(error.message);
     else
       setAviso(
-        tr("If that email has an account, we sent a link to set a new password."),
+        "If that email has an account, we sent a link to set a new password.",
       );
   }
 
@@ -184,11 +184,11 @@ function Login() {
     setErro(null);
     setAviso(null);
     if (criando && !senhaValida(senha)) {
-      setErro(tr("Please meet all password requirements."));
+      setErro("Please meet all password requirements.");
       return;
     }
     if (criando && senha !== confirmacao) {
-      setErro(tr("Passwords do not match. Please check both fields."));
+      setErro("Passwords do not match. Please check both fields.");
       return;
     }
     setEnviando(true);
@@ -205,7 +205,7 @@ function Login() {
         } else if (!data.session) {
           mudarModo(false);
           setAviso(
-            tr("No session was started. Check your inbox for any instructions or sign in if you already have an account."),
+            "No session was started. Check your inbox for any instructions or sign in if you already have an account.",
           );
         }
       } else {
@@ -216,14 +216,14 @@ function Login() {
         if (error) {
           setErro(
             error.code === "email_not_confirmed"
-              ? tr("Confirm your email before signing in.")
-              : tr("Incorrect email or password."),
+              ? "Confirm your email before signing in."
+              : "Incorrect email or password.",
           );
           setTremer((n) => n + 1);
         }
       }
     } catch {
-      setErro(tr("Could not connect. Please try again."));
+      setErro("Could not connect. Please try again.");
     } finally {
       setEnviando(false);
     }
@@ -310,12 +310,12 @@ function Login() {
             role="alert"
             className="mt-3 rounded-xl bg-accent-soft p-3 text-sm text-ink anim-fade-in"
           >
-            {erro}
+            {tr(erro)}
           </p>
         )}
         {aviso && (
           <p role="status" className="mt-3 text-sm text-sage anim-fade-in">
-            {aviso}
+            {tr(aviso)}
           </p>
         )}
 

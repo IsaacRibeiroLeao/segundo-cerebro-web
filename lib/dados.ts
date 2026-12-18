@@ -45,19 +45,19 @@ export function baixar(nome: string, conteudo: string | Uint8Array<ArrayBuffer>,
   URL.revokeObjectURL(url);
 }
 
-export function exportarMarkdown(notas: Nota[]) {
+export function exportarMarkdown(notas: Nota[], locale = "en-US") {
   return [...notas]
     .sort((a, b) => a.created_at.localeCompare(b.created_at))
     .map((n) => {
-      const data = new Date(n.created_at).toLocaleDateString("en-US");
-      const refs = n.sc_nota_refs.map((r) => (r.origem === "ia" ? `${r.rotulo} (suggested)` : r.rotulo)).join(", ");
+      const data = new Date(n.created_at).toLocaleDateString(locale);
+      const refs = n.sc_nota_refs.map((r) => (r.origem === "ia" ? `${r.rotulo} (${locale === "pt-BR" ? "sugerida" : "suggested"})` : r.rotulo)).join(", ");
       const tags = n.tags.map((t) => `#${t}`).join(" ");
       return [
         `## ${data}${refs ? ` — ${refs}` : ""}`,
         tags,
         "",
         n.conteudo,
-        n.reflexao ? `\n> Reflection: ${n.reflexao.replace(/\n/g, "\n> ")}` : "",
+        n.reflexao ? `\n> ${locale === "pt-BR" ? "Reflexão" : "Reflection"}: ${n.reflexao.replace(/\n/g, "\n> ")}` : "",
       ]
         .filter((l) => l !== "")
         .join("\n");

@@ -41,7 +41,7 @@ export function Passagem({ rotulo, sugerida, motivo }: { rotulo: string; sugerid
       >
         <span aria-hidden="true">{sugerida ? "✦" : "❖"}</span>
         {rotulo}
-        {sugerida && <span className="text-xs opacity-80">sugerida</span>}
+        {sugerida && <span className="text-xs opacity-80">{tr("suggested")}</span>}
         <span aria-hidden="true" className={`text-xs transition-transform ${aberto ? "rotate-180" : ""}`}>
           ▾
         </span>

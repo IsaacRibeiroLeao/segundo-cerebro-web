@@ -16,7 +16,7 @@ function titulo(n: Nota) {
 }
 
 // Uma nota por arquivo, com propriedades YAML, tags e [[links]] para as notas conectadas.
-export function montarCofre(notas: Nota[], conexoes: Conexao[]): { nome: string; conteudo: string }[] {
+export function montarCofre(notas: Nota[], conexoes: Conexao[], locale = "en-US"): { nome: string; conteudo: string }[] {
   const nomes = new Map<string, string>();
   const usados = new Set<string>();
   for (const n of [...notas].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
@@ -32,7 +32,7 @@ export function montarCofre(notas: Nota[], conexoes: Conexao[]): { nome: string;
       .filter((c) => c.a === n.id || c.b === n.id)
       .map((c) => ({ alvo: nomes.get(c.a === n.id ? c.b : c.a), motivo: c.motivo }))
       .filter((l): l is { alvo: string; motivo: string } => !!l.alvo);
-    const refs = n.sc_nota_refs.map((r) => (r.origem === "ia" ? `${r.rotulo} (suggested)` : r.rotulo));
+    const refs = n.sc_nota_refs.map((r) => (r.origem === "ia" ? `${r.rotulo} (${locale === "pt-BR" ? "sugerida" : "suggested"})` : r.rotulo));
     const yaml = [
       "---",
       `created: ${n.created_at.slice(0, 10)}`,
@@ -42,8 +42,8 @@ export function montarCofre(notas: Nota[], conexoes: Conexao[]): { nome: string;
     ].filter(Boolean).join("\n");
     const corpo = [
       n.conteudo,
-      n.reflexao ? `> [!note] Reflection\n> ${n.reflexao.replace(/\n/g, "\n> ")}` : "",
-      ligacoes.length ? `## Conexões\n${ligacoes.map((l) => `- [[${l.alvo}]] — ${l.motivo}`).join("\n")}` : "",
+      n.reflexao ? `> [!note] ${locale === "pt-BR" ? "Reflexão" : "Reflection"}\n> ${n.reflexao.replace(/\n/g, "\n> ")}` : "",
+      ligacoes.length ? `## ${locale === "pt-BR" ? "Conexões" : "Connections"}\n${ligacoes.map((l) => `- [[${l.alvo}]] — ${l.motivo}`).join("\n")}` : "",
     ].filter(Boolean).join("\n\n");
     return { nome: `${nomes.get(n.id)}.md`, conteudo: `${yaml}\n\n${corpo}\n` };
   });

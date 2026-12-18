@@ -1,7 +1,11 @@
-export function Pensando({ texto = "Pensando" }: { texto?: string }) {
+"use client";
+import { useLanguage } from "./Language";
+
+export function Pensando({ texto }: { texto?: string }) {
+  const { tr } = useLanguage();
   return (
     <span className="inline-flex items-center gap-2 text-muted" role="status" aria-live="polite">
-      {texto}
+      {texto ?? tr("Thinking")}
       <span className="inline-flex gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span
