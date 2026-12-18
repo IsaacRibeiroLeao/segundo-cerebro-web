@@ -102,14 +102,14 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
       <Landscape />
       <form
         onSubmit={enviar}
-        className="glass anim-fade-up w-full max-w-sm rounded-3xl p-7"
+        className="anim-fade-up w-full max-w-sm rounded-3xl p-7"
       >
         <LanguagePicker />
         <h1 className="font-serif text-2xl">{tr("New password")}</h1>
         <p className="mt-1 text-sm text-muted">
           {tr("Choose the password you'll use from now on.")}
         </p>
-        <div className="campo mt-5 rounded-2xl border border-line bg-card px-4 py-3">
+        <div className="field mt-5">
           <input
             type="password"
             required
@@ -125,13 +125,13 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
         </div>
         <Regras senha={senha} />
         {erro && (
-          <p role="alert" className="mt-3 text-sm text-red-600">
+          <p role="alert" className="mt-3 notice">
             {tr(erro)}
           </p>
         )}
         <button
           disabled={enviando || !senhaValida(senha)}
-          className="btn-accent press mt-5 w-full rounded-2xl px-4 py-3 font-medium text-paper disabled:opacity-60"
+          className="action action-primary mt-5 w-full"
         >
           {enviando ? tr("Saving…") : tr("Save password")}
         </button>
@@ -235,7 +235,7 @@ function Login() {
       <form
         key={String(criando) + tremer}
         onSubmit={enviar}
-        className={`glass relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
+        className={`relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
       >
         <LanguagePicker />
         <h1>{criando ? tr("Create account") : tr("Welcome back")}</h1>
@@ -245,7 +245,7 @@ function Login() {
             : tr("Sign in to continue your study.")}
         </p>
         <label
-          className="campo mt-7 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 anim-fade-up"
+          className="field mt-7 gap-3 anim-fade-up"
           style={{ animationDelay: "0.24s" }}
         >
           <input
@@ -260,7 +260,7 @@ function Login() {
           />
         </label>
         <label
-          className="campo mt-3 flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 anim-fade-up"
+          className="field mt-3 gap-3 anim-fade-up"
           style={{ animationDelay: "0.3s" }}
         >
           <input
@@ -287,7 +287,7 @@ function Login() {
 
         {criando && (
           <>
-            <label className="campo mt-3 flex rounded-2xl border border-line bg-card px-4 py-3">
+            <label className="field mt-3">
               <input
                 type={ver ? "text" : "password"}
                 required
@@ -308,7 +308,7 @@ function Login() {
         {erro && (
           <p
             role="alert"
-            className="mt-3 rounded-xl bg-accent-soft p-3 text-sm text-ink anim-fade-in"
+            className="mt-3 notice anim-fade-in"
           >
             {tr(erro)}
           </p>
@@ -324,7 +324,7 @@ function Login() {
             enviando ||
             (criando && (!senhaValida(senha) || senha !== confirmacao))
           }
-          className="btn-accent press mt-6 w-full rounded-2xl px-4 py-3.5 font-medium text-paper disabled:opacity-60 anim-fade-up"
+          className="action action-primary mt-6 w-full anim-fade-up"
           style={{ animationDelay: "0.36s" }}
         >
           {enviando ? tr("Please wait…") : criando ? tr("Create account") : tr("Sign in")}

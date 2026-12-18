@@ -1,4 +1,5 @@
 "use client";
+import { ChoiceGroup, Progress } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
 import Link from "next/link";
@@ -28,7 +29,7 @@ function posicaoInicial(): { livro: number; capitulo: number } {
 }
 
 export default function Biblia() {
-  const { tr } = useLanguage();
+  const { tr, locale } = useLanguage();
   const router = useRouter();
   const [pos, setPos] = useState<{ livro: number; capitulo: number }>({ livro: 0, capitulo: 1 });
   const [pronto, setPronto] = useState(false);
@@ -113,7 +114,7 @@ export default function Biblia() {
     } catch { /* cancelado */ }
   }
 
-  const select = "rounded-xl border border-line bg-card px-3 py-2 outline-none transition focus:border-accent";
+  const select = "field";
   const sel = [...selecionados];
   const todosGrifados = sel.length > 0 && sel.every((n) => grifos.has(n));
 
@@ -125,17 +126,14 @@ export default function Biblia() {
   return (
     <div className="pb-28">
 
-      <div className="reader-tools"><div role="tablist" className="mt-4 inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
-        {[[tr("Old Testament"), false], [tr("New Testament"), true]].map(([nome, nt]) => (
-          <button key={String(nome)} role="tab" aria-selected={novo === nt}
-            onClick={() => novo !== nt && setPos({ livro: nt ? PRIMEIRO_NT : 0, capitulo: 1 })}
-            className={`press rounded-xl px-3 py-1.5 transition ${novo === nt ? "btn-accent font-medium" : "text-muted"}`}>
-            {nome}
-          </button>
-        ))}
-      </div>
+      <div className="reader-tools"><ChoiceGroup<boolean>
+        label={tr("Bible")}
+        options={[[false, tr("Old Testament")], [true, tr("New Testament")]]}
+        value={novo}
+        onChange={nt => { if (novo !== nt) setPos({ livro: nt ? PRIMEIRO_NT : 0, capitulo: 1 }); }}
+      />
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="reader-nav">
         <select aria-label={tr("Book")} value={pos.livro} onChange={(e) => setPos({ livro: Number(e.target.value), capitulo: 1 })} className={select}>
           {NOMES_LIVROS.map((n, i) => (i >= PRIMEIRO_NT) === novo && <option key={n} value={i}>{n}</option>)}
         </select>
@@ -143,16 +141,16 @@ export default function Biblia() {
           {Array.from({ length: CAPITULOS[pos.livro] }, (_, i) => <option key={i + 1} value={i + 1}>{tr("Chapter")} {i + 1}</option>)}
         </select>
         <div className="ml-auto flex gap-2">
-          <button disabled={!anterior} onClick={() => anterior && setPos(anterior)} aria-label={tr("Previous chapter")} className="press rounded-xl border border-line px-3 py-2 disabled:opacity-30">←</button>
-          <button disabled={!seguinte} onClick={() => seguinte && setPos(seguinte)} aria-label={tr("Next chapter")} className="press rounded-xl border border-line px-3 py-2 disabled:opacity-30">→</button>
+          <button disabled={!anterior} onClick={() => anterior && setPos(anterior)} aria-label={tr("Previous chapter")} className="action action-outline square">←</button>
+          <button disabled={!seguinte} onClick={() => seguinte && setPos(seguinte)} aria-label={tr("Next chapter")} className="action action-outline square">→</button>
         </div>
       </div>
 
-      </div><div className="reader-grid"><article>
+      </div><div className="reader-grid"><article className="panel">
 
         <h2 className="chapter-title">{NOMES_LIVROS[pos.livro]} {pos.capitulo}</h2>
         {!texto && !erro && <p className="mt-6 text-center text-muted"><Pensando texto={tr("Loading")} /></p>}
-        {erro && <p className="mt-6 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
+        {erro && <p role="alert" className="mt-6 notice">{erro}</p>}
         {texto && (
           <p key={chave} className="anim-fade-in mt-8 font-serif text-[1.22rem] leading-[2.1rem]">
             {texto.versiculos.map((v) => {
@@ -177,10 +175,10 @@ export default function Biblia() {
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button onClick={() => alternar(pos.livro, pos.capitulo)} disabled={!lidos}
-            className={`press rounded-xl px-5 py-2.5 text-sm font-medium ${lido ? "border border-accent text-accent" : "btn-accent"}`}>
+            aria-pressed={lido} className={lido ? "action action-soft" : "action action-primary"}>
             {lido ? tr("✓ Chapter read") : tr("Mark as read")}
           </button>
-          {seguinte && <button onClick={() => setPos(seguinte)} className="press rounded-xl border border-line px-5 py-2.5 text-sm hover:bg-accent-soft">{tr("Next chapter →")}</button>}
+          {seguinte && <button onClick={() => setPos(seguinte)} className="action action-outline">{tr("Next chapter →")}</button>}
         </div>
       </article><div className="study-side">
 
@@ -194,16 +192,16 @@ export default function Biblia() {
                 className={`press h-7 w-7 rounded-full ring-offset-2 ring-offset-card ${cor === k ? "ring-2 ring-accent" : ""}`} />
             ))}
           </div>
-          <button onClick={aplicarGrifo} className="press btn-accent rounded-xl px-3.5 py-2 text-sm font-medium">{todosGrifados ? tr("Remove highlight") : tr("Highlight")}</button>
-          <button onClick={anotar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{tr("Add note")}</button>
-          <button onClick={compartilhar} className="press rounded-xl border border-line px-3.5 py-2 text-sm hover:bg-accent-soft">{copiado ? tr("Copied ✓") : tr("Share")}</button>
+          <button onClick={aplicarGrifo} className="action action-primary">{todosGrifados ? tr("Remove highlight") : tr("Highlight")}</button>
+          <button onClick={anotar} className="action action-outline">{tr("Add note")}</button>
+          <button onClick={compartilhar} className="action action-outline">{copiado ? tr("Copied ✓") : tr("Share")}</button>
           <button onClick={() => setSelecionados(new Set())} aria-label={tr("Clear selection")} className="press px-2 text-muted hover:text-ink">✕</button>
         </div>
       )}
       {(erroLeitura || erroGrifo) && <p className="mt-2 text-center text-xs text-muted">{tr("Couldn't save:")} {erroGrifo ?? erroLeitura}</p>}
 
       {doCapitulo.length > 0 && (
-        <section className="mx-auto mt-10 max-w-prose">
+        <section className="panel">
           <h3 className="text-xs font-medium uppercase tracking-wide text-muted">{tr("Your notes in this chapter")}</h3>
           <ul className="mt-2 space-y-2">
             {doCapitulo.map((n) => (
@@ -217,14 +215,12 @@ export default function Biblia() {
         </section>
       )}
 
-      <section className="mx-auto mt-10 max-w-prose rounded-2xl border border-line bg-card p-4">
+      <section className="panel">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="font-serif text-xl">{tr("Your progress")}</h3>
-          <span className="text-sm text-muted">{totalLidos} {tr("of")} {TOTAL_CAPITULOS} {tr("chapters")}</span>
+          <span className="text-sm text-muted">{totalLidos} {tr("of")} {TOTAL_CAPITULOS.toLocaleString(locale)} {tr("chapters")}</span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-accent-soft" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL_CAPITULOS} aria-valuenow={totalLidos}>
-          <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${(totalLidos / TOTAL_CAPITULOS) * 100}%` }} />
-        </div>
+        <Progress label={tr("Chapters read")} value={totalLidos} max={TOTAL_CAPITULOS} />
         {proximo && (
           <button onClick={() => setPos(proximo)} className="press mt-3 text-sm text-accent">
             {tr("Continue in")} {NOMES_LIVROS[proximo.livro]} {proximo.capitulo} →

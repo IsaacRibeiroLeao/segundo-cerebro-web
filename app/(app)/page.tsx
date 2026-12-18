@@ -1,4 +1,5 @@
 "use client";
+import { Progress } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
@@ -209,7 +210,7 @@ export default function Hoje() {
       </header>
       <div className="study">
         <div className="min-w-0">
-          <form className="journal" onSubmit={salvar}>
+          <form className="panel journal" onSubmit={salvar}>
             <h2>
               <Icon nome="editar" />
               {tr("New reflection")}
@@ -279,7 +280,7 @@ export default function Hoje() {
               <span>{tr("Ctrl + Enter to save")}</span>
               <button
                 disabled={fase !== "livre" || !conteudo.trim()}
-                className="btn-accent"
+                className="action action-primary"
               >
                 <Icon nome="mapa" className="size-4" />
                 {fase === "guardando" ? tr("Saving…") : tr("Save and connect")}
@@ -298,7 +299,7 @@ export default function Hoje() {
             </p>
           )}
           {erro && (
-            <div className="anim-fade-up mt-4 rounded-xl bg-accent-soft p-3 text-sm text-ink">
+            <div role="alert" className="notice anim-fade-up mt-4">
               {erro}
               {pendenteId && (
                 <button
@@ -426,7 +427,7 @@ export default function Hoje() {
         <aside className="reading">
           {lidos && notas && (
             <>
-              <section className="journey">
+              <section className="panel journey">
                 <AnimatedLandscape variant="hills">
                   <p>
                     <Icon nome="livro" />
@@ -451,14 +452,14 @@ export default function Hoje() {
                     {tr("chapters")}{" "}
                     <b>{Math.round((100 * lidosN) / TOTAL_CAPITULOS)}%</b>
                   </p>
-                  <progress
+                  <Progress
                     value={lidosN}
                     max={TOTAL_CAPITULOS}
-                    aria-label={tr("Chapters read")}
+                    label={tr("Chapters read")}
                   />
                 </div>
               </section>
-              <section className="week">
+              <section className="panel week">
                 <h2>{tr("Last 7 days")}</h2>
                 <div className="days">
                   {Array.from({ length: 7 }, (_, i) => {

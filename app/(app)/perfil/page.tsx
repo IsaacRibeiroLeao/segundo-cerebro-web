@@ -58,7 +58,7 @@ export default function PerfilPage() {
   return (
     <div>
       <div className="profile-grid" style={{ animationDelay: "60ms" }}>
-        <section className="identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label={tr("Change profile photo")}>
+        <section className="panel identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label={tr("Change profile photo")}>
           <Avatar tamanho={90} className="anim-pop" />
           <span className="absolute inset-0 grid place-items-center rounded-full bg-ink/45 text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <Icon nome="editar" />
@@ -83,17 +83,17 @@ export default function PerfilPage() {
         </div>
         {desde && <p className="mt-3 text-xs text-muted">{tr("Member since")} {new Date(desde).toLocaleDateString(locale, { month: "long", year: "numeric" })}</p>}
 
-        </section><form onSubmit={guardarNome} className="mt-5 w-full max-w-sm text-left">
+        </section><form onSubmit={guardarNome} className="panel text-left">
           <h2>{tr("Account details")}</h2><label className="text-sm text-muted" htmlFor="nome">{tr("Display name")}</label>
-          <div className="campo mt-1.5 rounded-2xl border border-line bg-card px-4 py-3">
+          <div className="field mt-1.5">
             <input id="nome" value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder={tr("Your name")} className="w-full bg-transparent outline-none" />
           </div>
           <p className="mt-5 text-sm text-muted">{tr("Email")}</p><p className="mt-1 text-sm">{email}</p>
-          <button disabled={ocupado} className="btn-accent press mt-5 w-full rounded-2xl px-4 py-3 font-medium text-paper disabled:opacity-60">
+          <button disabled={ocupado} className="action action-primary mt-5 w-full">
             {ok ? tr("Saved ✓") : tr("Save changes")}
           </button>
         </form>
-        {erro && <p role="alert" className="mt-3 text-sm text-red-600 anim-fade-in">{tr(erro)}</p>}
+        {erro && <p role="alert" className="mt-3 text-sm danger-text anim-fade-in">{tr(erro)}</p>}
       </div>
 
       <div className="language-row"><span>{tr("Site language")}</span><LanguagePicker /></div>

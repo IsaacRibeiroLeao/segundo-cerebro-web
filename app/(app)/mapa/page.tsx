@@ -133,7 +133,6 @@ export default function Mapa() {
   const h = w * A / L;
   const viewBox = [(left + right - w) / 2, (top + bottom - h) / 2, w, h].join(" ");
 
-  const chip = (ativo: boolean) => `press rounded-full border px-3 py-1 text-sm ${ativo ? "border-accent bg-accent text-paper" : "border-line text-muted hover:text-ink"}`;
 
   function conexoesDoNo(id: string) {
     return arestas
@@ -148,13 +147,13 @@ export default function Mapa() {
 
       <div className="map-tools"><div className="periods">
         <div className="flex flex-wrap gap-2">
-          {PERIODOS.map((p) => <button key={p.id} onClick={() => setPeriodo(p.id)} className={chip(periodo === p.id)}>{tr(p.nome)}</button>)}
+          {PERIODOS.map((p) => <button key={p.id} onClick={() => setPeriodo(p.id)} className="filter-chip" aria-pressed={periodo === p.id}>{tr(p.nome)}</button>)}
         </div>
 </div><details><summary>{tr("Filters")}{tag ? " · #"+tag : ""}</summary>
         {todasTags.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => setTag(null)} className={chip(!tag)}>{tr("All tags")}</button>
-            {todasTags.map((t) => <button key={t} onClick={() => setTag(tag === t ? null : t)} className={chip(tag === t)}>#{t}</button>)}
+            <button onClick={() => setTag(null)} className="filter-chip" aria-pressed={!tag}>{tr("All tags")}</button>
+            {todasTags.map((t) => <button key={t} onClick={() => setTag(tag === t ? null : t)} className="filter-chip" aria-pressed={tag === t}>#{t}</button>)}
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -172,12 +171,12 @@ export default function Mapa() {
         </div>
 </details></div>
 
-      {erro && <p className="mt-4 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
+      {erro && <p role="alert" className="mt-4 notice">{erro}</p>}
       {!notas && <p className="mt-8"><Pensando texto={tr("Building the map")} /></p>}
 
       {notas && (
         <div className={noSel||arestaSel?"map-grid selected":"map-grid"}>
-          <div className="graph relative overflow-hidden rounded-2xl border border-line bg-card">
+          <div className="panel graph relative overflow-hidden">
             {nos.length === 0 ? (
               <p className="p-10 text-center text-muted">{notas.length === 0 ? tr("The map appears once you write your first notes.") : tr("Nothing in this selection.")}</p>
             ) : (

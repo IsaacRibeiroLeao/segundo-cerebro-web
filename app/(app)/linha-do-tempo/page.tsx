@@ -1,4 +1,5 @@
 "use client";
+import { ChoiceGroup } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
 import Link from "next/link";
@@ -92,29 +93,26 @@ export default function LinhaDoTempo() {
     setGerando(false);
   }
 
-  const chip = (ativo: boolean) => `press rounded-full border px-3 py-1 text-sm ${ativo ? "border-accent bg-accent text-paper" : "border-line text-muted hover:text-ink"}`;
 
   return (
     <div>
-      <ModoNotas atual="tempo" />
-
-
-      <div className="timeline-mode">
-        {(["notas", "revisoes"] as const).map((a) => (
-          <button key={a} onClick={() => setAba(a)} className={`press rounded-lg px-4 py-1.5 transition-colors ${aba === a ? "bg-accent text-paper" : "text-muted hover:text-ink"}`}>
-            {a === "notas" ? tr("Notes") : tr("Reviews")}
-          </button>
-        ))}
+      <div className="view-tools">
+        <ModoNotas atual="tempo" />
+        <ChoiceGroup<"notas" | "revisoes">
+          label={tr("Timeline")}
+          options={[["notas", tr("Notes")], ["revisoes", tr("Reviews")]]}
+          value={aba}
+          onChange={setAba}
+        />
       </div>
-
-      {erro && <p className="anim-fade-up mt-4 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
+      {erro && <p role="alert" className="mt-4 notice">{erro}</p>}
 
       {aba === "notas" ? (
         <>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => escolher(null)} className={chip(!filtro)}>{tr("All")}</button>
-            {tags.map((t) => <button key={t} onClick={() => escolher({ tipo: "tag", valor: t })} className={chip(filtro?.tipo === "tag" && filtro.valor === t)}>#{t}</button>)}
-            {livros.map((l) => <button key={l} onClick={() => escolher({ tipo: "livro", valor: l })} className={chip(filtro?.tipo === "livro" && filtro.valor === l)}>{NOMES_LIVROS[l]}</button>)}
+            <button onClick={() => escolher(null)} className="filter-chip" aria-pressed={!filtro}>{tr("All")}</button>
+            {tags.map((t) => <button key={t} onClick={() => escolher({ tipo: "tag", valor: t })} className="filter-chip" aria-pressed={filtro?.tipo === "tag" && filtro.valor === t}>#{t}</button>)}
+            {livros.map((l) => <button key={l} onClick={() => escolher({ tipo: "livro", valor: l })} className="filter-chip" aria-pressed={filtro?.tipo === "livro" && filtro.valor === l}>{NOMES_LIVROS[l]}</button>)}
           </div>
 
           {filtro && lista.length >= 2 && (
@@ -161,7 +159,7 @@ export default function LinhaDoTempo() {
         </>
       ) : (
         <div className="mt-5">
-          <button onClick={novaRevisao} disabled={gerando} className="press btn-accent rounded-xl px-4 py-2 text-sm font-medium text-paper disabled:opacity-50">
+          <button onClick={novaRevisao} disabled={gerando} className="action action-primary">
             {gerando ? tr("Generating…") : tr("Generate review of the last 7 days")}
           </button>
           {gerando && <p className="mt-3"><Pensando texto={tr("Rereading your week")} /></p>}

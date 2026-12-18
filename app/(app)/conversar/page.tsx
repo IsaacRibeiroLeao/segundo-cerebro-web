@@ -1,4 +1,5 @@
 "use client";
+import { ChoiceGroup } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
 import { useEffect, useRef, useState } from "react";
@@ -131,12 +132,12 @@ export default function Conversar() {
           </button>
         )}
       </div>
-      <div role="tablist" className="switcher inline-flex rounded-2xl border border-line bg-card p-1 text-sm">
-        {([["conversa", tr("Talk")], ["notas", tr("Ask my notes")]] as const).map(([k, nome]) => (
-          <button key={k} role="tab" aria-selected={modo === k} onClick={() => trocarModo(k)}
-            className={`press rounded-xl px-3 py-1.5 transition ${modo === k ? "btn-accent font-medium" : "text-muted"}`}>{nome}</button>
-        ))}
-      </div>
+      <ChoiceGroup<"conversa" | "notas">
+        label={tr("Chat")}
+        options={[["conversa", tr("Talk")], ["notas", tr("Ask my notes")]]}
+        value={modo}
+        onChange={trocarModo}
+      />
       <p className="sr-only">{modo === "conversa" ? tr("Talk like you would with a friend. If I notice something, I'll tell you.") : tr("Think alongside your notes.")}</p>
 
       <div className="messages space-y-5">{!msgs.length && <div className="chat-intro"><Mark/><h2>{modo==="conversa"?tr("What’s on your heart?"):tr("Explore your notes")}</h2></div>}
@@ -209,7 +210,7 @@ export default function Conversar() {
             </div>
           </div>
         )}
-        {(erro ?? gravador.erro ?? ditado.erro) && <p className="rounded-xl bg-accent-soft p-3 text-sm">{erro ?? gravador.erro ?? ditado.erro}</p>}
+        {(erro ?? gravador.erro ?? ditado.erro) && <p role="alert" className="notice">{erro ?? gravador.erro ?? ditado.erro}</p>}
         <div ref={fim} />
       </div>
 
@@ -247,14 +248,14 @@ export default function Conversar() {
         {gravador.suportado && (
           <button type="button" onClick={gravador.gravando ? gravador.parar : gravador.iniciar} disabled={enviando || transcrevendo}
             aria-label={gravador.gravando ? tr("Stop and send voice message") : tr("Record a voice message")} title={gravador.gravando ? tr("Stop and send") : tr("Record a voice message")}
-            className={`press self-end rounded-xl px-3 py-3 disabled:opacity-50 ${gravador.gravando ? "btn-accent text-paper" : "border border-line bg-card text-muted"}`}>
+            className={`press self-end rounded-xl px-3 py-3 disabled:opacity-50 ${gravador.gravando ? "action action-primary" : "border border-line bg-card text-muted"}`}>
             {gravador.gravando ? <span className="block h-5 w-5 rounded-sm bg-current" /> : <svg width="20" height="20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M2 8v4M6 5v10M10 2v16M14 6v8M18 8v4"/></svg>}
           </button>
         )}
         {!gravador.gravando && (
           <button
             disabled={enviando || transcrevendo || !texto.trim()}
-            className="press btn-accent self-end rounded-xl px-5 py-3 font-medium text-paper disabled:opacity-50"
+            className="action action-primary self-end"
           >
             {tr("Send")}
           </button>

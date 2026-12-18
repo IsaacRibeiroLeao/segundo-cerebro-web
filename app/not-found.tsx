@@ -14,7 +14,7 @@ export default function NotFound() {
       <div className="mx-auto max-w-sm p-7">
         <h1>{tr("Page not found")}</h1>
         <p className="text-muted">{tr("This link may be out of date.")}</p>
-        <Link href="/" className="btn-accent mt-6 inline-block rounded-xl px-5 py-3">{tr("Back to Today")}</Link>
+        <Link href="/" className="action action-primary mt-6">{tr("Back to Today")}</Link>
       </div>
     </main>
   );

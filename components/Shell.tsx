@@ -70,9 +70,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav>{links()}</nav>
         <div className="account">
-          <Link href="/perfil#assinatura" className="text-sm font-medium text-accent">Second Brain Pro</Link>
+          <Link href="/perfil#assinatura" className="pro-link"><Icon nome="pro" />Second Brain Pro<Icon nome="seta" className="ml-auto size-4" /></Link>
           <div className="preferences"><AlternarTema /><LanguagePicker compact /></div>
-          <Link href="/perfil">
+          <Link className="profile-link" href="/perfil">
             <Avatar tamanho={36} />
             <span className="truncate">{nomePerfil || tr("My profile")}</span>
             <Icon nome="seta" className="ml-auto size-4 shrink-0" />
@@ -80,12 +80,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <main className="min-w-0 flex-1 pb-24 md:pb-10">
-        <div className="flex items-center justify-end gap-2 px-3 pt-4 md:hidden">
+        <div className="mobile-tools md:hidden">
           {pathname === "/" && <HomeScreen />}
           <Link href="/notas?busca=1" aria-label={tr("Search notes")}>
             <Icon nome="busca" />
           </Link>
-          <Link href="/perfil#assinatura" className="text-sm font-medium text-accent">Pro</Link>
+          <Link href="/perfil#assinatura" className="pro-link"><Icon nome="pro" className="size-4" />Pro</Link>
           <LanguagePicker compact />
           <AlternarTema />
           <Link href="/perfil" aria-label={tr("My profile")}>
@@ -99,7 +99,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {pathname !== "/" && (
             <header className="page-head">
               <h1>{tr(titles[pathname])}</h1>
-              <Link href="/?novo=1">
+              <Link className="action action-primary" href="/?novo=1">
                 <Icon nome="mais" className="size-4" />
                 {tr("New note")}
               </Link>

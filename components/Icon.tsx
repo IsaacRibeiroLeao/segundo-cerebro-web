@@ -1,4 +1,5 @@
 type Nome =
+  | "pro"
   | "tag"
   | "livro"
   | "hoje"
@@ -21,6 +22,7 @@ type Nome =
   | "seta";
 
 const tracos: Record<Nome, string> = {
+  pro: "M10 3C11 9 12 10 18 11C12 12 11 13 10 19C9 13 8 12 2 11C8 10 9 9 10 3ZM19 3V7M17 5H21M19 15V21M16 18H22",
   hoje: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z",
   notas: "M6 3h12q2 0 2 2v14q0 2-2 2H6zM3 7h4M3 12h4M3 17h4M11 8h5M11 12h4",
   conversar:

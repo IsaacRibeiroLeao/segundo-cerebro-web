@@ -81,7 +81,7 @@ export function HomeScreen() {
   return (
     <>
       <button
-        className="home-screen"
+        className="home-screen" title={tr("Add to Home Screen")} aria-label={tr("Add to Home Screen")}
         type="button"
         onClick={add}
         disabled={pending}
@@ -99,7 +99,7 @@ export function HomeScreen() {
           <rect x="5" y="2" width="14" height="20" rx="3" />
           <path d="M9 10h6m-3-3v6m-1 5h2" />
         </svg>
-        {tr("Add to Home Screen")}
+        <span>{tr("Add to Home Screen")}</span>
       </button>
       <dialog
         ref={dialog}
@@ -156,7 +156,7 @@ export function HomeScreen() {
           )}
           <button
             type="button"
-            className="btn-accent"
+            className="action action-primary"
             onClick={() => dialog.current?.close()}
           >
             {tr("Got it")}

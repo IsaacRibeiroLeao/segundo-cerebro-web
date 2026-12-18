@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --danger: #a52f38;
+  --paper: #f7f9f6;
+  --card: #ffffff;
+  --ink: #1b332d;
+  --muted: #536860;
+  --line: #dfe6e1;
+  --accent: #205e4e;
+  --accent-soft: #e4efe9;
+  --sage: #426e5e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --danger: #ffaaa9;
+    --paper: #141c19;
+    --card: #1d2824;
+    --ink: #eef5ef;
+    --muted: #abbfb5;
+    --line: #33473f;
+    --accent: #99d8be;
+    --accent-soft: #294439;
+    --sage: #9bb08a;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --danger: #ffaaa9;
+  --paper: #141c19;
+  --card: #1d2824;
+  --ink: #eef5ef;
+  --muted: #abbfb5;
+  --line: #33473f;
+  --accent: #99d8be;
+  --accent-soft: #294439;
+  --sage: #9bb08a;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-sage: var(--sage);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+}
+
+/* Shared scale. Components consume roles, never theme-specific colors. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-max: 1220px;
+  --page-y: clamp(36px, 4vw, 64px);
+  --gutter: clamp(26px, 4.5vw, 72px);
+  --grid-gap: var(--space-6);
+  --panel-pad: var(--space-6);
+  --radius-small: 8px;
+  --radius-control: 12px;
+  --radius-panel: 18px;
+  --radius-pill: 999px;
+  --control: 44px;
+  --title-size: clamp(36px, 3.4vw, 46px);
+  --section-size: 26px;
+  --label-size: 14px;
+  --caption-size: 13px;
+  --shadow-surface: 0 2px 5px rgb(18 48 37 / 3%);
+  --shadow-selected: 0 1px 5px rgb(18 48 37 / 12%);
+  --field-line: color-mix(in srgb, var(--muted) 42%, var(--card));
+  --focus-halo: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  --ease-ui: 160ms cubic-bezier(.2,.7,.2,1);
+}
+@media (max-width: 767px) {
+  :root {
+    --gutter: clamp(16px, 4.8vw, 24px);
+    --page-y: var(--space-6);
+    --panel-pad: var(--space-5);
+    --grid-gap: var(--space-4);
+    --title-size: clamp(28px, 8vw, 36px);
+    --section-size: 23px;
+  }
+}

@@ -49,7 +49,7 @@ export function RevisaoCard() {
   const recente = revisao && agora - new Date(revisao.created_at).getTime() < SETE_DIAS;
 
   return (
-    <section className="anim-fade-up mt-8 rounded-2xl border border-line bg-card p-5" style={{ animationDelay: "120ms" }}>
+    <section className="panel anim-fade-up" style={{ animationDelay: "120ms" }}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-serif text-xl">{tr("Weekly review")}</h2>
         {revisao && (
@@ -67,12 +67,12 @@ export function RevisaoCard() {
       ) : (
         <div className="mt-3">
           <p className="text-sm text-muted">{tr("Revisit the passages and themes in your notes from the last seven days.")}</p>
-          <button onClick={gerar} className="press btn-accent mt-4 rounded-xl px-4 py-2 text-sm font-medium text-paper">
+          <button onClick={gerar} className="action action-soft w-full mt-4">
             {tr("Generate review")}
           </button>
         </div>
       )}
-      {erro && <p className="mt-3 rounded-xl bg-accent-soft p-3 text-sm">{erro}</p>}
+      {erro && <p role="alert" className="mt-3 notice">{erro}</p>}
     </section>
   );
 }
