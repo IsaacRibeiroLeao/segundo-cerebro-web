@@ -343,9 +343,21 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const acao = body.acao as string;
 
+    // Quotas are charged atomically before paid AI work; normal notes and Bible access remain free.
+    const quotaDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {auth:{persistSession:false,autoRefreshToken:false}});
+    async function consumir(kind: "question"|"analysis"|"voice"|"advanced", units=1, soft=false) {
+      const {data,error}=await quotaDb.rpc("sc_billing_consume",{p_user:userData.user!.id,p_kind:kind,p_units:units});
+      if(error) throw new HttpError(503,"Não foi possível verificar sua cota de IA.");
+      if(!data && !soft) throw new HttpError(402,"Limite do plano atingido. Consulte sua assinatura no perfil (/perfil#assinatura).");
+      return data===true;
+    }
+
+
     if (acao === "processar") {
       const notaId = idDaNota(body.nota_id);
       const origem = ORIGENS.includes(body.origem) ? body.origem : "auto";
+      await carregarNota(supabase, notaId);
+      await consumir("analysis");
       const r = await processarNota(supabase, notaId, origem);
       return json(r);
     }
@@ -361,7 +373,7 @@ Deno.serve(async (req) => {
       const consulta = textoDe(body.consulta, "consulta", 500);
       let vetor: string | null = null;
       try {
-        vetor = `[${(await embed(consulta, "query")).join(",")}]`;
+        if (await consumir("question",1,true)) vetor = `[${(await embed(consulta, "query")).join(",")}]`;
       } catch (e) {
         if (!(e instanceof HttpError)) throw e; // sem cota: segue só com a busca por texto
       }
@@ -379,6 +391,7 @@ Deno.serve(async (req) => {
 
     if (acao === "conversar") {
       const mensagem = textoDe(body.mensagem, "mensagem", 4000);
+      await consumir("question");
       const historico = Array.isArray(body.historico) ? body.historico.slice(-10) : [];
 
       let vetor: string | null = null;
@@ -414,6 +427,7 @@ Deno.serve(async (req) => {
     }
 
     if (acao === "prosear") {
+      await consumir("question");
       const mensagem = textoDe(body.mensagem, "mensagem", 4000);
       const historico = Array.isArray(body.historico) ? body.historico.slice(-20) : [];
 
@@ -458,6 +472,21 @@ Deno.serve(async (req) => {
       if (!["audio/wav", "audio/x-wav", "audio/mp3", "audio/mpeg", "audio/aac", "audio/ogg", "audio/flac", "audio/aiff"].includes(mime)) {
         throw new HttpError(400, "Formato de áudio não suportado.");
       }
+      // Browser sends canonical 16 kHz mono PCM WAV. Verify payload, do not trust client duration.
+      if (!["audio/wav","audio/x-wav"].includes(mime)) throw new HttpError(400,"Use a gravação de áudio WAV do navegador.");
+      let raw:string;
+      try {raw=atob(audio);} catch {throw new HttpError(400,"Áudio inválido.");}
+      if(raw.length<46) throw new HttpError(400,"Áudio inválido.");
+      const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+      const view=new DataView(bytes.buffer);
+      if(raw.slice(0,4)!=="RIFF"||raw.slice(8,16)!=="WAVEfmt "||raw.slice(36,40)!=="data"||
+        view.getUint32(4,true)!==bytes.length-8||view.getUint32(16,true)!==16||view.getUint16(20,true)!==1||
+        view.getUint16(22,true)!==1||view.getUint32(24,true)!==16000||view.getUint32(28,true)!==32000||
+        view.getUint16(32,true)!==2||view.getUint16(34,true)!==16||view.getUint32(40,true)!==bytes.length-44||
+        (bytes.length-44)%2!==0) throw new HttpError(400,"Formato WAV inválido.");
+      const seconds=Math.ceil((bytes.length-44)/32000);
+      if(seconds>120) throw new HttpError(413,"Áudio muito longo.");
+      await consumir("voice",seconds);
       const texto = await transcreverAudio(audio, mime);
       if (!texto) throw new HttpError(422, "Não consegui entender o áudio.");
       return json({ texto });
@@ -493,6 +522,7 @@ Deno.serve(async (req) => {
       if (error) throw new HttpError(500, error.message);
       if (!data?.length) throw new HttpError(400, `Você não escreveu notas nos últimos ${dias} dias.`);
       const notas = await anexarPassagens(supabase, data as Nota[]);
+      await consumir("advanced");
       const texto = await gerar(SISTEMA, [{
         role: "user",
         parts: [{
@@ -538,6 +568,7 @@ Deno.serve(async (req) => {
       }
       if (notasBase.length < 2) throw new HttpError(400, "É preciso ter pelo menos 2 notas sobre esse tema para ver a evolução.");
       const notas = await anexarPassagens(supabase, notasBase);
+      await consumir("advanced");
       const texto = await gerar(SISTEMA, [{
         role: "user",
         parts: [{
@@ -559,6 +590,7 @@ Deno.serve(async (req) => {
       if (error) throw new HttpError(500, error.message);
       let feitas = 0;
       for (const n of pend ?? []) {
+        if (!(await consumir("analysis",1,true))) break;
         await processarNota(supabase, n.id, "auto");
         feitas++;
       }

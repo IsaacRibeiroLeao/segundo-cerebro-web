@@ -68,6 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav>{links()}</nav>
         <div className="account">
+          <Link href="/perfil#assinatura" className="text-sm font-medium text-accent">Second Brain Pro</Link>
           <AlternarTema />
           <Link href="/perfil">
             <Avatar tamanho={36} />
@@ -82,6 +83,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/notas?busca=1" aria-label="Search notes">
             <Icon nome="busca" />
           </Link>
+          <Link href="/perfil#assinatura" className="text-sm font-medium text-accent">Pro</Link>
           <AlternarTema />
           <Link href="/perfil" aria-label="My profile">
             <Avatar tamanho={34} />
