@@ -7,7 +7,7 @@ export function AnimatedLandscape({
   children,
   variant,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   variant: "landscape" | "hills";
 }) {
   const { tr } = useLanguage();

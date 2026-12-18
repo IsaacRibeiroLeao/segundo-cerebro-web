@@ -1,0 +1,153 @@
+.account-view {
+  container: account / inline-size;
+  --account-pad: clamp(22px, 2.3vw, 36px);
+}
+.account-view .profile-grid {
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  align-items: stretch;
+}
+.identity, .personal-info {
+  display: flex;
+  flex-direction: column;
+}
+.panel.identity {
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 0;
+}
+.identity .hills.dawn {
+  padding: 0;
+  height: clamp(180px, 19cqw, 230px);
+  aspect-ratio: auto;
+  background: linear-gradient(165deg, #eaf0e3, #fff2d3 58%, #d4e5d9);
+}
+.identity .hills .sunrise { left: 53%; width: 20%; bottom: 36%; }
+.identity .hills .forest { height: 90%; }
+.identity .hills .flock { top: 22%; }
+.identity .hills .motion-control { bottom: 16px; right: 16px; }
+.profile-photo {
+  position: relative;
+  margin-top: -54px;
+  border-radius: 50%;
+  background: var(--card);
+  padding: 5px;
+  box-shadow: var(--shadow-surface);
+}
+.photo-camera {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 0;
+  bottom: 4px;
+  width: 44px;
+  height: 44px;
+  color: var(--paper);
+  background: var(--accent);
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  transition: transform var(--ease-ui);
+}
+.profile-photo:hover .photo-camera { transform: scale(1.08); }
+.remove-photo {
+  padding: 8px 12px;
+  color: var(--muted);
+  font-size: var(--caption-size);
+}
+.remove-photo:hover { text-decoration: underline; }
+.account-view .identity h2 {
+  max-width: 100%;
+  padding: 0 var(--space-5);
+  margin: 16px 0;
+  font-size: clamp(30px, 3.5cqw, 39px);
+}
+.member-date, .personal-info h2, .account-language, .account-language > span,
+.account-stats dd, .session-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.account-view svg { flex-shrink: 0; }
+.member-date {
+  color: var(--muted);
+  padding-inline: 16px;
+  margin-bottom: var(--space-6);
+}
+.account-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  width: calc(100% - 2 * var(--account-pad));
+  border-top: 1px solid var(--line);
+  padding-block: var(--account-pad);
+  margin-top: auto;
+}
+.account-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+.account-stats > div + div { border-left: 1px solid var(--line); }
+.account-stats dt, .session-panel p, .personal-info > label { color: var(--muted); }
+.account-stats dt { font-size: 15px; }
+.account-stats dd {
+  justify-content: center;
+  font: 500 36px/1 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -.035em;
+}
+.account-stats svg, .personal-info h2 svg, .session-panel > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.personal-info { padding: var(--account-pad); }
+.account-view .personal-info h2 { font-size: clamp(26px, 3cqw, 32px); }
+.personal-info > label { margin: var(--space-6) 0 var(--space-2); }
+.personal-info .field { gap: 10px; min-height: 54px; color: var(--accent); }
+.personal-info input { flex: 1; width: 100%; color: var(--ink); }
+.personal-info .readonly-email {
+  background: color-mix(in srgb, var(--accent-soft) 66%, var(--paper));
+  border-color: transparent;
+}
+.readonly-email input { color: var(--muted); }
+.personal-info .readonly-email:focus-within { border-color: var(--accent); }
+.account-language {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-block: var(--space-8);
+  padding-top: var(--space-6);
+}
+.account-language > span svg { color: var(--accent); width: 24px; height: 24px; }
+.account-language .language {
+  border-color: var(--field-line);
+  border-radius: var(--radius-control);
+  font-size: var(--label-size);
+  min-height: 44px;
+  color: var(--ink);
+}
+.account-language .language svg:first-child { display: none; }
+.personal-info .action { margin-top: auto; font-size: 16px; min-height: 52px; }
+.session-panel {
+  margin-top: var(--grid-gap);
+  gap: var(--space-4);
+  padding: var(--space-6) var(--account-pad);
+}
+.session-panel p { margin-top: 6px; font-size: var(--label-size); }
+.session-panel .action {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--line));
+  min-width: 150px;
+}
+.session-panel .action:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 8%, var(--card)); }
+@container account (max-width: 755px) {
+  .account-view .profile-grid { grid-template-columns: minmax(0,1fr); }
+  .identity .hills.dawn { height: clamp(158px, 42cqw, 225px); }
+}
+@container account (max-width: 480px) {
+  .account-view .panel { --account-pad: 18px; }
+  .account-view .personal-info h2 { font-size: 24px; gap: 8px; }
+  .account-stats dd { font-size: 30px; gap: 8px; }
+  .account-stats svg { width: 22px; height: 22px; }
+  .account-stats dt, .member-date { font-size: 13px; }
+  .member-date { margin-bottom: 18px; gap: 6px; }
+  .account-language { margin-block: 22px; padding-top: 20px; }
+  .account-language .language { width: 100%; justify-content: space-between; }
+  .session-panel { display: grid; grid-template-columns: auto 1fr; gap: 14px; }
+  .session-panel .action { width: 100%; grid-column: 1/-1; }
+}

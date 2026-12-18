@@ -6,6 +6,7 @@ import { BillingPanel } from "@/components/BillingPanel";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { reduzirImagem, usePerfil } from "@/lib/perfil";
+import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { useDados } from "@/lib/dados";
@@ -24,7 +25,8 @@ export default function PerfilPage() {
   const subscription = useSyncExternalStore(observeSection, () => location.hash === "#assinatura", () => false);
   const { tr, locale } = useLanguage();
   const { perfil, salvar } = usePerfil();
-  const [nome, setNome] = useState("");
+  const [draft, setDraft] = useState<string | null>(null);
+  const nome = draft ?? perfil?.nome ?? "";
   const [email, setEmail] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [ok, setOk] = useState(false);
@@ -40,25 +42,40 @@ export default function PerfilPage() {
       if (data.user?.created_at) setDesde(data.user.created_at);
     });
   }, []);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (perfil) setNome(perfil.nome ?? "");
-  }, [perfil]);
 
-  async function trocarFoto(f?: File) {
-    if (!f) return;
+  async function trocarFoto(f: File | null) {
     setErro(null);
     setOcupado(true);
-    try { await salvar({ avatar: await reduzirImagem(f) }); } catch (e) { setErro((e as Error).message); }
-    setOcupado(false);
+    try {
+      await salvar({ avatar: f ? await reduzirImagem(f) : null });
+    } catch (e) {
+      setErro((e as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function sair() {
+    setOcupado(true);
+    setErro(null);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    } catch {
+      setErro("Could not sign out. Please try again.");
+    } finally {
+      setOcupado(false);
+    }
   }
 
   async function guardarNome(e: React.FormEvent) {
     e.preventDefault();
+    if (ocupado || !perfil) return;
     setErro(null);
     setOcupado(true);
     try {
       await salvar({ nome: nome.trim() || null });
+      setDraft(null);
       setOk(true);
       setTimeout(() => setOk(false), 1800);
     } catch (er) { setErro((er as Error).message); }
@@ -75,52 +92,82 @@ export default function PerfilPage() {
           <Icon nome="tag" />{tr("Subscription")}
         </a>
       </nav>
-      {subscription ? <BillingPanel /> : <>
-      <div className="profile-grid" style={{ animationDelay: "60ms" }}>
-        <section className="panel identity"><button onClick={() => arquivo.current?.click()} className="press group relative rounded-full" aria-label={tr("Change profile photo")}>
-          <Avatar tamanho={90} className="anim-pop" />
-          <span className="absolute inset-0 grid place-items-center rounded-full bg-ink/45 text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-            <Icon nome="editar" />
-          </span>
-        </button>
-        <input ref={arquivo} type="file" accept="image/*" hidden onChange={(e) => { trocarFoto(e.target.files?.[0]); e.target.value = ""; }} />
-        <h2>{perfil?.nome || tr("My account")}</h2><p className="mt-3 text-sm text-muted">{ocupado ? tr("Saving…") : tr("Tap the photo to change it")}</p>
-        {perfil?.avatar && (
-          <button onClick={() => salvar({ avatar: null })} className="mt-1 text-xs text-muted underline-offset-4 hover:underline">{tr("Remove photo")}</button>
-        )}
+      {subscription ? <BillingPanel /> : (
+        <div className="account-view">
+          <div className="profile-grid">
+            <section className="panel identity">
+              <AnimatedLandscape variant="hills" />
+              <button type="button" disabled={ocupado || !perfil} onClick={() => arquivo.current?.click()}
+                className="profile-photo" aria-label={tr("Change profile photo")} title={tr("Change profile photo")}>
+                <Avatar tamanho={124} />
+                <span className="photo-camera"><Icon nome="camera" /></span>
+              </button>
+              <input ref={arquivo} type="file" accept="image/*" hidden onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) void trocarFoto(file);
+                e.target.value = "";
+              }} />
+              {perfil?.avatar && (
+                <button type="button" disabled={ocupado} onClick={() => trocarFoto(null)} className="remove-photo">
+                  {tr("Remove photo")}
+                </button>
+              )}
+              <h2>{perfil?.nome || tr("My account")}</h2>
+              {desde && <p className="member-date">
+                <Icon nome="calendario" />
+                {tr("Member since")} {new Date(desde).toLocaleDateString(locale, { month: "long", year: "numeric" })}
+              </p>}
+              <dl className="account-stats">
+                {([
+                  ["notas", tr("Notes"), notas?.length],
+                  ["livro", tr("Chapters read"), lidos?.size],
+                ] as const).map(([icon, label, value]) => (
+                  <div key={icon}>
+                    <dt>{label}</dt>
+                    <dd><Icon nome={icon} />{value?.toLocaleString(locale) ?? "–"}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-        <div className="mt-6 grid w-full max-w-sm grid-cols-2 gap-3">
-          {[
-            [tr("Notes"), notas ? notas.length : "–"],
-            [tr("Chapters read"), lidos ? lidos.size : "–"],
-          ].map(([r, v]) => (
-            <div key={r} className="rounded-2xl border border-line bg-card px-3 py-3">
-              <p className="font-serif text-2xl text-accent">{v}</p>
-              <p className="text-xs text-muted">{r}</p>
-            </div>
-          ))}
-        </div>
-        {desde && <p className="mt-3 text-xs text-muted">{tr("Member since")} {new Date(desde).toLocaleDateString(locale, { month: "long", year: "numeric" })}</p>}
-
-        </section><form onSubmit={guardarNome} className="panel text-left">
-          <h2>{tr("Account details")}</h2><label className="text-sm text-muted" htmlFor="nome">{tr("Display name")}</label>
-          <div className="field mt-1.5">
-            <input id="nome" value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder={tr("Your name")} className="w-full bg-transparent outline-none" />
+            <form onSubmit={guardarNome} className="panel personal-info">
+              <h2><Icon nome="conta" />{tr("Personal information")}</h2>
+              <label htmlFor="nome">{tr("Display name")}</label>
+              <div className="field">
+                <input id="nome" value={nome} disabled={ocupado || !perfil} maxLength={60}
+                  onChange={e => { setDraft(e.target.value); setOk(false); }}
+                  placeholder={tr("Your name")} autoComplete="name" />
+                <label htmlFor="nome" className="cursor-text" aria-hidden="true"><Icon nome="editar" /></label>
+              </div>
+              <label htmlFor="account-email">{tr("Email")}</label>
+              <div className="field readonly-email">
+                <input id="account-email" type="email" value={email} readOnly />
+                <Icon nome="cadeado" />
+              </div>
+              <div className="account-language">
+                <span><Icon nome="globo" />{tr("Site language")}</span>
+                <LanguagePicker />
+              </div>
+              <button type="submit" disabled={ocupado || !perfil} className="action action-primary">
+                {!ok && <Icon nome="check" />}
+                <span aria-live="polite">{ok ? tr("Saved ✓") : tr("Save changes")}</span>
+              </button>
+            </form>
           </div>
-          <p className="mt-5 text-sm text-muted">{tr("Email")}</p><p className="mt-1 text-sm">{email}</p>
-          <button disabled={ocupado} className="action action-primary mt-5 w-full">
-            {ok ? tr("Saved ✓") : tr("Save changes")}
-          </button>
-        </form>
-        {erro && <p role="alert" className="mt-3 text-sm danger-text anim-fade-in">{tr(erro)}</p>}
-      </div>
-
-      <div className="language-row"><span>{tr("Site language")}</span><LanguagePicker /></div>
-      <HomeScreen />
-      <button onClick={() => supabase.auth.signOut()} className="press anim-fade-up mt-6 flex items-center gap-2 text-muted hover:text-ink" style={{ animationDelay: "120ms" }}>
-        <Icon nome="sair" /> {tr("Sign out")}
-      </button>
-      </>}
+          {erro && <p role="alert" className="notice mt-4">{tr(erro)}</p>}
+          <section className="panel session-panel">
+            <Icon nome="sair" />
+            <div>
+              <h3>{tr("Session")}</h3>
+              <p>{tr("Sign out on this device.")}</p>
+            </div>
+            <button type="button" disabled={ocupado} className="action action-outline danger-text" onClick={sair}>
+              {tr("Sign out of account")}
+            </button>
+          </section>
+          <HomeScreen />
+        </div>
+      )}
     </div>
   );
 }

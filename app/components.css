@@ -163,10 +163,6 @@ select.field { font-size: var(--label-size); cursor: pointer; }
 
 /* Plan and account */
 .meter { height: 6px; border-radius: var(--radius-pill); background: var(--line); overflow: hidden; }
-.profile-grid .panel { align-self: stretch; }
-.profile-grid form { display: flex; flex-direction: column; }
-.profile-grid form .action { margin-top: auto; }
-.profile-grid form p:last-of-type { margin-bottom: var(--space-6); }
 
 @media (max-width: 767px) {
   .mobile-tools { display: flex; }
