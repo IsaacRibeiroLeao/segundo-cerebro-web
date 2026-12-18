@@ -7,6 +7,7 @@ import { gerarRevisao } from "@/lib/cerebro";
 import type { Fonte, Revisao } from "@/lib/types";
 import { TextoComCitacoes } from "./Citacoes";
 import { limparCitacoes } from "@/lib/texto";
+import { Icon } from "./Icon";
 import { Pensando } from "./Pensando";
 
 const SETE_DIAS = 7 * 86400000;
@@ -50,8 +51,8 @@ export function RevisaoCard() {
 
   return (
     <section className="panel anim-fade-up" style={{ animationDelay: "120ms" }}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-serif text-xl">{tr("Weekly review")}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2><Icon nome="pro" />{tr("Weekly review")}</h2>
         {revisao && (
           <button onClick={gerar} disabled={gerando} className="press text-sm text-muted hover:text-ink disabled:opacity-50">
             {tr("Generate again")}
@@ -68,7 +69,7 @@ export function RevisaoCard() {
         <div className="mt-3">
           <p className="text-sm text-muted">{tr("Revisit the passages and themes in your notes from the last seven days.")}</p>
           <button onClick={gerar} className="action action-soft w-full mt-4">
-            {tr("Generate review")}
+            {tr("Generate review")} <Icon nome="avancar" />
           </button>
         </div>
       )}

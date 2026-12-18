@@ -1,4 +1,6 @@
 type Nome =
+  | "amanhecer"
+  | "pena"
   | "camera"
   | "globo"
   | "conta"
@@ -34,6 +36,8 @@ const tracos: Record<Nome, string> = {
   globo: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z",
   conta: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z",
   cadeado: "M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z",
+  amanhecer: "M2 19h20M6 16a6 6 0 0 1 12 0M12 3v3M3 7l2 2M21 7l-2 2M1 14h2M21 14h2",
+  pena: "M3 21 16 8M5 19C4 10 11 4 22 2c-1 5-3 8-7 10l3 .2Q13 19 5 19Z",
   calendario: "M7 2v5M17 2v5M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z",
   escudo: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",
   check: "m5 12 4 4L19 6",

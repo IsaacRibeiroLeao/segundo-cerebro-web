@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
-  formatarData,
   parseLista,
   processarNota,
   reprocessarPendentes,
@@ -184,8 +183,23 @@ export default function Hoje() {
   const notaResultado = resultado
     ? notas?.find((n) => n.id === resultado.notaId)
     : undefined;
-  const recentes = notas?.slice(0, 4) ?? [];
+  const recentes = notas?.slice(0, 3) ?? [];
   const { perfil } = usePerfil();
+  const hoje = new Date();
+  const ontem = new Date(hoje);
+  ontem.setDate(hoje.getDate() - 1);
+
+  function dataNota(timestamp: string) {
+    const data = new Date(timestamp);
+    if (data.toDateString() === hoje.toDateString()) return tr("Today");
+    if (data.toDateString() === ontem.toDateString()) return tr("Yesterday");
+    return data.toLocaleDateString(locale, {
+      day: "numeric",
+      month: "short",
+      year: data.getFullYear() === hoje.getFullYear() ? undefined : "numeric",
+    });
+  }
+
   const nomeUsuario = perfil?.nome?.split(" ")[0];
   const { semana, sequencia } = estatisticas(
     notas?.map((n) => n.created_at) ?? [],
@@ -197,11 +211,12 @@ export default function Hoje() {
     <div>
       <header className="welcome">
         <p>
-          {new Date().toLocaleDateString(locale, {
+          <Icon nome="amanhecer" />
+          <span>{hoje.toLocaleDateString(locale, {
             weekday: "long",
             month: "long",
             day: "numeric",
-          })}
+          })}</span>
         </p>
         <h1>
           {tr(saudacao())}
@@ -211,10 +226,34 @@ export default function Hoje() {
       <div className="study">
         <div className="min-w-0">
           <form className="panel journal" onSubmit={salvar}>
-            <h2>
-              <Icon nome="editar" />
-              {tr("New reflection")}
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2>
+                <Icon nome="pena" />
+                {tr("New reflection")}
+              </h2>
+              {ditado.suportado && (
+                <button
+                  type="button"
+                  onClick={ditado.alternar}
+                  aria-pressed={ditado.ativo}
+                  aria-label={
+                    ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")
+                  }
+                  title={ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")}
+                  className={`press relative size-10 justify-center rounded-full ${ditado.ativo ? "bg-accent text-paper" : "bg-accent-soft text-accent hover:text-ink"}`}
+                >
+                  {ditado.ativo && (
+                    <span
+                      className="anim-breathe absolute inset-0 rounded-full bg-accent"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative">
+                    <Icon nome="microfone" className="h-5 w-5" />
+                  </span>
+                </button>
+              )}
+            </div>
             <div className="relative">
               <textarea
                 ref={campo}
@@ -229,30 +268,8 @@ export default function Hoje() {
                 aria-label={tr("Your note")}
                 placeholder={tr("What did the Holy Spirit bring to mind today?")}
                 rows={4}
-                className="w-full resize-y bg-transparent pr-10 font-serif text-lg leading-relaxed outline-none placeholder:text-muted/70"
+                className="w-full resize-y bg-transparent font-serif text-lg leading-relaxed outline-none placeholder:text-muted/70"
               />
-              {ditado.suportado && (
-                <button
-                  type="button"
-                  onClick={ditado.alternar}
-                  aria-pressed={ditado.ativo}
-                  aria-label={
-                    ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")
-                  }
-                  title={ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")}
-                  className={`press absolute right-0 top-0 grid h-9 w-9 place-items-center rounded-full ${ditado.ativo ? "bg-accent text-paper" : "text-muted hover:text-ink"}`}
-                >
-                  {ditado.ativo && (
-                    <span
-                      className="anim-breathe absolute inset-0 rounded-full bg-accent"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative">
-                    <Icon nome="microfone" className="h-5 w-5" />
-                  </span>
-                </button>
-              )}
             </div>
             {ditado.erro && <p className="text-xs text-muted">{ditado.erro}</p>}
 
@@ -277,7 +294,7 @@ export default function Hoje() {
               </label>
             </div>
             <footer>
-              <span>{tr("Ctrl + Enter to save")}</span>
+              <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {tr("to save")}</span>
               <button
                 disabled={fase !== "livre" || !conteudo.trim()}
                 className="action action-primary"
@@ -371,9 +388,9 @@ export default function Hoje() {
             </section>
           )}
 
-          <section className="recent">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-serif text-xl">{tr("Latest notes")}</h2>
+          <section className="panel recent">
+            <div className="flex items-center justify-between">
+              <h2><Icon nome="notas" />{tr("Latest notes")}</h2>
               <Link href="/notas" className="text-sm text-muted hover:text-ink">
                 {tr("View all →")}
               </Link>
@@ -403,12 +420,12 @@ export default function Hoje() {
                         <span className="entry-meta">
                           <strong>
                             {p
-                              ? p.rotulo + (p.sugerida ? " (suggested)" : "")
+                              ? p.rotulo + (p.sugerida ? ` (${tr("suggested")})` : "")
                               : tr("Reflection")}
                           </strong>
-                          <time>{formatarData(n.created_at, locale)}</time>
+                          <time dateTime={n.created_at}>{dataNota(n.created_at)}</time>
                         </span>
-                        <span className="line-clamp-2">{n.conteudo}</span>
+                        <span className="truncate block">{n.conteudo}</span>
                         {n.tags.length > 0 && (
                           <span className="topics">
                             {n.tags.slice(0, 3).map((t) => (
@@ -460,10 +477,10 @@ export default function Hoje() {
                 </div>
               </section>
               <section className="panel week">
-                <h2>{tr("Last 7 days")}</h2>
+                <h2><Icon nome="calendario" />{tr("Last 7 days")}</h2>
                 <div className="days">
                   {Array.from({ length: 7 }, (_, i) => {
-                    const d = new Date();
+                    const d = new Date(hoje);
                     d.setDate(d.getDate() - 6 + i);
                     const marked = notas.some(
                       (n) =>
@@ -480,7 +497,7 @@ export default function Hoje() {
                       >
                         {d.toLocaleDateString(locale, { weekday: "narrow" })}
                         <i className={marked ? "marked" : ""}>
-                          {marked ? "✓" : d.getDate()}
+                          {marked ? <Icon nome="check" className="size-5" /> : d.getDate()}
                         </i>
                       </span>
                     );
