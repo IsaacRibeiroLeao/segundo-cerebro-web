@@ -15,7 +15,7 @@ import { Mark } from "./Mark";
 const titles: Record<string, string> = {
   "/notas": "My notes",
   "/linha-do-tempo": "Timeline",
-  "/mapa": "Connections",
+  "/mapa": "My connections",
   "/biblia": "Bible",
   "/conversar": "Chat",
   "/perfil": "My profile",

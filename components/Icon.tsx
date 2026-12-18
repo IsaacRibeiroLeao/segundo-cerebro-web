@@ -1,5 +1,8 @@
 type Nome =
   | "amanhecer"
+  | "filtros"
+  | "ajustar"
+  | "info"
   | "pena"
   | "camera"
   | "globo"
@@ -32,6 +35,9 @@ type Nome =
   | "seta";
 
 const tracos: Record<Nome, string> = {
+  filtros: "M2 7h4m5 0h11M2 17h11m5 0h4M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
+  ajustar: "M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5",
+  info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.5",
   camera: "M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   globo: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z",
   conta: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z",
@@ -68,6 +74,10 @@ const tracos: Record<Nome, string> = {
     "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M10 8h5M12.5 6v5",
 };
 
+export function IconPath({ nome }: { nome: Nome }) {
+  return <path d={tracos[nome]} />;
+}
+
 export function Icon({
   nome,
   className = "w-5 h-5",
@@ -86,7 +96,7 @@ export function Icon({
       className={className}
       aria-hidden="true"
     >
-      <path d={tracos[nome as keyof typeof tracos]} />
+      <IconPath nome={nome} />
     </svg>
   );
 }

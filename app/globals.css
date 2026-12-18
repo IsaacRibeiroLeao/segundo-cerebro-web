@@ -3,6 +3,7 @@
 @import "./components.css";
 @import "./subscription.css";
 @import "./account.css";
+@import "./map.css";
 
 
 body {
@@ -1051,26 +1052,6 @@ button:not(:disabled) {
 .map-tools details > div {
   margin-top: 14px;
 }
-.map-grid.selected {
-  grid-template-columns: minmax(0, 1fr) 310px;
-}
-.graph {
-  background-image: radial-gradient(var(--line) 0.9px, transparent 1px);
-  background-size: 18px 18px;
-}
-.graph > svg {
-  max-height: 60vh;
-}
-.graph text[y] {
-  font-family: var(--font-inter);
-  font-size: 14px;
-}
-.map-grid aside {
-  overflow-wrap: anywhere;
-}
-.map-grid aside .font-serif {
-  font-size: 19px;
-}
 /* Conversation */
 
 .chat-room {
@@ -1158,8 +1139,7 @@ button:not(:disabled) {
   font-size: 12px;
 }
 @media (max-width: 1100px) {
-  .reader-grid,
-  .map-grid.selected {
+  .reader-grid {
     grid-template-columns: 1fr;
   }
   .study-side {
@@ -1241,12 +1221,6 @@ button:not(:disabled) {
   .map-tools {
     gap: 8px;
   }
-  .graph text[y] {
-    font-size: 22px;
-  }
-  .map-grid aside {
-    bottom: calc(64px + env(safe-area-inset-bottom));
-  }
   .auth form {
     padding: 24px;
   }
@@ -1258,11 +1232,6 @@ button:not(:disabled) {
 @media (max-width: 380px) {
   .page-head h1 {
     font-size: 28px;
-  }
-}
-@media (max-width: 767px) {
-  .graph text[y] {
-    font-size: 17px;
   }
 }
 .graph g[role="button"]:focus-visible {
