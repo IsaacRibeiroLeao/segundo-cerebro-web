@@ -24,7 +24,11 @@ export function BillingPanel(){
     try{setStatus(await billing());setError("");}
     catch(e){setError((e as Error).message);}
   },[]);
-  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{
+    let active=true;
+    void billing().then(data=>{if(active){setStatus(data);setError("");}}).catch(e=>{if(active)setError((e as Error).message);});
+    return()=>{active=false;};
+  },[]);
   useEffect(()=>{
     if(!status || !["pending","authorized","creating"].includes(status.subscription?.status??"") || status.pro)return;
     const timer=setInterval(()=>{void refresh();},10000);
