@@ -389,7 +389,7 @@ export default function Notas() {
       {achados && !achados.semantica && <p className="mt-2 text-xs text-muted">{tr("Searching by words only for now (search by meaning is unavailable at the moment).")}</p>}
 
       {todasTags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="note-filters mt-3 flex flex-wrap gap-2">
           <button className="filter-chip" aria-pressed={!tag} onClick={() => {setTag(null); if (!largo) setAberta(null);}}>{tr("All notes")}</button>
           {todasTags.map((t) => (
             <button key={t} onClick={() => {setTag(tag === t ? null : t); if (!largo) setAberta(null);}}

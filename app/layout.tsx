@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./refinements.css";
 import { LanguageProvider } from "@/components/Language";
 import { RegistrarSW } from "@/components/RegistrarSW";
 

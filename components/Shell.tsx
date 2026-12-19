@@ -81,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </ProfileLink>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 pb-24 md:pb-10">
+      <main className="shell-main min-w-0 flex-1 pb-24 md:pb-10">
         <div className="mobile-tools md:hidden">
           {pathname === "/" && <HomeScreen />}
           <Link href="/notas?busca=1" aria-label={tr("Search notes")}>
@@ -101,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {pathname !== "/" && pathname !== "/notas" && (
             <header className="page-head">
               <h1>{tr(titles[pathname])}</h1>
-              <Link className="action action-primary" href="/?novo=1">
+              <Link className="action action-outline" href="/?novo=1">
                 <Icon nome="mais" className="size-4" />
                 {tr("New note")}
               </Link>

@@ -168,14 +168,14 @@ export default function Conversar() {
 
         {msgs.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="anim-fade-up ml-auto flex max-w-[88%] items-end gap-2">
+            <div key={i} className="chat-message chat-user anim-fade-up ml-auto flex max-w-[88%] items-end gap-2">
               <div className="rounded-2xl rounded-br-md bg-accent px-4 py-3 text-paper shadow-sm">
                 <p className="whitespace-pre-wrap">{m.voz && <span aria-label={tr("Voice message")} className="mr-1">🎤</span>}{m.content}</p>
               </div>
               <Avatar tamanho={28} />
             </div>
           ) : (
-            <div key={i} className="anim-fade-up flex max-w-[94%] items-end gap-2">
+            <div key={i} className="chat-message chat-answer anim-fade-up flex max-w-[94%] items-end gap-2">
               <span className="shrink-0 text-accent"><Mark/></span>
               <div className="min-w-0 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3 shadow-sm">
                 <TextoComCitacoes texto={m.content} fontes={m.fontes ?? []} />

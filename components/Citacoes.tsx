@@ -18,7 +18,7 @@ export function TextoComCitacoes({ texto, fontes }: { texto: string; fontes: Fon
             <Link
               key={i}
               href={`/notas#${fonte.id}`}
-              className="press mx-0.5 rounded-md bg-accent-soft px-1.5 py-0.5 align-baseline text-xs font-medium text-accent"
+              className="citation-ref press mx-0.5 rounded-md bg-accent-soft px-1.5 py-0.5 align-baseline text-xs font-medium text-accent"
               title={fonte.trecho}
             >
               {fonte.n}
@@ -35,7 +35,7 @@ export function ListaFontes({ fontes }: { fontes: Fonte[] }) {
   const { locale } = useLanguage();
   if (!fontes.length) return null;
   return (
-    <ul className="mt-3 space-y-1.5">
+    <ul className="citation-list mt-3 space-y-1.5">
       {fontes.map((f, i) => (
         <li key={f.id} className="anim-fade-up" style={{ animationDelay: `${i * 35}ms` }}>
           <Link href={`/notas#${f.id}`} className="flex gap-2 text-sm text-muted hover:text-ink">

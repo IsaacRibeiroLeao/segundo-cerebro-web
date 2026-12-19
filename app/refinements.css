@@ -1,0 +1,369 @@
+/* Shared visual refinements. Existing semantic colors and component states
+   remain the source of truth in both themes. */
+.rail {
+  flex-shrink: 0;
+  padding-top: 32px;
+}
+.rail .search {
+  margin-block: 34px 22px;
+  min-height: 46px;
+}
+.rail nav { gap: 5px; }
+.rail nav a { position: relative; min-height: 46px; }
+.rail nav [aria-current] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.rail .account .pro-link {
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  min-height: 48px;
+}
+.account .profile-link:hover { color: var(--accent); }
+.workspace, .dashboard { width: 100%; }
+.workspace { --gutter: clamp(24px, 3.1vw, 48px); }
+.page-head { align-items: center; margin-bottom: 24px; }
+.page-head h1 { min-width: 0; }
+.page-head .action-outline { background: transparent; }
+.page-head .action-outline:hover { background: var(--accent-soft); }
+.panel { box-shadow: 0 6px 22px -18px color-mix(in srgb, var(--ink) 38%, transparent); }
+.switcher { border: 1px solid color-mix(in srgb, var(--accent) 8%, var(--line)); }
+.segment:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) {
+  font-weight: 650;
+}
+.filter-chip { white-space: normal; }
+.filter-chip[aria-pressed="true"] { border-color: var(--accent); }
+.meter { height: 7px; }
+:is(.rail, .note-index ul, .map-content, .note-filters, .timeline-filters) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--field-line) transparent;
+}
+:where(button, a, summary, input, textarea, select):focus-visible {
+  scroll-margin-block: 18px;
+}
+:is(.citation-list a, .note-link, .map-row):focus-visible { outline-offset: -2px; }
+
+/* Today: writing, continue reading, and the personal study rhythm. */
+.dashboard .welcome { margin-bottom: 24px; }
+.welcome p { color: var(--muted); font-size: 14px; }
+.welcome h1 { margin-bottom: 0; font-weight: 550; }
+.study {
+  grid-template-columns: minmax(0, 1.35fr) minmax(285px, 1fr);
+  grid-template-areas: "writing journey" "recent reading";
+  align-items: start;
+}
+.study-writing { grid-area: writing; }
+.study > .journey {
+  grid-area: journey;
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.study > .recent { grid-area: recent; margin: 0; }
+.study > .reading { grid-area: reading; }
+.journal textarea {
+  min-height: 116px;
+  margin-top: 12px;
+  background: color-mix(in srgb, var(--paper) 65%, var(--card));
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+}
+.journal textarea:focus { border-color: var(--accent); }
+.journal .details { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.85fr); }
+.journal .details label { width: 100%; min-height: 42px; background: var(--card); }
+.journal footer { margin-top: 16px; padding-top: 16px; }
+.journal footer .action { min-height: 46px; }
+.journal > div:first-child > button { min-width: 44px; min-height: 44px; }
+.study-result { border-left: 3px solid var(--accent); line-height: 1.65; }
+.study > .journey .hills { min-height: clamp(180px, 18vw, 248px); }
+@media (min-width: 1100px) {
+  .study > .journey { align-self: stretch; display: flex; flex-direction: column; max-height: 360px; }
+  .study > .journey .hills { flex: 1; }
+}
+.journey .hills a { min-height: 44px; align-items: center; }
+.journey .hills a svg { flex: none; }
+.journey .progress b { font-variant-numeric: tabular-nums; }
+.recent .entries { margin-top: 12px; }
+.recent .entries a { border-radius: var(--radius-small); padding: 14px 10px; margin-inline: -10px; }
+.recent .entry-meta { align-items: flex-start; gap: 10px; }
+.recent .entry-meta strong { color: var(--ink); font-size: 21px; }
+.recent .entries a > span.truncate { font-size: 14px; color: var(--muted); }
+.recent .topics { gap: 5px; margin-top: 7px; }
+.recent .topics span { border-radius: var(--radius-pill); padding: 3px 9px; }
+.days { justify-content: space-between; }
+.days span { min-width: 0; }
+.days i { border: 1px solid var(--line); }
+.days i.marked { border-color: var(--accent); }
+.stats span { display: grid; gap: 5px; }
+.stats b { margin: 0; }
+.reading > section:not(.week) > div:first-child { flex-wrap: wrap; }
+@media (max-width: 1099px) and (min-width: 768px) {
+  .study { grid-template-columns: minmax(0,1fr); grid-template-areas: "writing" "journey" "recent" "reading"; }
+  .study > .journey .hills { aspect-ratio: 2.75; max-height: 250px; }
+  .reading { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+}
+
+/* Bible: reinforce the reading surface, keep tools separate from scripture. */
+.reader-tools {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  gap: 12px;
+  align-items: center;
+}
+.reader-tools .switcher { align-self: auto; }
+.reader-nav { margin-left: auto; }
+.reader-nav select:first-child { min-width: min(145px, 100%); }
+.reader-grid { grid-template-columns: minmax(0, 1fr) minmax(245px, 275px); }
+.reader-grid article { padding: clamp(24px, 4vw, 54px); }
+.reader-grid .chapter-title {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(30px, 3.3vw, 43px);
+}
+.reader-grid article p.font-serif {
+  max-width: 43rem;
+  margin-inline: auto;
+  font-size: clamp(20px, 1.8vw, 23px);
+  line-height: 1.85;
+}
+.reader-grid article sup {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-size: .6em;
+}
+.study-side { flex-direction: column; }
+.study-side section { padding: 20px; }
+.study-side h3 { font-size: 22px; }
+.study-side section a { border-color: var(--line); background: var(--paper); }
+.study-side .meter { height: 8px; }
+.study-side details button { padding: 8px 0; }
+.verse-toolbar {
+  border-radius: var(--radius-panel);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--ink) 20%, transparent);
+  padding: 14px;
+}
+.verse-toolbar > span { color: var(--accent); font-weight: 600; margin-bottom: 2px; }
+.verse-toolbar .verse-color { width: 32px; height: 32px; }
+.verse-toolbar button:last-child { min-width: 40px; min-height: 44px; }
+@media (max-width:1100px) { .reader-grid { grid-template-columns: minmax(0,1fr); } }
+
+/* Note library and history. */
+.route-notas .view-tools { gap: 12px; }
+.note-filters, .timeline-filters { padding: 3px 2px 6px; }
+.note-search .field { min-height: 48px; }
+.note-index header { border-bottom: 1px solid var(--line); gap: 8px; }
+.note-index header > strong { color: var(--ink); }
+.note-index ul { padding: 6px 8px 8px; }
+.note-index li + li { border-color: color-mix(in srgb, var(--line) 72%, transparent); }
+.note-index button { padding: 15px 12px; }
+.note-index .entry-meta { align-items: flex-start; gap: 8px; }
+.note-index .entry-meta strong { display: block; min-width: 0; font-size: 20px; }
+.note-index button > span:last-child { color: var(--muted); }
+.note-index [aria-current="true"] .entry-meta strong { color: var(--accent); }
+.note-sheet .note-body { padding-top: 24px; }
+.note-text { max-width: 70ch; line-height: 1.6; }
+.note-tags { margin-top: 16px; }
+.note-context summary { min-height: 48px; }
+.reflection-box {
+  margin-inline: 0;
+  border-left: 3px solid var(--accent);
+  padding: 20px;
+  line-height: 1.7;
+}
+.reflection-box button { min-height: 40px; }
+.note-link { border-radius: var(--radius-small); padding: 13px 9px; }
+.note-link:hover { background: var(--accent-soft); }
+.note-back { min-height: 44px; padding: 10px 14px; background: var(--accent-soft); border-radius: var(--radius-control); }
+.chronology a {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  padding: 18px 20px;
+}
+.chronology a p:last-child:not(.font-serif) span { border-radius: var(--radius-pill); background: var(--accent-soft); padding: 3px 9px; color: var(--accent); }
+.chronology p.font-serif { line-height: 1.65; }
+.citation-list { padding-top: 9px; border-top: 1px solid var(--line); }
+.citation-list a {
+  align-items: flex-start;
+  padding: 9px 10px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--card) 66%, var(--accent-soft));
+  border: 1px solid var(--line);
+  line-height: 1.45;
+}
+.citation-ref { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent); }
+
+/* Conversation: modes, suggestions, responses, and voice tools. */
+.chat-room { max-width: 920px; margin-inline: auto; position: relative; }
+.chat-reset { position: absolute; right: 0; top: 0; }
+.chat-reset button { min-height: 44px; padding-inline: 10px; color: var(--accent); border-radius: var(--radius-control); }
+.chat-reset button:hover { background: var(--accent-soft); }
+.chat-room .switcher { flex-shrink: 0; }
+.chat-intro h2 { font-size: clamp(30px, 4vw, 42px); margin-top: 12px; }
+.prompts { max-width: 660px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.prompts button { min-height: 70px; text-align: start; line-height: 1.5; }
+.prompts button::after { content: none; }
+.prompts button:nth-last-child(2):nth-child(odd) { grid-column: 1/-1; }
+.chat-room:has(.chat-message) .messages { margin-top: 0; }
+.prompts p { grid-column: 1/-1; }
+.chat-message { line-height: 1.7; align-items: flex-start; }
+.chat-message > div { min-width: 0; overflow-wrap: anywhere; padding: 14px 18px; }
+.chat-answer > span { margin-top: 4px; }
+.chat-answer > div { border-radius: 5px 18px 18px 18px; }
+.chat-user > div { border-radius: 18px 5px 18px 18px; }
+.composer { z-index: 3; padding: 12px; gap: 6px; box-shadow: 0 12px 34px -17px color-mix(in srgb, var(--ink) 32%, transparent); }
+.composer textarea { min-height: 44px; font-size: 16px; padding: 10px; }
+.composer > button { min-width: 44px; min-height: 44px; align-self: center; }
+.composer > button:not(.action) { border: 1px solid var(--line); }
+.composer > button:last-child { padding-inline: 22px; }
+
+/* Map: visually separate filtering from graph canvas; reserve room for labels. */
+.map-tools { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--card); }
+.map-tools summary { padding: 8px 12px; min-height: 40px; border-radius: var(--radius-control); background: var(--accent-soft); }
+.map-tools details[open] > div { margin-top: 12px; }
+.map-tools details[open] { border-top: 1px solid var(--line); padding-top: 12px; }
+.map-stage {
+  min-height: clamp(420px, 65dvh, 760px);
+  background-color: color-mix(in srgb, var(--paper) 45%, var(--card));
+  background-size: 22px 22px;
+}
+.map-zoom { z-index: 1; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.map-zoom button { width: 44px; height: 44px; box-shadow: none; }
+.map-key > div { flex-wrap: wrap; justify-content: flex-start; gap: 12px 20px; }
+.map-key summary { min-height: 48px; }
+.map-row { border-radius: var(--radius-small); padding: 12px 8px; }
+.map-content > p:first-child { font: 400 21px/1.55 var(--font-newsreader), Georgia, serif; }
+.map-content h2 { font-size: 23px; }
+@media (min-width: 1100px) {
+  .route-mapa .map-grid.selected { grid-template-columns: minmax(0,1.65fr) minmax(305px,1fr); }
+}
+
+/* Account and plan. All pricing, benefits and usage values are unchanged. */
+.profile-tabs { width: 100%; border-bottom-color: var(--line); }
+.profile-tabs a { min-height: 48px; }
+.profile-tabs [aria-current] { background: color-mix(in srgb,var(--accent-soft) 50%,transparent); border-radius: var(--radius-control) var(--radius-control) 0 0; }
+.account-stats dd { font-variant-numeric: tabular-nums; }
+.personal-info .readonly-email { background: var(--paper); }
+.personal-info > label { font-weight: 550; }
+.session-panel { gap: 16px; }
+.plan-caption { text-transform: none; letter-spacing: 0; }
+.plan-grid .current-plan { border-color: var(--line); }
+.plan-grid .pro-offer { border-color: color-mix(in srgb,var(--accent) 60%,var(--line)); }
+.usage-row {
+  background: color-mix(in srgb,var(--paper) 70%,var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 13px;
+  gap: 12px;
+}
+.usage-value span:last-child { color: var(--accent); font-weight: 600; }
+.plan-usage { gap: 12px; }
+.plan-reset { align-items: flex-start; }
+.pro-content li { align-items: flex-start; line-height: 1.5; }
+.pro-content .action { min-height: 50px; }
+.plan-details summary:hover { background: var(--accent-soft); border-radius: var(--radius-panel); }
+
+/* Preserve the existing illustrated entrance; make the form easier to scan. */
+.auth form { width: min(100%, 465px); }
+.auth form h1 { font-size: clamp(32px, 5vw, 44px); }
+.auth form .field { min-height: 48px; }
+.auth form .action-primary { min-height: 48px; }
+@media (min-width: 911px) {
+  .auth { grid-template-columns: minmax(0,1.06fr) minmax(0,.94fr); }
+}
+
+/* Responsive rhythm, touch targets and safe-area-aware controls. */
+@media (max-width: 767px) {
+  .workspace { --gutter: clamp(16px,4.8vw,24px); }
+  .mobile-tools {
+    min-height: 62px;
+    padding: 9px var(--gutter);
+    gap: 6px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+  }
+  .mobile-tools > a, .mobile-tools > button, .mobile-tools .language { min-height: 44px; }
+  .mobile-tools > a { min-width: 40px; }
+  .mobile-tools .pro-link { margin: 0; padding: 0 8px; border-radius: var(--radius-pill); background: var(--accent-soft); }
+  .mobile-tools .home-screen { margin: 0; }
+  .mobile-tools .language { padding-inline: 5px; }
+  .bottom-nav { padding: 7px 4px calc(7px + env(safe-area-inset-bottom)); box-shadow: 0 -7px 26px -22px var(--ink); }
+  .bottom-nav a { min-height: 48px; min-width: 0; gap: 4px; font-size: 10.5px; justify-content: center; border-radius: 10px; }
+  .bottom-nav [aria-current] svg { background: var(--accent-soft); border-radius: 12px; box-sizing: content-box; padding: 5px 12px; }
+  .bottom-nav a:not([aria-current]) svg { padding-block: 5px; box-sizing: content-box; }
+  .shell-main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .page-head { flex-wrap: wrap; align-items: center; gap: 10px; }
+  .page-head h1 { flex: 1 1 0; }
+  .route-notas .page-head { display: grid; grid-template-columns: max-content max-content; justify-content: start; }
+  .route-notas .page-head h1 { grid-column: 1/-1; width: auto; }
+  .route-notas .page-head > div > .action { width: 100%; }
+  .page-head .action { min-height: 44px; }
+  .study { grid-template-columns: minmax(0,1fr); grid-template-areas: "writing" "journey" "recent" "reading"; }
+  .dashboard .welcome { margin-bottom: 20px; }
+  .welcome h1 { font-size: clamp(33px,8vw,42px); }
+  .journal textarea { font-size: 19px; min-height: 108px; padding: 10px 12px; }
+  .journal .details { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 8px; }
+  .journal .details label { padding-inline: 9px; }
+  .journal .details input { font-size: 13px; }
+  .study > .journey .hills { min-height: 176px; max-height: 240px; }
+  .reading { grid-template-columns: minmax(0,1fr); }
+  .reader-tools { padding: 8px; gap: 9px; }
+  .reader-nav select:first-child { min-width: 0; }
+  .reader-grid article { padding: 24px 17px; }
+  .reader-grid article p.font-serif { font-size: 20px; line-height: 1.8; }
+  .verse-toolbar { bottom: calc(82px + env(safe-area-inset-bottom)); padding: 11px; }
+  .verse-toolbar .action { padding-inline: 10px; font-size: 12px; min-height: 44px; }
+  .note-filters, .timeline-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 9px;
+    scroll-snap-type: x proximity;
+  }
+  :is(.note-filters,.timeline-filters) .filter-chip { flex: 0 0 auto; scroll-snap-align: start; min-height: 40px; }
+  .note-search .field { min-height: 46px; }
+  .note-text { font-size: 21px; }
+  .reflection-box { padding: 15px; }
+  .note-actions > button, .note-actions summary { min-height: 44px; min-width: 44px; }
+  .chronology a { padding: 14px; }
+  .chronology p.font-serif { font-size: 19px; }
+  .chat-room { min-height: calc(100dvh - 230px); }
+  .chat-room .switcher { max-width: 100%; }
+  .chat-reset { position: static; align-self: flex-end; }
+  .chat-reset:not(:empty) { margin-bottom: 4px; }
+  .chat-reset:empty { display: none; }
+  .chat-intro h2 { font-size: 31px; }
+  .chat-message { max-width: 100%; gap: 6px; font-size: 15px; }
+  .chat-message > div { padding: 12px 14px; }
+  .prompts { grid-template-columns: 1fr; }
+  .prompts button { min-height: 52px; padding: 10px 14px; }
+  .composer { bottom: calc(78px + env(safe-area-inset-bottom)); padding: 8px; }
+  .composer > button:last-child { padding-inline: 16px; }
+  .map-stage { min-height: clamp(340px,52dvh,520px); }
+  .map-tools { padding: 9px; }
+  .map-tools .periods { min-width: 0; }
+  .map-tools .periods button { min-height: 38px; }
+  .map-key > div { gap: 10px 14px; }
+  .usage-row { padding: 12px 10px; }
+  .profile-tabs a { min-height: 48px; }
+  .auth form { padding: 24px max(20px,5vw); }
+}
+@media (max-width: 374px) {
+  .mobile-tools { gap: 3px; padding-inline: 8px; }
+  .mobile-tools > a { min-width: 34px; }
+  .mobile-tools .pro-link { padding-inline: 5px; }
+  .mobile-tools .language { padding-inline: 3px; }
+  .mobile-tools .home-screen { width: 34px; }
+  .journal .details { grid-template-columns: 1fr; }
+  .note-index header { flex-wrap: wrap; }
+  .reader-nav { gap: 6px; }
+  .reader-nav > div { width: 100%; margin-left: 0; }
+  .reader-nav .action.square { flex: 1; }
+  .composer > button:last-child { padding-inline: 12px; }
+  .bottom-nav a { font-size: 10px; }
+}

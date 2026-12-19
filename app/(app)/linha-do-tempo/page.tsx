@@ -109,7 +109,7 @@ export default function LinhaDoTempo() {
 
       {aba === "notas" ? (
         <>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="timeline-filters mt-4 flex flex-wrap gap-2">
             <button onClick={() => escolher(null)} className="filter-chip" aria-pressed={!filtro}>{tr("All")}</button>
             {tags.map((t) => <button key={t} onClick={() => escolher({ tipo: "tag", valor: t })} className="filter-chip" aria-pressed={filtro?.tipo === "tag" && filtro.valor === t}>#{t}</button>)}
             {livros.map((l) => <button key={l} onClick={() => escolher({ tipo: "livro", valor: l })} className="filter-chip" aria-pressed={filtro?.tipo === "livro" && filtro.valor === l}>{NOMES_LIVROS[l]}</button>)}

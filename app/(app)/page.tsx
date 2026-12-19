@@ -224,7 +224,7 @@ export default function Hoje() {
         </h1>
       </header>
       <div className="study">
-        <div className="min-w-0">
+        <div className="study-writing min-w-0">
           <form className="panel journal" onSubmit={salvar}>
             <div className="flex items-center justify-between">
               <h2>
@@ -333,7 +333,7 @@ export default function Hoje() {
           )}
 
           {resultado && (
-            <section className="anim-fade-up mt-6 space-y-4 rounded-2xl border border-accent/40 bg-accent-soft p-5">
+            <section className="study-result anim-fade-up mt-6 space-y-4 rounded-2xl border border-accent/40 bg-accent-soft p-5">
               <div className="flex items-center gap-2">
                 <svg
                   viewBox="0 0 24 24"
@@ -388,94 +388,96 @@ export default function Hoje() {
             </section>
           )}
 
-          <section className="panel recent">
-            <div className="flex items-center justify-between">
-              <h2><Icon nome="notas" />{tr("Latest notes")}</h2>
-              <Link href="/notas" className="text-sm text-muted hover:text-ink">
-                {tr("View all →")}
-              </Link>
-            </div>
-            {notas && recentes.length === 0 ? (
-              <div className="mt-4 flex flex-col items-center text-center">
-                <Image
-                  src="/icons/ilustracao-vazio.png"
-                  alt=""
-                  width={220}
-                  height={220}
-                  className="anim-fade-up"
-                />
-                <p className="mt-2 text-muted">{tr("Your first note starts here.")}</p>
-              </div>
-            ) : (
-              <ul className="entries">
-                {recentes.map((n, i) => {
-                  const p = passagemPrincipal(n);
-                  return (
-                    <li
-                      key={n.id}
-                      className="anim-fade-up"
-                      style={{ animationDelay: `${i * 60}ms` }}
-                    >
-                      <Link href={`/notas#${n.id}`}>
-                        <span className="entry-meta">
-                          <strong>
-                            {p
-                              ? p.rotulo + (p.sugerida ? ` (${tr("suggested")})` : "")
-                              : tr("Reflection")}
-                          </strong>
-                          <time dateTime={n.created_at}>{dataNota(n.created_at)}</time>
-                        </span>
-                        <span className="truncate block">{n.conteudo}</span>
-                        {n.tags.length > 0 && (
-                          <span className="topics">
-                            {n.tags.slice(0, 3).map((t) => (
-                              <span key={t}>#{t}</span>
-                            ))}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
         </div>
+        {lidos && notas && (
+          <section className="panel journey">
+            <AnimatedLandscape variant="hills">
+              <p>
+                <Icon nome="livro" />
+                {proximo ? tr("Continue reading") : tr("Reading complete")}
+              </p>
+              {proximo ? (
+                <Link
+                  href={`/biblia?livro=${proximo.livro}&capitulo=${proximo.capitulo}`}
+                >
+                  {NOMES_LIVROS[proximo.livro]} {proximo.capitulo}
+                  <Icon nome="seta" />
+                </Link>
+              ) : (
+                <Link href="/biblia">
+                  {tr("Bible")} <Icon nome="seta" />
+                </Link>
+              )}
+            </AnimatedLandscape>
+            <div className="progress">
+              <p>
+                {lidosN} {tr("of")} {TOTAL_CAPITULOS.toLocaleString(locale)}{" "}
+                {tr("chapters")}{" "}
+                <b>{Math.round((100 * lidosN) / TOTAL_CAPITULOS)}%</b>
+              </p>
+              <Progress
+                value={lidosN}
+                max={TOTAL_CAPITULOS}
+                label={tr("Chapters read")}
+              />
+            </div>
+          </section>
+        )}
+        <section className="panel recent">
+          <div className="flex items-center justify-between">
+            <h2><Icon nome="notas" />{tr("Latest notes")}</h2>
+            <Link href="/notas" className="text-sm text-muted hover:text-ink">
+              {tr("View all →")}
+            </Link>
+          </div>
+          {notas && recentes.length === 0 ? (
+            <div className="mt-4 flex flex-col items-center text-center">
+              <Image
+                src="/icons/ilustracao-vazio.png"
+                alt=""
+                width={220}
+                height={220}
+                className="anim-fade-up"
+              />
+              <p className="mt-2 text-muted">{tr("Your first note starts here.")}</p>
+            </div>
+          ) : (
+            <ul className="entries">
+              {recentes.map((n, i) => {
+                const p = passagemPrincipal(n);
+                return (
+                  <li
+                    key={n.id}
+                    className="anim-fade-up"
+                    style={{ animationDelay: `${i * 60}ms` }}
+                  >
+                    <Link href={`/notas#${n.id}`}>
+                      <span className="entry-meta">
+                        <strong>
+                          {p
+                            ? p.rotulo + (p.sugerida ? ` (${tr("suggested")})` : "")
+                            : tr("Reflection")}
+                        </strong>
+                        <time dateTime={n.created_at}>{dataNota(n.created_at)}</time>
+                      </span>
+                      <span className="truncate block">{n.conteudo}</span>
+                      {n.tags.length > 0 && (
+                        <span className="topics">
+                          {n.tags.slice(0, 3).map((t) => (
+                            <span key={t}>#{t}</span>
+                          ))}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
         <aside className="reading">
           {lidos && notas && (
             <>
-              <section className="panel journey">
-                <AnimatedLandscape variant="hills">
-                  <p>
-                    <Icon nome="livro" />
-                    {proximo ? tr("Continue reading") : tr("Reading complete")}
-                  </p>
-                  {proximo ? (
-                    <Link
-                      href={`/biblia?livro=${proximo.livro}&capitulo=${proximo.capitulo}`}
-                    >
-                      {NOMES_LIVROS[proximo.livro]} {proximo.capitulo}
-                      <Icon nome="seta" />
-                    </Link>
-                  ) : (
-                    <Link href="/biblia">
-                      {tr("Bible")} <Icon nome="seta" />
-                    </Link>
-                  )}
-                </AnimatedLandscape>
-                <div className="progress">
-                  <p>
-                    {lidosN} {tr("of")} {TOTAL_CAPITULOS.toLocaleString(locale)}{" "}
-                    {tr("chapters")}{" "}
-                    <b>{Math.round((100 * lidosN) / TOTAL_CAPITULOS)}%</b>
-                  </p>
-                  <Progress
-                    value={lidosN}
-                    max={TOTAL_CAPITULOS}
-                    label={tr("Chapters read")}
-                  />
-                </div>
-              </section>
               <section className="panel week">
                 <h2><Icon nome="calendario" />{tr("Last 7 days")}</h2>
                 <div className="days">

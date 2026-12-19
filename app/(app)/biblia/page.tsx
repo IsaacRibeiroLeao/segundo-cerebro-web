@@ -183,13 +183,13 @@ export default function Biblia() {
       </article><div className="study-side">
 
       {selecionados.size > 0 && (
-        <div role="toolbar" aria-label={tr("Verse actions")} className="anim-fade-up fixed inset-x-3 bottom-[6.25rem] z-20 mx-auto flex max-w-lg flex-wrap items-center justify-center gap-2 rounded-2xl border border-line bg-card px-3 py-3 shadow-xl md:bottom-6">
+        <div role="toolbar" aria-label={tr("Verse actions")} className="verse-toolbar anim-fade-up fixed inset-x-3 bottom-[6.25rem] z-20 mx-auto flex max-w-lg flex-wrap items-center justify-center gap-2 rounded-2xl border border-line bg-card px-3 py-3 shadow-xl md:bottom-6">
           <span className="w-full text-center text-xs text-muted">{rotuloSelecao()}</span>
           <div className="flex items-center gap-1.5">
             {(Object.keys(CORES_GRIFO) as CorGrifo[]).map((k) => (
               <button key={k} onClick={() => setCor(k)} aria-label={`${tr("Color")} ${tr({ ouro: "gold", azul: "blue", verde: "green", rosa: "pink" }[k])}`} aria-pressed={cor === k}
                 style={{ backgroundColor: CORES_GRIFO[k].replace(/0\.\d+\)/, "0.9)") }}
-                className={`press h-7 w-7 rounded-full ring-offset-2 ring-offset-card ${cor === k ? "ring-2 ring-accent" : ""}`} />
+                className={`verse-color press h-7 w-7 rounded-full ring-offset-2 ring-offset-card ${cor === k ? "ring-2 ring-accent" : ""}`} />
             ))}
           </div>
           <button onClick={aplicarGrifo} className="action action-primary">{todosGrifados ? tr("Remove highlight") : tr("Highlight")}</button>
