@@ -12,8 +12,10 @@ import { limparDadosLocais } from "@/lib/sessao";
 
 export function AuthGate({
   children,
+  registerAccount = false,
 }: {
   children: (session: Session) => React.ReactNode;
+  registerAccount?: boolean;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [carregando, setLoading] = useState(true);
@@ -31,6 +33,14 @@ export function AuthGate({
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  // Authentication is shared with another app. Record only people who
+  // actually enter Second Brain; the database derives the UUID from the session.
+  const accountId = session?.user.id;
+  useEffect(() => {
+    if (!registerAccount || !accountId || recuperando) return;
+    void supabase.rpc("sc_register_account").then(() => undefined, () => undefined);
+  }, [registerAccount, accountId, recuperando]);
 
   if (carregando) {
     return (

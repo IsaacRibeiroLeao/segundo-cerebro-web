@@ -35,3 +35,23 @@ O SQL das tabelas está em `supabase/migrations/`.
 Importe o repositório na Vercel, defina as duas variáveis acima e publique. O cadastro por e-mail está habilitado com a confirmação de e-mail temporariamente desativada no Supabase Auth. O cadastro inicia uma sessão diretamente. O endereço informado não comprova identidade. Não o use para autorizar acesso a dados de terceiros.
 
 Para reativar a confirmação, configure o SMTP e as URLs de produção no Supabase Auth, valide a entrega e ative Confirm Email. A opção vale para todo o projeto. A recuperação de senha continua dependendo de e-mail.
+
+## Painel administrativo
+
+O painel está em `/admin` e começa **sem nenhum administrador autorizado**.
+Apenas o proprietário do banco pode habilitar um UUID de usuário previamente
+verificado na tabela privada `sc_admin_private.administrators`. Não autorize
+por e-mail, metadados de perfil ou configurações do navegador e não grave UUIDs
+de administradores no repositório. A remoção dessa linha revoga a autorização.
+
+O login normal não basta: o painel e as funções do banco exigem uma sessão Auth
+atual, AAL2 e um fator TOTP verificado. O painel permite configurar o autenticador
+se necessário. Não usa a chave service role na aplicação e só retorna agregados,
+sem e-mails, informações de cartão ou conteúdos das notas.
+
+Os cadastros são contabilizados pelo primeiro acesso autenticado ao aplicativo,
+não pelo total de usuários do projeto Auth compartilhado. Contas antigas são
+identificadas por registros pertencentes ao Second Brain e usam a data de criação
+da conta Auth como aproximação. O plano Pro ativo exige um pagamento aprovado
+com vigência atual, e a data de primeira cobrança aprovada usa a atualização
+registrada pelo provedor; ela pode mudar após reconciliações.

@@ -1,0 +1,27 @@
+import { expect, it } from "vitest";
+import { isAdminStats, rate, type AdminStats } from "../lib/admin-stats";
+
+const sample: AdminStats = {
+  as_of: "2026-12-18T20:00:00Z", today: "2026-12-18", days: 7,
+  total_users: 2, new_today: 1, new_period: 2, legacy_users: 1, users_with_notes: 1,
+  pro_active: 0, renewing: 0, started: 2, pending: 2, paused: 0, cancelled: 0, failed: 0,
+  first_approved_period: 0,
+  series: Array.from({length: 7}, (_, i) => ({ date: "2026-12-" + (12+i), registrations: i === 6 ? 1 : 0, first_approved: 0 })),
+};
+
+it("accepts only valid bounded aggregate admin statistics", () => {
+  expect(isAdminStats(sample)).toBe(true);
+  expect(isAdminStats({ ...sample, total_users: -1 })).toBe(false);
+  expect(isAdminStats({ ...sample, days: 91 })).toBe(false);
+  expect(isAdminStats({ ...sample, series: [] })).toBe(false);
+  expect(isAdminStats({ ...sample, pro_active: 3 })).toBe(false);
+  expect(isAdminStats({ ...sample, renewing: 1 })).toBe(false);
+  expect(isAdminStats(null)).toBe(false);
+});
+
+it("handles zero denominators and bounds percentages", () => {
+  expect(rate(0, 0)).toBe(0);
+  expect(rate(1, 2)).toBe(50);
+  expect(rate(3, 2)).toBe(100);
+  expect(rate(-1, 2)).toBe(0);
+});
