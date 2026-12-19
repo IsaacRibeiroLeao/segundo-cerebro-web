@@ -55,3 +55,19 @@ identificadas por registros pertencentes ao Second Brain e usam a data de criaç
 da conta Auth como aproximação. O plano Pro ativo exige um pagamento aprovado
 com vigência atual, e a data de primeira cobrança aprovada usa a atualização
 registrada pelo provedor; ela pode mudar após reconciliações.
+
+### Acessos à tela de login
+
+O painel exibe visualizações da tela pública de login: total desde o início da
+medição, hoje e período selecionado. Não é uma contagem de visitantes únicos;
+recarregar a tela conta novamente, enquanto mudar o idioma ou o formulário
+não gera outra visualização. A tela de login do administrador e as páginas
+autenticadas não contam. A coleta é best effort, sem cookies, e-mails,
+identificadores, referenciadores ou IPs registrados pela métrica; bloqueadores
+e tráfego automatizado podem afetar a contagem.
+
+A variável exclusivamente de servidor `SC_LOGIN_METRIC_KEY` (64 caracteres
+hexadecimais aleatórios) autoriza somente incrementos no contador. Configure
+seu hash SHA-256 em `sc_login_ingest_private.login_metric_config` via proprietário
+do banco, e mantenha o valor original em segredo na Vercel. A leitura passa
+pela autorização administrativa e 2FA existentes.

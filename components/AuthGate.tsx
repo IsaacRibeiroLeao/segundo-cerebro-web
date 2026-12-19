@@ -3,7 +3,7 @@ import { useLanguage, LanguagePicker } from "@/components/Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { HomeScreen } from "@/components/HomeScreen";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { requisitosSenha, senhaValida } from "@/lib/senha";
 import { Mark } from "./Mark";
@@ -41,6 +41,33 @@ export function AuthGate({
     if (!registerAccount || !accountId || recuperando) return;
     void supabase.rpc("sc_register_account").then(() => undefined, () => undefined);
   }, [registerAccount, accountId, recuperando]);
+
+  // Count the actual, visible public login screen, never authenticated pages
+  // or the admin login. A full reload counts as a new view; rendering and
+  // changing language/register mode do not. No visitor ID or cookies.
+  const visitRecorded = useRef(false);
+  const publicLoginVisible = registerAccount && !carregando && !session;
+  useEffect(() => {
+    if (!publicLoginVisible) {
+      visitRecorded.current = false;
+      return;
+    }
+    function record() {
+      if (visitRecorded.current || document.visibilityState !== "visible") return;
+      visitRecorded.current = true;
+      void fetch("/api/login-visit", {
+        method: "POST",
+        headers: { "X-SC-Login-Visit": "1" },
+        credentials: "omit",
+        cache: "no-store",
+        keepalive: true,
+        referrerPolicy: "no-referrer",
+      }).catch(() => undefined);
+    }
+    record();
+    document.addEventListener("visibilitychange", record);
+    return () => document.removeEventListener("visibilitychange", record);
+  }, [publicLoginVisible]);
 
   if (carregando) {
     return (

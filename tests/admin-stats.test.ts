@@ -6,6 +6,7 @@ const sample: AdminStats = {
   total_users: 2, new_today: 1, new_period: 2, legacy_users: 1, users_with_notes: 1,
   pro_active: 0, renewing: 0, started: 2, pending: 2, paused: 0, cancelled: 0, failed: 0,
   first_approved_period: 0,
+  login_visits: {since:"2026-12-18",total:3,today:3,period:3,series:[{date:"2026-12-18",visits:3}]},
   series: Array.from({length: 7}, (_, i) => ({ date: "2026-12-" + (12+i), registrations: i === 6 ? 1 : 0, first_approved: 0 })),
 };
 
@@ -24,4 +25,11 @@ it("handles zero denominators and bounds percentages", () => {
   expect(rate(1, 2)).toBe(50);
   expect(rate(3, 2)).toBe(100);
   expect(rate(-1, 2)).toBe(0);
+});
+
+it("validates aggregate login visits and rejects inconsistent counts", () => {
+  expect(isAdminStats({...sample, login_visits: undefined})).toBe(false);
+  expect(isAdminStats({...sample, login_visits: {...sample.login_visits, today: 4}})).toBe(false);
+  expect(isAdminStats({...sample, login_visits: {...sample.login_visits, period: 2}})).toBe(false);
+  expect(isAdminStats({...sample, login_visits: {...sample.login_visits, series: [{date:"2026-12-17",visits:3}]}})).toBe(false);
 });

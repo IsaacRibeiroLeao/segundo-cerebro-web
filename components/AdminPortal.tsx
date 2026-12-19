@@ -273,6 +273,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
           {metric("Subscriptions initiated", number(s.started), "card", number(s.pending) + " " + tr("awaiting confirmation"), "amber")}
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
         </div>
+        <LoginVisits stats={s} />
         <div className="admin-two">
           <GrowthChart stats={s} title={tr("New accounts")} />
           <Donut title={tr("Plan distribution")} subtitle={tr("Current user access")} total={s.total_users}
@@ -295,6 +296,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
           {metric("Users with notes", number(s.users_with_notes), "users", tr("Already created a note"))}
           {metric("Without active Pro", number(free), "crown", tr("Free plan"))}
         </div>
+        <LoginVisits stats={s} />
         <div className="admin-two"><GrowthChart stats={s} title={tr("Registration growth")} />
           <Donut title={tr("Initial engagement")} subtitle={tr("Users who have created a note")} total={s.total_users}
             first={s.users_with_notes} firstLabel={tr("With notes")} secondLabel={tr("Without notes")} locale={locale} engagement />
@@ -342,6 +344,26 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
     </main>
     <nav className="admin-bottom" aria-label={tr("Administration")}>{navItems()}<Link className="admin-nav-item" href="/"><AdminIcon name="back" /><span>{tr("Back")}</span></Link></nav>
   </div>;
+}
+
+function LoginVisits({ stats }: { stats: AdminStats }) {
+  const { tr, locale } = useLanguage();
+  const v = stats.login_visits;
+  const n = (value: number) => value.toLocaleString(locale);
+  const d = (value: string) => new Date(value + "T12:00:00Z").toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "America/Fortaleza" });
+  const max = Math.max(1, ...v.series.map(row => row.visits));
+  return <section className="panel admin-panel admin-login-visits">
+    <div className="admin-chart-head"><div><h2>{tr("Login screen visits")}</h2>
+      <p className="admin-caption">{tr("Views of the public login screen, before signing in.")}</p></div><div className="admin-kpi-icon"><Icon nome="globo" /></div></div>
+    <div className="admin-login-counts">
+      {[[tr("Total since tracking began"), v.total], [tr("Today"), v.today], [tr("In the period"), v.period]].map(([label, value]) => <div key={label.toString()}><span>{label}</span><strong>{n(value as number)}</strong></div>)}
+    </div>
+    <div className="admin-login-plot" role="img" aria-label={tr("Daily login visits") + ": " + v.series.map(row => d(row.date) + ": " + n(row.visits)).join("; ")}>
+      {v.series.map(row => <div key={row.date} className="admin-login-bar" title={d(row.date) + " · " + n(row.visits)} style={{height: row.visits ? rate(row.visits, max) + "%" : "2px"}} />)}
+    </div>
+    <div className="admin-login-dates"><span>{v.series[0] ? d(v.series[0].date) : d(v.since)}</span><span>{v.series.length > 1 ? d(v.series[v.series.length - 1].date) : ""}</span></div>
+    <p className="admin-note"><Icon nome="info" />{tr("Tracking began on")} {d(v.since)}. {tr("Each visible login screen load counts; repeat visits may be included. These are not unique visitors.")}</p>
+  </section>;
 }
 
 function Kpi({ label, value, glyph, subtitle, tone }: { label: string; value: string; glyph: Glyph; subtitle: string; tone?: string }) {

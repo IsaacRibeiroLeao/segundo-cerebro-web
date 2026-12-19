@@ -460,5 +460,11 @@
   "In the period": "No período",
   "registrations": "cadastros",
   "first approved charges": "primeiras cobranças aprovadas",
-  "with notes": "com notas"
+  "with notes": "com notas",
+  "Login screen visits": "Acessos à tela de login",
+  "Views of the public login screen, before signing in.": "Visualizações da tela pública de login, antes de entrar na conta.",
+  "Total since tracking began": "Total desde o início",
+  "Daily login visits": "Acessos ao login por dia",
+  "Tracking began on": "Medição iniciada em",
+  "Each visible login screen load counts; repeat visits may be included. These are not unique visitors.": "Cada exibição da tela de login é contabilizada, inclusive acessos repetidos. Não representa visitantes únicos."
 }
