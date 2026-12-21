@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LanguagePicker, useLanguage } from "./Language";
+import { StudyBook } from "./StudyBook";
+import { ScrollTitle } from "./ScrollTitle";
 import { LandingSections } from "./LandingSections";
 import { Mark } from "./Mark";
 import { Icon } from "./Icon";
@@ -120,6 +122,8 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
       </div>
     </section>
 
+    <StudyBook />
+
     <section className="sc-public-value" aria-label={tr("How it works")}>
       <article data-reveal=""><span className="sc-public-feature-icon"><Icon nome="biblia" /></span><div><h2>{tr("Read and reflect")}</h2><p>{tr("Read the Bible and save your reflections in the same place.")}</p></div></article>
       <article data-reveal=""><span className="sc-public-feature-icon"><Icon nome="mapa" /></span><div><h2>{tr("Discover connections")}</h2><p>{tr("AI helps relate what you write to your previous notes.")}</p></div></article>
@@ -127,7 +131,7 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
     </section>
 
     <section data-reveal="" className="sc-public-demo" ref={demo} aria-labelledby="sc-public-demo-title">
-      <div className="sc-public-demo-header"><div><h2 id="sc-public-demo-title">{tr("See how a reflection becomes a connection.")}</h2><p>{tr("Explore a prepared example without creating an account.")}</p></div>
+      <div className="sc-public-demo-header"><div><ScrollTitle id="sc-public-demo-title" text={tr("See how a reflection becomes a connection.")} /><p>{tr("Explore a prepared example without creating an account.")}</p></div>
         {!opened && <button className="action action-primary" onClick={openDemo}>{tr("Try the demo")}<Icon nome="avancar" /></button>}
       </div>
       {opened && <div className="sc-demo-body">
