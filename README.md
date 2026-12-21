@@ -46,8 +46,13 @@ de administradores no repositório. A remoção dessa linha revoga a autorizaç�
 
 O login normal não basta: o painel e as funções do banco exigem uma sessão Auth
 atual, AAL2 e um fator TOTP verificado. O painel permite configurar o autenticador
-se necessário. Não usa a chave service role na aplicação e só retorna agregados,
-sem e-mails, informações de cartão ou conteúdos das notas.
+se necessário. Não usa a chave service role no painel. O resumo só retorna
+agregados; o acompanhamento de assinaturas mostra apenas e-mails de contas
+com tentativa de assinatura do Second Brain, etapa da última tentativa, datas
+e status de cobrança. A leitura de contatos exige os mesmos controles de acesso
+e 2FA; não retorna IDs, links de checkout, dados de cartão, documentos ou notas.
+Os e-mails podem não estar verificados e o status é o último registrado, não uma
+consulta ao provedor em tempo real. Não há envio de mensagens nem alteração de assinatura.
 
 Os cadastros são contabilizados pelo primeiro acesso autenticado ao aplicativo,
 não pelo total de usuários do projeto Auth compartilhado. Contas antigas são

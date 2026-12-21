@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import type { Session } from "@supabase/supabase-js";
 import { AuthGate } from "./AuthGate";
 import { Mark } from "./Mark";
+import { AdminSubscriptionDetails } from "./AdminSubscriptionDetails";
 import { Icon } from "./Icon";
 import { AlternarTema } from "./AlternarTema";
 import { useLanguage } from "./Language";
@@ -101,7 +102,7 @@ function AdminSession({ session }: { session: Session }) {
     </AccessPage>
   );
   return <Dashboard stats={current.stats} view={view} setView={setView} days={days} setDays={setDays}
-    refresh={refresh} refreshing={current.revision !== revision} />;
+    refresh={refresh} refreshing={current.revision !== revision} token={token} revision={revision} />;
 }
 
 function AccessPage({ heading, icon, children }: { heading: string; icon: "escudo" | "cadeado" | "info"; children?: ReactNode }) {
@@ -222,9 +223,9 @@ function MfaPage({ onVerified }: { onVerified: () => void }) {
   </main>;
 }
 
-function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing }: {
+function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing, token, revision }: {
   stats: AdminStats; view: View; setView: (v: View) => void;
-  days: number; setDays: (n: number) => void; refresh: () => void; refreshing: boolean;
+  days: number; setDays: (n: number) => void; refresh: () => void; refreshing: boolean; token: string; revision: number;
 }) {
   const { tr, locale } = useLanguage();
   const number = (n: number) => n.toLocaleString(locale);
@@ -244,8 +245,8 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
       ? "Track people arriving and starting to use the app."
       : "Track conversion, confirmed payments and active subscriptions.";
   const free = s.total_users - s.pro_active;
-  const metric = (label: string, value: string, glyph: Glyph, subtitle: string, tone?: "green" | "amber") =>
-    <Kpi label={tr(label)} value={value} glyph={glyph} subtitle={subtitle} tone={tone} />;
+  const metric = (label: string, value: string, glyph: Glyph, subtitle: string, tone?: "green" | "amber", onClick?: () => void) =>
+    <Kpi label={tr(label)} value={value} glyph={glyph} subtitle={subtitle} tone={tone} onClick={onClick} />;
   const signupToday = "+" + number(s.new_today) + " " + tr(s.new_today === 1 ? "registration today" : "registrations today");
 
   return <div className="admin-shell">
@@ -270,7 +271,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
         <div className="admin-kpi-grid">
           {metric("Registered users", number(s.total_users), "users", signupToday, "green")}
           {metric("Active Pro", number(s.pro_active), "crown", tr("Confirmed payment"))}
-          {metric("Subscriptions initiated", number(s.started), "card", number(s.pending) + " " + tr("awaiting confirmation"), "amber")}
+          {metric("Subscriptions initiated", number(s.started), "card", number(s.pending) + " " + tr("awaiting confirmation"), "amber", () => { setView("subscriptions"); window.scrollTo({ top: 0, behavior: "instant" }); })}
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
         </div>
         <LoginVisits stats={s} />
@@ -314,6 +315,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
           {metric("Estimated monthly revenue", money(s.renewing * 14.9), "money", money(14.9) + " / " + tr("month"))}
         </div>
+        <AdminSubscriptionDetails token={token} revision={revision} />
         <div className="admin-summary">
           <section className="panel admin-panel"><h2>{tr("Estimated monthly recurring revenue")}</h2><p className="admin-caption">{tr("Active Pro accounts with authorized renewal, times the current plan price.")}</p>
             <div className="admin-large-value">{money(s.renewing * 14.9)}</div>
@@ -366,9 +368,10 @@ function LoginVisits({ stats }: { stats: AdminStats }) {
   </section>;
 }
 
-function Kpi({ label, value, glyph, subtitle, tone }: { label: string; value: string; glyph: Glyph; subtitle: string; tone?: string }) {
+function Kpi({ label, value, glyph, subtitle, tone, onClick }: { label: string; value: string; glyph: Glyph; subtitle: string; tone?: string; onClick?: () => void }) {
+  const { tr } = useLanguage();
   return <section className="panel admin-kpi"><div className="admin-kpi-head"><span>{label}</span><div className={"admin-kpi-icon " + (tone ?? "")}><AdminIcon name={glyph} /></div></div>
-    <strong className="admin-kpi-value">{value}</strong><span className={"admin-kpi-sub " + (tone ?? "")}>{subtitle}</span></section>;
+    <strong className="admin-kpi-value">{value}</strong><span className={"admin-kpi-sub " + (tone ?? "")}>{subtitle}</span>{onClick && <button className="admin-kpi-link" onClick={onClick}>{tr("View accounts")} <Icon nome="avancar" /></button>}</section>;
 }
 
 function GrowthChart({ stats, title }: { stats: AdminStats; title: string }) {

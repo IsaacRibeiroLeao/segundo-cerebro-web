@@ -221,3 +221,38 @@
   .admin-login-counts span { font-size:11px; }
   .admin-login-plot { gap:0; }
 }
+
+/* Subscription follow-up: private, responsive account records. */
+.admin-kpi-link,.admin-copy { display:inline-flex;align-items:center;gap:6px;align-self:flex-start;color:var(--accent);font-size:12px;font-weight:650;line-height:1.3;padding:4px 0; }
+.admin-kpi-link:hover,.admin-copy:hover { text-decoration:underline; }
+.admin-kpi-link svg { width:14px;height:14px; }
+.admin-contact-panel { margin-bottom:18px;min-width:0; }
+.admin-contact-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:12px; }
+.admin-contact-lock { flex:none;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:8px 10px; }
+.admin-contact-lock svg,.admin-contact-foot svg { width:16px;height:16px;flex:none; }
+.admin-contact-toolbar { display:flex;align-items:end;justify-content:space-between;gap:12px;margin:19px 0 13px; }
+.admin-contact-toolbar label { min-width:0;max-width:340px;flex:1;display:grid;gap:6px;font-size:11px;font-weight:600;color:var(--muted); }
+.admin-contact-toolbar select { width:100%;min-width:0;font-size:13px; }
+.admin-contact-count { text-align:right;font-size:12px;color:var(--muted); }
+.admin-contact-count strong { color:var(--ink);font-size:19px;font-weight:650; }
+.admin-contact-count small { display:block;font-size:11px; }
+.admin-contact-list { display:grid;gap:9px; }
+.admin-contact-row { display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper); }
+.admin-contact-person { display:flex;align-items:center;gap:9px;min-width:0; }
+.admin-contact-person > div:last-child { min-width:0; }
+.admin-contact-person span,.admin-contact-identity > small,.admin-contact-stage small,.admin-contact-dates dt { display:block;color:var(--muted);font-size:11px;line-height:1.45; }
+.admin-contact-person strong { display:block;overflow-wrap:anywhere;word-break:break-word;font-size:13px;line-height:1.45;font-weight:650;user-select:text; }
+.admin-contact-identity-actions { display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0 5px; }
+.admin-copy { min-height:28px; }
+.admin-contact-stage .admin-status { white-space:normal;line-height:1.35;display:inline-flex; }
+.admin-contact-stage p { font-size:12px;line-height:1.5;margin:7px 0;color:var(--ink); }
+.admin-contact-stage small { overflow-wrap:anywhere; }
+.admin-contact-dates { display:grid;gap:9px;margin:0;font-size:12px;line-height:1.4; }
+.admin-contact-dates dd { font-weight:550;margin:2px 0 0;overflow-wrap:anywhere; }
+.admin-contact-dates dd small { display:block;font-weight:400;font-size:11px;color:var(--muted); }
+.admin-contact-empty { display:grid;gap:12px;justify-items:center;text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px; }
+.admin-contact-foot { display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.55; }
+.admin-contact-pagination { display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;font-size:12px;color:var(--muted); }
+.admin-contact-pagination .action { font-size:12px;min-height:36px; }
+@media (max-width:1050px) { .admin-contact-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px; }.admin-contact-dates { grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:12px;border-top:1px solid var(--line); } }
+@media (max-width:560px) { .admin-contact-heading { flex-wrap:wrap; }.admin-contact-lock { padding:5px 8px; }.admin-contact-row { grid-template-columns:minmax(0,1fr);padding:12px; }.admin-contact-stage { padding-top:10px;border-top:1px solid var(--line); }.admin-contact-dates { gap:12px; }.admin-contact-toolbar { align-items:end; }.admin-contact-pagination { gap:6px; }.admin-contact-pagination .action { padding-inline:8px; } }
