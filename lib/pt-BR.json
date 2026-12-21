@@ -602,5 +602,12 @@
   "First reflection saved": "Primeira reflexão salva",
   "Accounts with first saved note in the period": "Contas com primeira nota salva no período",
   "Counts start on": "Medição a partir de",
-  "Public events can repeat and are not unique visitors. Account milestones are separate counts, not a tracked cohort. Existing accounts can skip the presentation or demo.": "Eventos públicos podem se repetir e não representam visitantes únicos. Os marcos de conta são contagens independentes, não uma mesma coorte rastreada. É possível pular a apresentação ou o exemplo."
+  "Public events can repeat and are not unique visitors. Account milestones are separate counts, not a tracked cohort. Existing accounts can skip the presentation or demo.": "Eventos públicos podem se repetir e não representam visitantes únicos. Os marcos de conta são contagens independentes, não uma mesma coorte rastreada. É possível pular a apresentação ou o exemplo.",
+  "Continue with Google": "Continuar com Google",
+  "or use your email": "ou use seu e-mail",
+  "Connecting to Google…": "Conectando ao Google…",
+  "Google sign-in is unavailable": "O login com Google está indisponível",
+  "Google sign-in was not completed": "O login com Google não foi concluído",
+  "Complete sign-in in your browser.": "Conclua a entrada no seu navegador.",
+  "You can try again or sign in using your email.": "Tente novamente ou entre com seu e-mail."
 }

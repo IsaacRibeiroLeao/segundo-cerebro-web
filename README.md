@@ -93,3 +93,34 @@ representam visitantes únicos nem acompanham uma coorte individual, e podem
 ser afetados por recargas, bloqueadores ou automação. A medição começa na data
 da migração e utiliza a chave de escrita `SC_LOGIN_METRIC_KEY` já configurada.
 Toda leitura exige a autorização administrativa e 2FA existentes.
+
+### Entrar com Google
+
+O botão de entrada/cadastro com Google usa Supabase OAuth com PKCE em
+`/auth/google`; a entrada e recuperação de senha por e-mail mantêm o fluxo
+existente. O painel administrativo continua usando apenas e-mail/senha,
+UUID autorizado e MFA.
+
+Configuração:
+1. No Google Auth Platform, configure o consentimento para usuários externos
+   e um OAuth Client do tipo Web application. Use apenas os escopos
+   `openid`, `email` e `profile`.
+2. Adicione a origem `https://segundo-cerebro-web-psi.vercel.app` e a URI de
+   retorno `https://diqubcrgnwamuoylfwhq.supabase.co/auth/v1/callback`.
+3. Em Supabase Authentication > Sign In / Providers > Google, cadastre o
+   Client ID e Client Secret exclusivamente no painel. Não grave o segredo
+   no repositório ou em variáveis públicas. Em URL Configuration, **acrescente**
+   `https://segundo-cerebro-web-psi.vercel.app/auth/google` aos Redirect URLs;
+   preserve Site URL e os destinos existentes do projeto compartilhado.
+4. Antes de habilitar, revise a configuração de confirmação de e-mail,
+   SMTP e as identidades existentes. O cadastro atual confirma e-mails
+   automaticamente, o que pode causar vinculação de identidades não
+   verificadas ao usar OAuth. Não ative Google antes dessa revisão.
+   A confirmação de e-mail é uma configuração global do projeto compartilhado.
+5. Depois de confirmar a segurança e habilitar o provedor Google, configure
+   `SC_GOOGLE_LOGIN_ENABLED=true` no ambiente de produção e redeploy.
+   O botão aparece somente se a API de configurações do Auth indicar Google
+   ativo, confirmação de e-mail exigida e novos cadastros permitidos.
+   Teste entrada nova, conta existente, cancelamento, recuperação por e-mail
+   e admin antes de divulgar. A integração não vincula usuários pelo próprio
+   código: preserva a identidade gerenciada pelo Supabase.

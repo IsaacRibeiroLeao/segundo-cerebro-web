@@ -2,6 +2,7 @@
 import { useLanguage, LanguagePicker } from "@/components/Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { HomeScreen } from "@/components/HomeScreen";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { PublicLanding } from "@/components/PublicLanding";
 import { recordJourney } from "@/lib/journey";
 import { usePathname } from "next/navigation";
@@ -301,6 +302,7 @@ function Login({ initialSignup = false, trackJourney = false, onPresentation }: 
             ? tr("Create your account and start writing right away.")
             : tr("Sign in to continue your study.")}
         </p>
+        {trackJourney && <GoogleSignIn disabled={enviando} />}
         <label
           className="field mt-7 gap-3 anim-fade-up"
           style={{ animationDelay: "0.24s" }}
