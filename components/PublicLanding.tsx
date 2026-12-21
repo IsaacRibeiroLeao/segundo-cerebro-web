@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LanguagePicker, useLanguage } from "./Language";
+import { AnimatedLandscape } from "./AnimatedLandscape";
 import { StudyBook } from "./StudyBook";
 import { ScrollTitle } from "./ScrollTitle";
 import { LandingSections } from "./LandingSections";
@@ -120,6 +121,18 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
         </div>
         <span className="sc-public-visual-caption">{tr("Illustrative example")}</span>
       </div>
+    </section>
+
+    <section className="sc-verse" data-reveal="" aria-labelledby="verse-heading">
+      <AnimatedLandscape variant="hills">
+        <figure>
+          <h2 id="verse-heading" className="verse-heading">
+            <Icon nome="livro" />{tr("The verse that inspired Second Brain")}
+          </h2>
+          <ScrollTitle as="blockquote" text={`“${tr("This I recall to my mind, therefore have I hope.")}”`} />
+          <figcaption>{tr("Lamentations 3:21 · KJV")}</figcaption>
+        </figure>
+      </AnimatedLandscape>
     </section>
 
     <StudyBook />

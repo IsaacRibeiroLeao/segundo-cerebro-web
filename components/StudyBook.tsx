@@ -92,7 +92,7 @@ function Screen({ index }: { index: number }) {
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 function ease(n: number) {
-  const t = clamp((n - 0.12) / 0.68);
+  const t = clamp((n - 0.035) / 0.84);
   return t * t * (3 - 2 * t);
 }
 
@@ -169,7 +169,7 @@ export function StudyBook() {
     const count = matchMedia("(max-width: 760px)").matches ? 6 : 3;
     const stride = (rect.height - stage.current!.offsetHeight) / count;
     if (stride <= 0) return;
-    const target = Math.round(-rect.top / stride) + direction;
+    const target = Math.max(0, Math.round(-rect.top / stride)) + direction;
     window.scrollBy({ top: rect.top + target * stride, behavior: "smooth" });
   }
 

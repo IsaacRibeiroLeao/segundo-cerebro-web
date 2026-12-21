@@ -1,9 +1,13 @@
 import type { CSSProperties } from "react";
 
-export function ScrollTitle({ text, id }: { text: string; id?: string }) {
+export function ScrollTitle({ text, id, as: Tag = "h2" }: {
+  text: string;
+  id?: string;
+  as?: "h2" | "blockquote";
+}) {
   const words = text.split(" ");
   return (
-    <h2 id={id} className="sc-scroll-title" aria-label={text}>
+    <Tag id={id} className="sc-scroll-title" aria-label={text}>
       {words.map((word, index) => {
         const start = (index * 14) / words.length;
         return (
@@ -21,6 +25,6 @@ export function ScrollTitle({ text, id }: { text: string; id?: string }) {
           </span>
         );
       })}
-    </h2>
+    </Tag>
   );
 }
