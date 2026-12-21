@@ -142,7 +142,7 @@ export default function Mapa() {
   }, [notas]);
 
   const [agora] = useState(() => Date.now());
-  const layout = useOrganizacao(useContext(Conta));
+  const layout = useOrganizacao(useContext(Conta), notas);
   const { nos: automaticos, arestas, temas } = useMemo(() => {
     const dias = PERIODOS.find((p) => p.id === periodo)?.dias ?? 0;
     const corte = dias ? agora - dias * 86400000 : 0;
@@ -300,7 +300,11 @@ export default function Mapa() {
           {tr(arestas.length === 1 ? "connection" : "connections")}
         </span>
         {nos.length > 0 && (
-          <span id="map-help">{tr("Drag notes to organize the map.")}</span>
+          <span id="map-help" role="status">
+            {layout.pendente && !layout.erroSync
+              ? tr("Saving positions…")
+              : tr("Drag notes to organize the map.")}
+          </span>
         )}
       </div>
 
@@ -648,7 +652,14 @@ export default function Mapa() {
             </div>
             {nos.length > 0 && (
               <footer className="map-key">
-                {layout.erroLocal && <p role="alert">{tr("Could not save the layout on this device.")}</p>}
+                {layout.erroSync && (
+                  <p role="alert">
+                    {tr("Could not sync the map.")}{" "}
+                    <button className="underline" onClick={layout.repetir}>
+                      {tr("Retry sync")}
+                    </button>
+                  </p>
+                )}
                 <div>
                   {(Object.keys(ROTULO_GRUPO) as GrupoConexao[]).map((g) => (
                     <span key={g}>
@@ -670,7 +681,7 @@ export default function Mapa() {
                       <span aria-hidden="true">✦</span>{" "}
                       {tr("suggested passage (dashed ring)")}
                     </li>
-                    <li>{tr("Drag a note or use the arrow keys. Positions are saved in this browser.")}</li>
+                    <li>{tr("Drag a note or use the arrow keys. Positions are saved to your account.")}</li>
                     <li>{tr("Size = how many links the note has")}</li>
                     <li>{tr("Color = main theme (first tag or book)")}</li>
                     <li>
