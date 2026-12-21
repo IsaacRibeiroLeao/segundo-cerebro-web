@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LanguagePicker, useLanguage } from "./Language";
+import { LandingSections } from "./LandingSections";
 import { Mark } from "./Mark";
 import { Icon } from "./Icon";
 import { AlternarTema } from "./AlternarTema";
@@ -84,6 +85,11 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
   return <main className="sc-public" ref={page}>
     <header className="sc-public-nav">
       <div className="sc-public-brand"><Mark />Second Brain</div>
+      <nav className="sc-section-links">
+        <a href="#tour">{tr("How it works")}</a>
+        <a href="#plans">{tr("Plans")}</a>
+        <a href="#faq">{tr("FAQ")}</a>
+      </nav>
       <div className="sc-public-nav-tools"><LanguagePicker compact /><span className="sc-public-theme"><AlternarTema /></span><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button></div>
     </header>
 
@@ -139,6 +145,7 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
         <p className="sc-public-demo-note"><Icon nome="info" />{tr("This is a prepared example, not a live AI response. Your personal notes stay behind your login.")}</p>
       </div>}
     </section>
+    <LandingSections onSignup={onSignup} />
     <footer data-reveal="" className="sc-public-footer"><div className="sc-public-brand"><Mark />Second Brain</div><p>{tr("AI supports your Bible study. It does not replace Scripture or personal reflection.")}</p><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button></footer>
   </main>;
 }
