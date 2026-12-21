@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/Language";
 import Link from "next/link";
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import { Icon, IconPath } from "@/components/Icon";
+import { ConfirmAction } from "@/components/ConfirmAction";
 import { Conta } from "@/components/Conta";
 import { useOrganizacao } from "./useOrganizacao";
 import { useContext, useMemo, useRef, useState } from "react";
@@ -394,12 +395,18 @@ export default function Mapa() {
           <div className="panel graph overflow-hidden" ref={mapa} tabIndex={-1}>
             <div className="map-stage">
               {nos.some((n) => layout.salvas[n.nota.id]) && (
-                <button className="map-reset" onClick={() => {
-                  layout.restaurar();
-                  setZoom(1);
-                }}>
-                  {tr("Reset layout")}
-                </button>
+                <ConfirmAction
+                  icon="mapa"
+                  className="map-reset"
+                  label={tr("Reset layout")}
+                  title={tr("Reset the map on all devices?")}
+                  description={tr("All notes will return to their automatic positions, including hidden notes. Your notes and connections will stay intact.")}
+                  dismiss={tr("Keep layout")}
+                  onConfirm={() => {
+                    layout.restaurar();
+                    setZoom(1);
+                  }}
+                />
               )}
               {nos.length === 0 ? (
                 <p className="p-10 text-center text-muted">

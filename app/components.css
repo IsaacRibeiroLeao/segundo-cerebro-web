@@ -200,3 +200,37 @@ progress.meter::-moz-progress-bar { border-radius: var(--radius-pill); backgroun
 @media (max-width: 374px) {
   .view-tools .action { padding: 6px 8px; font-size: 12px; }
 }
+
+dialog.confirmation {
+  margin: auto;
+  width: min(460px, 92vw);
+  max-height: 90dvh;
+  padding: 0;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 22%);
+  text-align: left;
+}
+.confirmation::backdrop { background: rgb(6 21 17 / 58%); backdrop-filter: blur(4px); }
+.confirmation > div { padding: clamp(20px, 5vw, 30px); }
+.confirmation > div > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+dialog.confirmation h2 { margin: 18px 0 8px; font: 600 28px/1.15 var(--font-newsreader), serif; }
+dialog.confirmation p { margin: 0 0 22px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.confirmation .action { flex: 1 1 auto; }
+@media (max-width: 480px) {
+  .confirmation .action { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirmation[open] { animation: confirm-in .18s ease-out; }
+  @keyframes confirm-in { from { opacity: 0; transform: translateY(8px); } }
+}

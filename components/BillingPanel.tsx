@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmAction } from "./ConfirmAction";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { Icon } from "./Icon";
 import { Progress } from "@/components/Controls";
@@ -40,7 +41,6 @@ export function BillingPanel(){
     return()=>clearInterval(timer);
   },[status,refresh]);
   const action=async(a:"subscribe"|"cancel")=>{
-    if(a==="cancel"&&!window.confirm(tr("Cancel future renewals? You keep access through your paid period.")))return;
     setBusy(true);setError("");setMessage("");
     try{
       const r=await billing("POST",a);
@@ -125,7 +125,18 @@ export function BillingPanel(){
             {canSubscribe && <button disabled={busy || refreshing} onClick={() => void action("subscribe")} className="action action-primary">
               {busy ? tr("Please wait…") : pending ? tr("Continue checkout") : tr("Subscribe to Pro")} <Icon nome="avancar" />
             </button>}
-            {status && open && sub !== "creating" && <button disabled={busy || refreshing} onClick={() => void action("cancel")} className="action action-outline danger-text">{tr("Cancel subscription")}</button>}
+            {status && open && sub !== "creating" && (
+              <ConfirmAction
+                icon="escudo"
+                className="action action-outline danger-text"
+                disabled={busy || refreshing}
+                label={tr("Cancel subscription")}
+                title={tr("Cancel your subscription?")}
+                description={tr("Future renewals will stop. You keep Pro access through the end of any paid period.")}
+                dismiss={tr("Keep subscription")}
+                onConfirm={() => void action("cancel")}
+              />
+            )}
             {message && <p role="status">{message}</p>}
             {status && (canSubscribe || renewing) && <p>{tr("Renews monthly. Cancel anytime.")}</p>}
           </div>
