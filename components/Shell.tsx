@@ -1,5 +1,5 @@
 "use client";
-import { useLanguage, LanguagePicker } from "@/components/Language";
+import { useLanguage } from "@/components/Language";
 import { HomeScreen } from "@/components/HomeScreen";
 
 import Link from "next/link";
@@ -73,7 +73,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <nav>{links()}</nav>
         <div className="account">
           <ProfileLink href="/perfil#assinatura" className="pro-link"><Icon nome="pro" />Second Brain Pro<Icon nome="seta" className="ml-auto size-4" /></ProfileLink>
-          <div className="preferences"><AlternarTema /><LanguagePicker compact /></div>
+          <div className="preferences"><AlternarTema /></div>
           <ProfileLink className="profile-link" href={pathname === "/perfil" ? "#conta" : "/perfil"}>
             <Avatar tamanho={36} />
             <span className="truncate">{nomePerfil || tr("My profile")}</span>
@@ -88,7 +88,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Icon nome="busca" />
           </Link>
           <ProfileLink href="/perfil#assinatura" className="pro-link"><Icon nome="pro" className="size-4" />Pro</ProfileLink>
-          <LanguagePicker compact />
           <AlternarTema />
           <ProfileLink href={pathname === "/perfil" ? "#conta" : "/perfil"} aria-label={tr("My profile")}>
             <Avatar tamanho={34} />

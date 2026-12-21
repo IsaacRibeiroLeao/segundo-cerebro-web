@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LanguagePicker, useLanguage } from "./Language";
+import { useLanguage } from "./Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { StudyBook } from "./StudyBook";
 import { ScrollTitle } from "./ScrollTitle";
@@ -93,7 +93,7 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
         <a href="#plans">{tr("Plans")}</a>
         <a href="#faq">{tr("FAQ")}</a>
       </nav>
-      <div className="sc-public-nav-tools"><LanguagePicker compact /><span className="sc-public-theme"><AlternarTema /></span><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button></div>
+      <div className="sc-public-nav-tools"><span className="sc-public-theme"><AlternarTema /></span><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button></div>
     </header>
 
     <section className="sc-public-hero">

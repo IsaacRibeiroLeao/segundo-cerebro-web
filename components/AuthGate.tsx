@@ -1,5 +1,5 @@
 "use client";
-import { useLanguage, LanguagePicker } from "@/components/Language";
+import { useLanguage } from "@/components/Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { HomeScreen } from "@/components/HomeScreen";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
@@ -152,7 +152,6 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
         onSubmit={enviar}
         className="anim-fade-up w-full max-w-sm rounded-3xl p-7"
       >
-        <LanguagePicker />
         <h1 className="font-serif text-2xl">{tr("New password")}</h1>
         <p className="mt-1 text-sm text-muted">
           {tr("Choose the password you'll use from now on.")}
@@ -295,7 +294,6 @@ function Login({ initialSignup = false, trackJourney = false, onPresentation }: 
         className={`relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
       >
         {onPresentation && <button type="button" className="sc-auth-return" onClick={onPresentation}><Icon nome="avancar" />{tr("Back to presentation")}</button>}
-        <LanguagePicker />
         <h1>{criando ? tr("Create account") : tr("Welcome back")}</h1>
         <p className="text-muted text-sm">
           {criando
