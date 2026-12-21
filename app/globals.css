@@ -1053,7 +1053,7 @@ button:not(:disabled) {
   text-align: center;
   color: var(--accent);
 }
-.chat-intro svg {
+.chat-intro .sb-mark {
   margin: 0 auto 15px;
   width: 44px;
 }
@@ -1616,4 +1616,16 @@ button:not(:disabled) {
 @media (max-width: 767px) {
   .auth .language { margin-bottom: 16px; }
   .auth form { margin-top: 0; }
+}
+
+.sb-mark {
+  display: block;
+  flex: none;
+  height: auto;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px rgb(140 202 172 / 24%);
+}
+.install-guide .sb-mark {
+  width: 52px;
+  margin: 0 auto 14px;
 }

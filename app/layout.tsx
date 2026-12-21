@@ -19,7 +19,8 @@ const newsreader = localFont({
 export const metadata: Metadata = {
   title: "Second Brain",
   description: "Your Bible study notes, connected.",
-  icons: { apple: "/icon-192.png" },
+  metadataBase: new URL("https://segundo-cerebro-web-psi.vercel.app"),
+  twitter: { card: "summary_large_image" },
   appleWebApp: {
     capable: true,
     title: "Second Brain",

@@ -1,7 +1,7 @@
 .sc-public { max-width:1260px;margin-inline:auto;padding:0 clamp(20px,5vw,64px);min-height:100dvh; }
 .sc-public-nav { height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px; }
 .sc-public-brand { display:flex;gap:9px;align-items:center;color:var(--accent);font:600 25px/1 var(--font-newsreader),Georgia,serif;letter-spacing:-.035em;white-space:nowrap; }
-.sc-public-brand svg { width:32px;height:32px;flex:none; }
+.sc-public-brand .sb-mark { width:32px;height:32px;flex:none; }
 .sc-public-nav-tools { display:flex;align-items:center;gap:12px; }
 .sc-public-login { min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:11px;font-size:14px;color:var(--accent);font-weight:650;white-space:nowrap; }
 .sc-public-login:hover { background:var(--accent-soft); }
@@ -63,5 +63,93 @@
 .sc-auth-return { display:flex;align-items:center;gap:7px;font-size:12px;color:var(--accent);margin-bottom:15px;font-weight:600; }
 .sc-auth-return svg { width:16px;height:16px;transform:rotate(180deg); }
 @media(max-width:860px) { .sc-public-hero { grid-template-columns:1fr;gap:34px;padding:36px 0; }.sc-public-visual { max-width:560px;width:100%;margin:auto; }.sc-public-value { grid-template-columns:1fr;gap:20px; }.sc-public-value p { font-size:13px; }.sc-public-demo-header { flex-wrap:wrap; }.sc-public-footer { flex-wrap:wrap; } }
-@media(max-width:470px) { .sc-public-nav { height:65px; }.sc-public-brand { font-size:21px;gap:6px; }.sc-public-brand svg { width:27px;height:27px; }.sc-public-nav-tools { gap:6px; }.sc-public-theme { display:none; }.sc-public-login { min-height:38px;padding:0 10px;font-size:12px; }.sc-public h1 { font-size:clamp(43px,11vw,58px); }.sc-public-lead { margin:17px 0 21px;font-size:15px; }.sc-public-actions .action { flex-grow:1;min-height:49px;font-size:13px;padding-inline:11px; }.sc-public-visual { padding:15px; }.sc-public-visual-note,.sc-public-linked { padding:16px; }.sc-public-demo { margin-block:28px; }.sc-public-footer .sc-public-brand { width:100%; } }
+@media(max-width:470px) { .sc-public-nav { height:65px; }.sc-public-brand { font-size:21px;gap:6px; }.sc-public-brand .sb-mark { width:27px;height:27px; }.sc-public-nav-tools { gap:6px; }.sc-public-theme { display:none; }.sc-public-login { min-height:38px;padding:0 10px;font-size:12px; }.sc-public h1 { font-size:clamp(43px,11vw,58px); }.sc-public-lead { margin:17px 0 21px;font-size:15px; }.sc-public-actions .action { flex-grow:1;min-height:49px;font-size:13px;padding-inline:11px; }.sc-public-visual { padding:15px; }.sc-public-visual-note,.sc-public-linked { padding:16px; }.sc-public-demo { margin-block:28px; }.sc-public-footer .sc-public-brand { width:100%; } }
 @media(max-width:350px) { .sc-public { padding-inline:14px; }.sc-public-brand { font-size:19px; }.sc-public-nav-tools .language { font-size:11px; } }
+
+/* Content is visible by default, including without IntersectionObserver. */
+@keyframes sc-arrive {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes sc-connect {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes sc-node {
+  from { opacity: 0; scale: .6; }
+  70% { opacity: 1; scale: 1.14; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes sc-read-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes sc-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-24px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sc-public { --arrival: sc-arrive .62s cubic-bezier(.18,.76,.26,1) backwards; }
+  .sc-public-intro > *,
+  .sc-public h1 em,
+  .sc-public-visual.sc-in-view .sc-public-visual-note,
+  .sc-public-visual.sc-in-view .sc-public-linked,
+  .sc-public-value .sc-in-view,
+  .sc-public-demo.sc-in-view,
+  .sc-public-footer.sc-in-view,
+  .sc-demo-body > .sc-demo-note,
+  .sc-demo-result > * {
+    animation: var(--arrival);
+  }
+  .sc-public-intro h1 { animation-delay: 60ms; }
+  .sc-public h1 em { animation-delay: 150ms; }
+  .sc-public-lead { animation-delay: 210ms; }
+  .sc-public-actions { animation-delay: 270ms; }
+  .sc-public-free { animation-delay: 320ms; }
+  .sc-public-visual.sc-in-view .sc-public-visual-note { animation-delay: 80ms; }
+  .sc-public-visual.sc-in-view .sc-public-connector span {
+    transform-origin: top;
+    animation: sc-connect .22s .35s ease-out backwards;
+  }
+  .sc-public-visual.sc-in-view .sc-public-connector svg {
+    animation: sc-node .4s .48s ease-out backwards;
+  }
+  .sc-public-visual.sc-in-view .sc-public-connector span:last-child { animation-delay: .64s; }
+  .sc-public-visual.sc-in-view .sc-public-linked { animation-delay: .72s; }
+  .sc-public-value .sc-in-view .sc-public-feature-icon {
+    animation: sc-node .44s .16s ease-out backwards;
+  }
+  .sc-demo-result > :nth-child(2) { animation-delay: 70ms; }
+  .sc-demo-result > :nth-child(3) { animation-delay: 140ms; }
+  .sc-demo-result > :nth-child(4) { animation-delay: 210ms; }
+  .sc-demo-result > :nth-child(5) { animation-delay: 280ms; }
+  .sc-public .action svg { transition: translate .22s ease-out; }
+  .sc-public .action:is(:hover,:focus-visible) svg:last-child { translate: 4px 0; }
+  .sc-public :focus-within:is(.sc-in-view,.sc-public-actions,.sc-demo-save) { animation: none; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  .sc-public-value .sc-in-view:nth-child(2) { animation-delay: .1s; }
+  .sc-public-value .sc-in-view:nth-child(3) { animation-delay: .2s; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-public::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      z-index: 10;
+      pointer-events: none;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: sc-read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    .sc-public-visual {
+      animation: sc-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}

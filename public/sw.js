@@ -1,11 +1,11 @@
 // Service worker mínimo: guarda só o visual (arquivos estáticos do app). Dados e login vão sempre à rede.
-const CACHE = "sc-estatico-v1";
+const CACHE = "sc-estatico-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k.startsWith("sc-estatico-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

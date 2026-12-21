@@ -3,6 +3,7 @@ import { useLanguage } from "@/components/Language";
 
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./Icon";
+import { Mark } from "./Mark";
 
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
@@ -110,6 +111,7 @@ export function HomeScreen() {
         }}
       >
         <div>
+          <Mark />
           <h2 id={title}>{tr("Add to Home Screen")}</h2>
           <p>{tr("Open Second Brain from your home screen without an app store.")}</p>
           {device !== "android" && (
