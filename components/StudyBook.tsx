@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useLanguage } from "./Language";
 import { Mark } from "./Mark";
@@ -37,65 +38,56 @@ const pages = [
   ],
 ] as const;
 
-function Example({ index }: { index: number }) {
-  const { tr } = useLanguage();
-  switch (index) {
-    case 0:
-      return (
-        <>
-          <b>{tr("Psalms 23")}:2</b>
-          <p>
-            <mark>{tr("He leads me beside still waters.")}</mark>
-          </p>
-        </>
-      );
-    case 1:
-      return (
-        <>
-          <p>
-            {tr(
-              "Rest is also a way to trust. Where can I find still waters in my daily routine?",
-            )}
-          </p>
-          <small>
-            {tr("#rest")}　{tr("#trust")}
-          </small>
-        </>
-      );
-    case 2:
-      return (
-        <div className="book-map">
-          {["Psalms 23", "Matthew 6", "Proverbs 3"].map((name) => (
-            <span key={name}>
-              <Icon nome="livro" />
-              {tr(name)}
-            </span>
-          ))}
-        </div>
-      );
-    case 3:
-      return (
-        <>
-          <p>{tr("What did I write about trust?")}</p>
-          <small>
-            {tr("Psalms 23")}:2　·　{tr("Proverbs 3")}:5
-          </small>
-        </>
-      );
-    default:
-      return (
-        <>
-          <div className="book-days">
-            {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-              <span key={d}>
-                {d === 2 || d === 5 ? d : <Icon nome="check" />}
-              </span>
-            ))}
-          </div>
-          <small>{tr("5 notes about trust and rest")}</small>
-        </>
-      );
-  }
+const screens = ["bible", "notes", "map", "chat", "week"];
+
+function Screen({ index }: { index: number }) {
+  const { tr, locale } = useLanguage();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const name = tr(pages[index][1]);
+  const src = `/tour/${locale === "pt-BR" ? "pt" : "en"}-${screens[index]}.webp`;
+
+  return (
+    <>
+      <button
+        type="button"
+        className="book-preview"
+        data-screen={screens[index]}
+        aria-label={tr("Enlarge image") + " · " + name}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <span className="book-crop">
+          <Image src={src} alt="" fill unoptimized />
+        </span>
+        <span className="book-caption">
+          <Icon nome="ajustar" />
+          {tr("Enlarge image")}
+          <span>0{index + 1}</span>
+        </span>
+      </button>
+      <dialog
+        ref={dialog}
+        className="book-zoom"
+        aria-label={name}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+      >
+        <header>
+          <strong>{name}</strong>
+          <button
+            type="button"
+            aria-label={tr("Close")}
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+        </header>
+        <Image src={src} alt={name} width={1050} height={1000} unoptimized />
+        <p>{tr("Screen with sample data")}</p>
+      </dialog>
+    </>
+  );
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -113,17 +105,32 @@ export function StudyBook() {
     const root = section.current!;
     const frame = stage.current!;
     const sheets = root.querySelectorAll<HTMLElement>(".book-sheet");
+    const faces = root.querySelectorAll<HTMLElement>(".book-face");
     const narrow = matchMedia("(max-width: 760px)");
     let raf = 0;
     let previous = -1;
     function render() {
       raf = 0;
       const rect = root.getBoundingClientRect();
-      const distance = rect.height - frame.offsetHeight;
-      if (distance <= 0) return;
+      const distance = root.clientHeight - frame.offsetHeight;
+      if (distance <= 0) {
+        if (previous === -2) return;
+        previous = -2;
+        sheets.forEach(sheet => sheet.removeAttribute("style"));
+        faces.forEach((face) => (face.inert = false));
+        return;
+      }
       const position = clamp(-rect.top / distance) * (narrow.matches ? 6 : 3);
       if (position === previous) return;
       previous = position;
+      // Only the visible sheet should receive keyboard focus.
+      const current = Math.round(position);
+      faces.forEach((face, i) => {
+        const visible = narrow.matches
+          ? i === current
+          : Math.ceil(i / 2) === current;
+        if (face.inert === visible) face.inert = !visible;
+      });
       let shift = -50;
       sheets.forEach((sheet, i) => {
         const step = position - i * (narrow.matches ? 2 : 1);
@@ -185,13 +192,7 @@ export function StudyBook() {
         </small>
         <h3>{tr(title)}</h3>
         <p>{tr(description)}</p>
-        <div className="book-example">
-          <Example index={i} />
-        </div>
-        <footer>
-          {tr("Illustrative example")}
-          <span>0{i + 1}</span>
-        </footer>
+        <Screen index={i} />
       </div>
     )),
   ];

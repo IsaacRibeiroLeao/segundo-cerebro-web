@@ -188,11 +188,12 @@
 .book-chapter {
   align-items: stretch;
   text-align: left;
-  gap: 4cqw;
+  gap: 3cqw;
+  padding: 6cqw 7cqw;
   justify-content: flex-start;
 }
 .book-chapter small,
-.book-chapter footer {
+.book-caption {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -202,91 +203,102 @@
   color: #386657;
 }
 .book-chapter h3 {
-  margin-top: 2cqw;
+  font-size: 7.4cqw;
 }
 .book-chapter > p {
-  font-size: clamp(14px, 3.85cqw, 18px);
-  line-height: 1.55;
+  font-size: clamp(14px, 3.65cqw, 17px);
+  line-height: 1.45;
 }
-.book-example {
-  padding: 4cqw;
-  background: #edeadd;
-  border-radius: 12px;
-  font:
-    500 5cqw/1.32 var(--font-newsreader),
-    serif;
-}
-.book-example small,
-.book-example b {
-  display: block;
-  font:
-    600 clamp(12px, 3.4cqw, 16px)/1.5 var(--font-inter),
-    sans-serif;
-  color: #21594b;
-}
-.book-example b {
-  margin-bottom: 2cqw;
-}
-.book-example small {
-  margin-top: 2cqw;
-}
-.book-example mark {
-  color: inherit;
-  background: #ffe19a;
-}
-.book-chapter footer {
-  margin-top: auto;
-  padding-top: 2cqw;
-  border-top: 1px solid #365e5138;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 400;
-}
-.book-map,
-.book-days {
+.book-preview {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 3cqw;
+  text-align: left;
+}
+.book-crop {
   position: relative;
-}
-.book-map::before {
-  content: "";
-  position: absolute;
-  top: 4.5cqw;
-  left: 12%;
-  right: 12%;
-  border-top: 2px dashed #719686;
-}
-.book-map span {
-  display: grid;
-  justify-items: center;
-  gap: 2cqw;
-  font:
-    600 3.25cqw var(--font-inter),
-    sans-serif;
-  position: relative;
-}
-.book-map svg,
-.book-days span {
-  display: grid;
-  place-items: center;
-  background: #245f4c;
-  color: white;
-  border-radius: 50%;
-  width: 9cqw;
-  height: 9cqw;
-  padding: 1.8cqw;
-}
-.book-days span {
-  font-size: 4cqw;
-}
-.book-days span:nth-child(3n + 2) {
-  background: #fffaf0;
-  color: #245f4c;
-}
-.book-days svg {
+  flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #15382f24;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 14px #3a301412;
+}
+.book-crop img {
+  object-fit: cover;
+  object-position: top;
+}
+.book-preview[data-screen="map"] img {
+  object-fit: contain;
+  object-position: center;
+}
+.book-preview[data-screen="chat"] .book-crop {
+  flex: none;
+  aspect-ratio: 2.1;
+  max-height: 100%;
+  margin-block: auto;
+  background: #f7f9f7;
+}
+.book-preview[data-screen="chat"] img {
+  object-fit: contain;
+  object-position: center;
+}
+.book-preview[data-screen="week"] img {
+  object-position: bottom;
+}
+.book-caption {
+  width: 100%;
+  font-size: 13px;
+}
+.book-caption span {
+  margin-left: auto;
+}
+.book-preview:hover .book-caption {
+  text-decoration: underline;
+}
+.book-zoom {
+  width: min(92vw, 650px);
+  max-height: 92dvh;
+  overflow: auto;
+  border-radius: 18px;
+  margin: auto;
+  background: var(--card);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.book-zoom::backdrop {
+  background: #041b16cc;
+}
+.book-zoom header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 18px;
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.book-zoom header button {
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+}
+.book-zoom img {
+  width: 100%;
+  height: auto;
+}
+.book-zoom p {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+body:has(.book-zoom[open]) {
+  overflow: hidden;
 }
 .book-controls {
   position: relative;
@@ -374,8 +386,22 @@
     height: auto;
     min-height: 130cqw;
   }
+  .book-preview {
+    flex: none;
+  }
+  .book-crop {
+    flex: none;
+    aspect-ratio: 1.35;
+  }
   .book-controls,
   .book-skip {
     display: none;
   }
+}
+.book-preview:is([data-screen="bible"], [data-screen="notes"]) .book-crop::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12%;
+  background: linear-gradient(transparent, white);
 }
