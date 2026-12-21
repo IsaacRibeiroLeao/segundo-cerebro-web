@@ -63,6 +63,7 @@ export default function Hoje() {
   const { notas, recarregar } = useDados();
   const [conteudo, setConteudo] = useState("");
   const [refs, setRefs] = useState("");
+  const [showDetails, setShowDetails] = useState(false);
   const [tags, setTags] = useState("");
   const [fase, setFase] = useState<"livre" | "guardando">("livre");
   const [conectando, setConectando] = useState(false);
@@ -184,6 +185,7 @@ export default function Hoje() {
     ? notas?.find((n) => n.id === resultado.notaId)
     : undefined;
   const recentes = notas?.slice(0, 3) ?? [];
+  const firstReflection = notas !== null && notas !== undefined && notas.length === 0;
   const { perfil } = usePerfil();
   const hoje = new Date();
   const ontem = new Date(hoje);
@@ -229,7 +231,7 @@ export default function Hoje() {
             <div className="flex items-center justify-between">
               <h2>
                 <Icon nome="pena" />
-                {tr("New reflection")}
+                {tr(firstReflection ? "Your first reflection" : "New reflection")}
               </h2>
               {ditado.suportado && (
                 <button
@@ -254,6 +256,7 @@ export default function Hoje() {
                 </button>
               )}
             </div>
+            {firstReflection && <p className="text-muted text-xs mb-2">{tr("Just write a few sentences about what you learned. Passages and tags are optional.")}</p>}
             <div className="relative">
               <textarea
                 ref={campo}
@@ -273,7 +276,8 @@ export default function Hoje() {
             </div>
             {ditado.erro && <p className="text-xs text-muted">{ditado.erro}</p>}
 
-            <div className="details">
+            {firstReflection && !showDetails && !refs && !tags && <button type="button" className="press text-xs text-accent py-3" onClick={() => setShowDetails(true)}><Icon nome="mais" className="size-4" />{tr("Add passages or tags (optional)")}</button>}
+            {(!firstReflection || showDetails || !!refs || !!tags) && <div className="details">
               <label>
                 <Icon nome="livro" />
                 <input
@@ -292,7 +296,7 @@ export default function Hoje() {
                   placeholder={tr("Add tags")}
                 />
               </label>
-            </div>
+            </div>}
             <footer>
               <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {tr("to save")}</span>
               <button

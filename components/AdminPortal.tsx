@@ -274,6 +274,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
           {metric("Subscriptions initiated", number(s.started), "card", number(s.pending) + " " + tr("awaiting confirmation"), "amber", () => { setView("subscriptions"); window.scrollTo({ top: 0, behavior: "instant" }); })}
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
         </div>
+        {s.journey && <PublicJourney stats={s} />}
         <LoginVisits stats={s} />
         <div className="admin-two">
           <GrowthChart stats={s} title={tr("New accounts")} />
@@ -346,6 +347,33 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
     </main>
     <nav className="admin-bottom" aria-label={tr("Administration")}>{navItems()}<Link className="admin-nav-item" href="/"><AdminIcon name="back" /><span>{tr("Back")}</span></Link></nav>
   </div>;
+}
+
+function PublicJourney({ stats }: { stats: AdminStats }) {
+  const { tr, locale } = useLanguage();
+  const j = stats.journey;
+  if (!j) return null;
+  const n = (value: number) => value.toLocaleString(locale);
+  const d = (value: string) => new Date(value + "T12:00:00Z").toLocaleDateString(locale, { dateStyle: "short", timeZone: "America/Fortaleza" });
+  const steps = [
+    { name: "Presentation views", value: j.landing_view, example: "Public page views" },
+    { name: "Demo opened", value: j.demo_open, example: "Opened the sample" },
+    { name: "Connections explored", value: j.demo_result, example: "Revealed the example result" },
+    { name: "Registration opened", value: j.signup_open, example: "Opened the account form" },
+    { name: "Registration submitted", value: j.signup_submit, example: "Registration attempts" },
+    { name: "First app entry", value: j.registered, example: "New identified accounts" },
+    { name: "First reflection saved", value: j.first_note, example: "Accounts with first saved note in the period" },
+  ];
+  const max = Math.max(1, ...steps.map(step => step.value));
+  return <section className="panel admin-panel admin-journey">
+    <div className="admin-chart-head"><div><h2>{tr("Visitor journey")}</h2><p className="admin-caption">{tr("From the public presentation to the first reflection.")}</p></div><span className="admin-chart-period">{d(j.start)} – {d(stats.today)}</span></div>
+    <div className="admin-journey-steps">{steps.map((step, i) => <div className="admin-journey-step" key={step.name}>
+      <div><strong>{tr(step.name)}</strong><small>{tr(step.example)}</small></div>
+      <div className="admin-journey-track"><span style={{width:step.value ? rate(step.value,max)+"%" : "0%"}} data-account={i >= 5} /></div>
+      <b>{n(step.value)}</b>
+    </div>)}</div>
+    <p className="admin-note"><Icon nome="info" />{tr("Counts start on")} {d(j.since)}. {tr("Public events can repeat and are not unique visitors. Account milestones are separate counts, not a tracked cohort. Existing accounts can skip the presentation or demo.")}</p>
+  </section>;
 }
 
 function LoginVisits({ stats }: { stats: AdminStats }) {

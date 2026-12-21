@@ -76,3 +76,20 @@ hexadecimais aleatórios) autoriza somente incrementos no contador. Configure
 seu hash SHA-256 em `sc_login_ingest_private.login_metric_config` via proprietário
 do banco, e mantenha o valor original em segredo na Vercel. A leitura passa
 pela autorização administrativa e 2FA existentes.
+
+### Apresentação e jornada do visitante
+
+Visitantes sem sessão na página inicial veem a apresentação antes do login.
+A demonstração utiliza exemplos bíblicos fixos, não envia textos à IA nem
+requer cadastro. O formulário de entrada/cadastro mantém as regras de senha e
+autenticação existentes; a tela de administração não passa pela apresentação.
+
+A jornada registra apenas contadores por dia: abertura da apresentação,
+abertura da demonstração, resultado demonstrado, abertura do cadastro e
+tentativas de envio do cadastro. Os marcos de primeiro acesso e primeira nota
+existente são consultados dos registros do aplicativo. Não há cookies,
+identificadores de sessão, conteúdo ou e-mail nos eventos. Os números não
+representam visitantes únicos nem acompanham uma coorte individual, e podem
+ser afetados por recargas, bloqueadores ou automação. A medição começa na data
+da migração e utiliza a chave de escrita `SC_LOGIN_METRIC_KEY` já configurada.
+Toda leitura exige a autorização administrativa e 2FA existentes.

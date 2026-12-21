@@ -2,11 +2,15 @@
 import { useLanguage, LanguagePicker } from "@/components/Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { HomeScreen } from "@/components/HomeScreen";
+import { PublicLanding } from "@/components/PublicLanding";
+import { recordJourney } from "@/lib/journey";
+import { usePathname } from "next/navigation";
 
 import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { requisitosSenha, senhaValida } from "@/lib/senha";
 import { Mark } from "./Mark";
+import { Icon } from "./Icon";
 import { supabase } from "@/lib/supabase";
 import { limparDadosLocais } from "@/lib/sessao";
 
@@ -17,6 +21,8 @@ export function AuthGate({
   children: (session: Session) => React.ReactNode;
   registerAccount?: boolean;
 }) {
+  const pathname = usePathname();
+  const [authMode, setAuthMode] = useState<"presentation" | "login" | "signup">("presentation");
   const [session, setSession] = useState<Session | null>(null);
   const [carregando, setLoading] = useState(true);
   const [recuperando, setRecuperando] = useState(false);
@@ -27,7 +33,7 @@ export function AuthGate({
       setLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((evento, s) => {
-      if (evento === "SIGNED_OUT") limparDadosLocais();
+      if (evento === "SIGNED_OUT") { limparDadosLocais(); setAuthMode("presentation"); }
       if (evento === "PASSWORD_RECOVERY") setRecuperando(true);
       setSession(s);
     });
@@ -46,7 +52,8 @@ export function AuthGate({
   // or the admin login. A full reload counts as a new view; rendering and
   // changing language/register mode do not. No visitor ID or cookies.
   const visitRecorded = useRef(false);
-  const publicLoginVisible = registerAccount && !carregando && !session;
+  const showPresentation = registerAccount && pathname === "/" && authMode === "presentation";
+  const publicLoginVisible = registerAccount && !carregando && !session && !showPresentation;
   useEffect(() => {
     if (!publicLoginVisible) {
       visitRecorded.current = false;
@@ -78,7 +85,10 @@ export function AuthGate({
   }
   if (recuperando && session)
     return <NovaSenha aoTerminar={() => setRecuperando(false)} />;
-  if (!session) return <Login />;
+  if (!session) {
+    if (showPresentation) return <PublicLanding onLogin={() => { setAuthMode("login"); window.scrollTo(0, 0); }} onSignup={() => { setAuthMode("signup"); window.scrollTo(0, 0); }} />;
+    return <Login key={authMode} initialSignup={authMode === "signup"} trackJourney={registerAccount} onPresentation={registerAccount && pathname === "/" ? () => { setAuthMode("presentation"); window.scrollTo(0, 0); } : undefined} />;
+  }
   return <>{children(session)}</>;
 }
 
@@ -177,17 +187,25 @@ function NovaSenha({ aoTerminar }: { aoTerminar: () => void }) {
   );
 }
 
-function Login() {
+function Login({ initialSignup = false, trackJourney = false, onPresentation }: { initialSignup?: boolean; trackJourney?: boolean; onPresentation?: () => void }) {
   const { tr } = useLanguage();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmacao, setConfirmacao] = useState("");
-  const [criando, setCriando] = useState(false);
+  const [criando, setCriando] = useState(initialSignup);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [ver, setVer] = useState(false);
   const [tremer, setTremer] = useState(0);
+
+  const signupRecorded = useRef(false);
+  useEffect(() => {
+    if (!criando) { signupRecorded.current = false; return; }
+    if (!trackJourney || signupRecorded.current) return;
+    signupRecorded.current = true;
+    recordJourney("signup_open");
+  }, [criando, trackJourney]);
 
   async function esqueci() {
     setErro(null);
@@ -231,6 +249,7 @@ function Login() {
     setEnviando(true);
     try {
       if (criando) {
+        if (trackJourney) recordJourney("signup_submit");
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password: senha,
@@ -274,6 +293,7 @@ function Login() {
         onSubmit={enviar}
         className={`relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
       >
+        {onPresentation && <button type="button" className="sc-auth-return" onClick={onPresentation}><Icon nome="avancar" />{tr("Back to presentation")}</button>}
         <LanguagePicker />
         <h1>{criando ? tr("Create account") : tr("Welcome back")}</h1>
         <p className="text-muted text-sm">

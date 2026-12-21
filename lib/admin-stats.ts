@@ -1,3 +1,14 @@
+export type JourneyStats = {
+  since: string;
+  start: string;
+  landing_view: number;
+  demo_open: number;
+  demo_result: number;
+  signup_open: number;
+  signup_submit: number;
+  registered: number;
+  first_note: number;
+};
 export type AdminStats = {
   as_of: string;
   today: string;
@@ -15,6 +26,7 @@ export type AdminStats = {
   cancelled: number;
   failed: number;
   first_approved_period: number;
+  journey?: JourneyStats;
   login_visits: {
     since: string;
     total: number;
@@ -33,6 +45,13 @@ const totalKeys = [
 const count = (v: unknown) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 const date = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v));
 
+export function isJourneyStats(v: unknown): v is JourneyStats {
+  if (!v || typeof v !== "object") return false;
+  const j = v as JourneyStats;
+  return date(j.since) && date(j.start) && j.start >= j.since &&
+    [j.landing_view, j.demo_open, j.demo_result, j.signup_open, j.signup_submit, j.registered, j.first_note].every(count);
+}
+
 export function isAdminStats(value: unknown): value is AdminStats {
   if (!value || typeof value !== "object") return false;
   const s = value as AdminStats;
@@ -40,6 +59,7 @@ export function isAdminStats(value: unknown): value is AdminStats {
   return typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
     date(s.today) && [7, 30, 90].includes(s.days) &&
     totalKeys.every(key => count(s[key])) &&
+    (s.journey === undefined || isJourneyStats(s.journey)) &&
     s.pro_active <= s.total_users && s.renewing <= s.pro_active &&
     s.users_with_notes <= s.total_users && s.started <= s.total_users &&
     !!visits && date(visits.since) && count(visits.total) && count(visits.today) &&
