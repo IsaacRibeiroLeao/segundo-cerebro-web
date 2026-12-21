@@ -4,7 +4,9 @@ import { useLanguage } from "@/components/Language";
 import Link from "next/link";
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import { Icon, IconPath } from "@/components/Icon";
-import { useMemo, useRef, useState } from "react";
+import { Conta } from "@/components/Conta";
+import { useOrganizacao } from "./useOrganizacao";
+import { useContext, useMemo, useRef, useState } from "react";
 import { formatarData } from "@/lib/cerebro";
 import { useDados } from "@/lib/dados";
 import { calcularLayout, corDoTema } from "@/lib/grafo";
@@ -88,6 +90,18 @@ function Linha({ grupo }: { grupo: GrupoConexao }) {
   );
 }
 
+// Alguns navegadores ignoram touch-action nos grupos internos do SVG.
+// Preserve a rolagem da página quando o toque começar no fundo do mapa.
+function prepararToque(svg: SVGSVGElement | null) {
+  if (!svg) return;
+  function mover(e: TouchEvent) {
+    if (e.cancelable && e.target instanceof Element && e.target.closest(".map-node"))
+      e.preventDefault();
+  }
+  svg.addEventListener("touchmove", mover, { passive: false });
+  return () => svg.removeEventListener("touchmove", mover);
+}
+
 export default function Mapa() {
   const { tr, locale } = useLanguage();
   const { notas, conexoes, erro } = useDados();
@@ -128,7 +142,8 @@ export default function Mapa() {
   }, [notas]);
 
   const [agora] = useState(() => Date.now());
-  const { nos, arestas, temas } = useMemo(() => {
+  const layout = useOrganizacao(useContext(Conta));
+  const { nos: automaticos, arestas, temas } = useMemo(() => {
     const dias = PERIODOS.find((p) => p.id === periodo)?.dias ?? 0;
     const corte = dias ? agora - dias * 86400000 : 0;
     let base = (notas ?? []).filter(
@@ -219,7 +234,12 @@ export default function Mapa() {
     };
   }, [agora, notas, conexoes, periodo, tag, grupos, soConectadas]);
 
-  const porId = useMemo(() => new Map(nos.map((n) => [n.nota.id, n])), [nos]);
+  const nos = automaticos.map((n) => {
+    const id = n.nota.id;
+    const ponto = layout.previa?.id === id ? layout.previa.ponto : layout.salvas[id];
+    return ponto ? { ...n, x: ponto.x, y: ponto.y } : n;
+  });
+  const porId = new Map(nos.map((n) => [n.nota.id, n]));
   // undefined escolhe a nota mais conectada. null mantém o painel fechado.
   const inicial = nos.reduce<No | undefined>(
     (melhor, n) => (!melhor || n.grau > melhor.grau ? n : melhor),
@@ -235,7 +255,7 @@ export default function Mapa() {
       : escolha?.tipo === "no"
         ? porId.get(escolha.id)
         : undefined;
-  const foco = hover ?? noSel?.nota.id;
+  const foco = layout.previa?.id ?? hover ?? noSel?.nota.id;
   const vizinhos = new Set<string>();
   if (foco) {
     vizinhos.add(foco);
@@ -245,18 +265,24 @@ export default function Mapa() {
     }
   }
   const mostrarRotulos = nos.length <= 36;
-  // Keep a small graph readable while reserving room for labels at the edges.
-  const xs = nos.map((n) => n.x);
-  const ys = nos.map((n) => n.y);
+  // A prévia do arraste não altera a câmera. Ao soltar, só expandir
+  // o enquadramento se a nota ultrapassou a área original.
+  const xs = automaticos.map((n) => n.x);
+  const ys = automaticos.map((n) => n.y);
   const left = nos.length ? Math.min(...xs) : 0;
   const right = nos.length ? Math.max(...xs) : L;
   const top = nos.length ? Math.min(...ys) : 0;
   const bottom = nos.length ? Math.max(...ys) : A;
-  const w = Math.max(415, right - left + 180, bottom - top + 154) / zoom;
-  const h = w;
-  const viewBox = [(left + right - w) / 2, (top + bottom - h) / 2, w, h].join(
-    " ",
-  );
+  const cx = (left + right) / 2;
+  const cy = (top + bottom) / 2;
+  let lado = Math.max(415, right - left + 180, bottom - top + 154);
+  for (const n of automaticos) {
+    const p = layout.salvas[n.nota.id];
+    if (p) lado = Math.max(lado, 2 * (Math.abs(p.x - cx) + 80),
+      2 * (cy - p.y + 44), 2 * (p.y - cy + 68));
+  }
+  const w = lado / zoom;
+  const viewBox = [cx - w / 2, cy - w / 2, w, w].join(" ");
 
   function conexoesDoNo(id: string) {
     return arestas
@@ -273,8 +299,8 @@ export default function Mapa() {
           {arestas.length}{" "}
           {tr(arestas.length === 1 ? "connection" : "connections")}
         </span>
-        {!noSel && !arestaSel && (
-          <span>{tr("Select a note or link to explore it.")}</span>
+        {nos.length > 0 && (
+          <span id="map-help">{tr("Drag notes to organize the map.")}</span>
         )}
       </div>
 
@@ -363,6 +389,14 @@ export default function Mapa() {
         <div className={noSel || arestaSel ? "map-grid selected" : "map-grid"}>
           <div className="panel graph overflow-hidden" ref={mapa} tabIndex={-1}>
             <div className="map-stage">
+              {nos.some((n) => layout.salvas[n.nota.id]) && (
+                <button className="map-reset" onClick={() => {
+                  layout.restaurar();
+                  setZoom(1);
+                }}>
+                  {tr("Reset layout")}
+                </button>
+              )}
               {nos.length === 0 ? (
                 <p className="p-10 text-center text-muted">
                   {notas.length === 0
@@ -371,6 +405,7 @@ export default function Mapa() {
                 </p>
               ) : (
                 <svg
+                  ref={prepararToque}
                   viewBox={viewBox}
                   className="touch-manipulation"
                   role="group"
@@ -478,12 +513,17 @@ export default function Mapa() {
                             opacity: dim ? 0.6 : 1,
                             transition: "opacity .2s",
                           }}
-                          className="cursor-pointer"
+                          className="map-node"
+                          data-moving={layout.previa?.id === n.nota.id}
+                          {...layout.eventos(n.nota.id, n)}
+                          aria-describedby="map-help"
                           role="button"
                           tabIndex={0}
                           aria-label={n.etiqueta}
                           onKeyDown={(ev) => {
-                            if (ev.key === "Enter" || ev.key === " ") {
+                            if (layout.mover(n.nota.id, n, ev.currentTarget.ownerSVGElement!, ev.key)) {
+                              ev.preventDefault();
+                            } else if (ev.key === "Enter" || ev.key === " ") {
                               ev.preventDefault();
                               selecionar({ tipo: "no", id: n.nota.id });
                             }
@@ -492,6 +532,7 @@ export default function Mapa() {
                           onMouseLeave={() => setHover(null)}
                           onClick={(ev) => {
                             ev.stopPropagation();
+                            if (ev.detail && layout.ignorarClique.current) return;
                             selecionar({ tipo: "no", id: n.nota.id });
                           }}
                         >
@@ -607,6 +648,7 @@ export default function Mapa() {
             </div>
             {nos.length > 0 && (
               <footer className="map-key">
+                {layout.erroLocal && <p role="alert">{tr("Could not save the layout on this device.")}</p>}
                 <div>
                   {(Object.keys(ROTULO_GRUPO) as GrupoConexao[]).map((g) => (
                     <span key={g}>
@@ -628,6 +670,7 @@ export default function Mapa() {
                       <span aria-hidden="true">✦</span>{" "}
                       {tr("suggested passage (dashed ring)")}
                     </li>
+                    <li>{tr("Drag a note or use the arrow keys. Positions are saved in this browser.")}</li>
                     <li>{tr("Size = how many links the note has")}</li>
                     <li>{tr("Color = main theme (first tag or book)")}</li>
                     <li>
