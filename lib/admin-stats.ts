@@ -1,3 +1,7 @@
+import {journeyDetailEvents} from "./journey";
+export {journeyDetailEvents};
+export type JourneyDetailEvent = typeof journeyDetailEvents[number];
+export type JourneyDetailStats = { since:string; terms_accepted:number } & Record<JourneyDetailEvent,number>;
 export type JourneyStats = {
   since: string;
   start: string;
@@ -8,6 +12,7 @@ export type JourneyStats = {
   signup_submit: number;
   registered: number;
   first_note: number;
+  detail?: JourneyDetailStats;
 };
 export type AdminStats = {
   as_of: string;
@@ -54,7 +59,8 @@ export function isJourneyStats(v: unknown): v is JourneyStats {
   if (!v || typeof v !== "object") return false;
   const j = v as JourneyStats;
   return date(j.since) && date(j.start) && j.start >= j.since &&
-    [j.landing_view, j.demo_open, j.demo_result, j.signup_open, j.signup_submit, j.registered, j.first_note].every(count);
+    [j.landing_view, j.demo_open, j.demo_result, j.signup_open, j.signup_submit, j.registered, j.first_note].every(count) &&
+    (j.detail===undefined || (j.detail!==null && typeof j.detail==="object" && date(j.detail.since) && j.detail.since>=j.since && count(j.detail.terms_accepted) && j.detail.terms_accepted<=j.registered && journeyDetailEvents.every(key=>count(j.detail?.[key]))));
 }
 
 export function isAdminStats(value: unknown): value is AdminStats {

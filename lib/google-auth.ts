@@ -32,3 +32,9 @@ export async function googleAvailable(signal?: AbortSignal): Promise<boolean> {
     return data?.google === true;
   } catch { return false; }
 }
+
+// Google OAuth may reject embedded WebViews. Keep the email flow available
+// and advise the visitor to use their regular browser without user-agent telemetry.
+export function isEmbeddedSocialBrowser(userAgent: string) {
+  return /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Line\//i.test(userAgent);
+}

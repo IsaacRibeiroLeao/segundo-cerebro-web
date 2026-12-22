@@ -5,6 +5,7 @@ import { Mark } from "@/components/Mark";
 import { useLanguage } from "@/components/Language";
 import { googleAvailable, googleAuthPath, googleRedirect, googleStartPath, isGoogleStart } from "@/lib/google-auth";
 import { supabase } from "@/lib/supabase";
+import {recordJourney} from "@/lib/journey";
 
 type State = "connecting" | "unavailable" | "failed";
 
@@ -12,6 +13,7 @@ export default function GoogleAuth() {
   const { tr } = useLanguage();
   const [state, setState] = useState<State>("connecting");
   const initiating = useRef(false);
+  const failureRecorded = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -20,6 +22,10 @@ export default function GoogleAuth() {
 
     function failure(next: State) {
       if (!alive) return;
+      if (next === "failed" && !failureRecorded.current && (start || window.location.search || window.location.hash)) {
+        failureRecorded.current = true;
+        recordJourney("google_auth_failed");
+      }
       // No codes, tokens or provider errors are printed or left on the screen.
       // Keep the path stable and discard failed callback parameters.
       window.history.replaceState(null, "", googleAuthPath);

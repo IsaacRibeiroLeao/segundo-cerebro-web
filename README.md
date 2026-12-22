@@ -185,3 +185,18 @@ Ela revisita cobranças promocionais para recuperar notificações perdidas e ca
 checkouts promocionais ainda pendentes após 24 horas. Em caso de erro 503,
 verifique os logs de `/api/billing/review` e `/api/billing/webhook`. Uma criação
 sem resposta do provedor permanece reservada até conciliação por referência.
+
+
+### Diagnóstico de conversão
+
+A demonstração de exemplo é interativa e não envia conteúdo pessoal à IA.
+O cadastro por e-mail pede apenas e-mail e uma senha forte. As métricas
+públicas são agregadas por dia, com lista fechada de eventos: abertura,
+tentativa, validação de e-mail/senha, envio ao Auth, falha, resposta sem sessão,
+retorno explícito e início/falha do fluxo Google. Nenhum identificador de visitante,
+credencial, dado do formulário ou erro bruto é enviado nesse evento. O painel
+administrativo usa a mesma autorização AAL2 para exibir os totais e o aceite
+dos termos dos novos usuários. Os totais de eventos não representam uma coorte.
+
+O login Google permanece desativado até a configuração OAuth e a revisão de
+segurança de autenticação compartilhada descritas acima.

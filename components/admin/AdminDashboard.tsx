@@ -85,6 +85,7 @@ export function Dashboard({ stats: s, view, setView, days, setDays, refresh, ref
           {metric("Users with notes", number(s.users_with_notes), "users", tr("Already created a note"))}
           {metric("Without active Pro", number(free), "crown", tr("Free plan"))}
         </div>
+        {s.journey && <PublicJourney stats={s} />}
         <LoginVisits stats={s} />
         <div className="admin-two"><GrowthChart stats={s} title={tr("Registration growth")} />
           <Donut title={tr("Initial engagement")} subtitle={tr("Users who have created a note")} total={s.total_users}
@@ -165,6 +166,24 @@ function PublicJourney({ stats }: { stats: AdminStats }) {
       <div className="admin-journey-track"><span style={{width:step.value ? rate(step.value,max)+"%" : "0%"}} data-account={i >= 5} /></div>
       <b>{n(step.value)}</b>
     </div>)}</div>
+    {j.detail && <div className="admin-journey-detail">
+      <div><h3>{tr("Registration friction")}</h3><p className="admin-caption">{tr("Detailed events tracked since")} {d(j.detail.since)}.</p></div>
+      <div className="admin-journey-detail-grid">
+        {([
+          ["Create account pressed",j.detail.signup_attempt],
+          ["Invalid email",j.detail.signup_email_invalid],
+          ["Password does not meet requirements",j.detail.signup_password_invalid],
+          ["Registration service errors",j.detail.signup_provider_error],
+          ["No session after registration",j.detail.signup_confirmation_pending],
+          ["Returned or switched to login",j.detail.signup_back],
+          ["Google registration started",j.detail.google_signup_start],
+          ["Google login started",j.detail.google_login_start],
+          ["Google sign-in failures",j.detail.google_auth_failed],
+        ] as const).map(([label,value])=><div className="admin-rate" key={label}><span>{tr(label)}</span><strong>{n(value)}</strong></div>)}
+      </div>
+      <div className="admin-rate"><span>{tr("New accounts that accepted current terms")}</span><strong>{n(j.detail.terms_accepted)} / {n(j.registered)}</strong></div>
+      <p className="admin-note"><Icon nome="info"/>{tr("These are separate counts, not individual abandonment records. Exits are explicit back actions; other departures may not be recorded.")}</p>
+    </div>}
     <p className="admin-note"><Icon nome="info" />{tr("Counts start on")} {d(j.since)}. {tr("Public events can repeat and are not unique visitors. Account milestones are separate counts, not a tracked cohort. Existing accounts can skip the presentation or demo.")}</p>
   </section>;
 }

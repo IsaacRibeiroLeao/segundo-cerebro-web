@@ -1,6 +1,14 @@
 import { isLoginVisitRequest } from "./login-visit";
 
-export const journeyEvents = ["landing_view", "demo_open", "demo_result", "signup_open", "signup_submit"] as const;
+export const journeyDetailEvents = [
+  "signup_attempt", "signup_email_invalid", "signup_password_invalid",
+  "signup_provider_error", "signup_confirmation_pending", "signup_back",
+  "google_signup_start", "google_login_start", "google_auth_failed",
+] as const;
+export const journeyEvents = [
+  "landing_view", "demo_open", "demo_result", "signup_open", "signup_submit",
+  ...journeyDetailEvents,
+] as const;
 export type JourneyEvent = typeof journeyEvents[number];
 export function isJourneyEvent(value: unknown): value is JourneyEvent {
   return typeof value === "string" && (journeyEvents as readonly string[]).includes(value);

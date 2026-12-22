@@ -24,6 +24,7 @@ import { Passagem } from "@/components/Passagem";
 import { Pensando } from "@/components/Pensando";
 import { RevisaoCard } from "@/components/RevisaoCard";
 import { TagsSugeridas } from "@/components/TagsSugeridas";
+import {FirstReflectionGuide,FirstReflectionSaved} from "@/components/notes/FirstReflectionGuide";
 import { usePerfil } from "@/lib/perfil";
 import { useDitado } from "@/components/useDitado";
 
@@ -60,6 +61,7 @@ export default function Hoje() {
   const [conteudo, setConteudo] = useState("");
   const [refs, setRefs] = useState("");
   const [showDetails, setShowDetails] = useState(false);
+  const [firstSaved,setFirstSaved]=useState(false);
   const [tags, setTags] = useState("");
   const [fase, setFase] = useState<"livre" | "guardando">("livre");
   const [conectando, setConectando] = useState(false);
@@ -149,6 +151,7 @@ export default function Hoje() {
     setErro(null);
     setResultado(null);
     setFase("guardando");
+    const wasFirst = notas?.length === 0 && !firstSaved;
     const { data, error } = await supabase
       .from("sc_notas")
       .insert({
@@ -163,6 +166,7 @@ export default function Hoje() {
       setFase("livre");
       return;
     }
+    setFirstSaved(wasFirst);
     setConteudo("");
     setRefs("");
     setTags("");
@@ -181,7 +185,7 @@ export default function Hoje() {
     ? notas?.find((n) => n.id === resultado.notaId)
     : undefined;
 
-  const firstReflection = notas !== null && notas !== undefined && notas.length === 0;
+  const firstReflection = notas !== null && notas !== undefined && notas.length === 0 && !firstSaved;
   const { perfil } = usePerfil();
   const hoje = useHoje();
   const dia = diaLocal(hoje);
@@ -266,7 +270,8 @@ export default function Hoje() {
                 </button>
               )}
             </div>
-            {firstReflection && <p className="text-muted text-xs mb-2">{tr("Just write a few sentences about what you learned. Passages and tags are optional.")}</p>}
+            {firstReflection && <FirstReflectionGuide study={legal?.study===true} ai={legal?.ai===true}/>}
+            {!firstReflection && legal && !legal.study && <p className="text-xs text-muted mb-3"><Link className="underline text-accent" href="/perfil#privacidade">{tr("Enable study storage in Privacy to save your notes.")}</Link></p>}
             <div className="relative">
               <textarea
                 ref={campo}
@@ -279,7 +284,8 @@ export default function Hoje() {
                   }
                 }}
                 aria-label={tr("Your note")}
-                placeholder={tr("What did God say to you today?")}
+                placeholder={tr(firstReflection?"Today I learned…":"What did God say to you today?")}
+                disabled={legal?.study!==true}
                 rows={4}
                 className="w-full resize-y bg-transparent font-serif text-lg leading-relaxed outline-none placeholder:text-muted/70"
               />
@@ -319,6 +325,7 @@ export default function Hoje() {
             </footer>
           </form>
 
+          {firstSaved && <FirstReflectionSaved ai={legal?.ai===true} processing={conectando}/>}
           {conectando && (
             <p className="anim-fade-in mt-5 text-sm">
               <Pensando texto={tr("Looking for links to what you've already written")} />
@@ -362,7 +369,7 @@ export default function Hoje() {
                   <path className="anim-check" d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
                 <p className="text-xs font-medium uppercase tracking-wide text-accent">
-                  {tr("Note saved and connected")}
+                  {tr(resultado.fontes.some(f=>f.motivo)?"Note saved and connected":"Reflection saved and analyzed")}
                 </p>
               </div>
 

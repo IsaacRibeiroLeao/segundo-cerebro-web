@@ -268,3 +268,9 @@
 .admin-journey-track span[data-account="true"] { background:var(--accent); }
 .admin-journey-step b { font-size:15px;text-align:right;font-variant-numeric:tabular-nums; }
 @media(max-width:560px) { .admin-journey-step { grid-template-columns:minmax(0,1.2fr) minmax(40px,.8fr) 35px;gap:7px; }.admin-journey .admin-chart-head { flex-wrap:wrap; }.admin-journey-step small { font-size:10px; } }
+
+.admin-journey-detail { margin-top:20px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px; }
+.admin-journey-detail h3 { font-weight:650;font-size:15px; }
+.admin-journey-detail-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px; }
+.admin-journey-detail-grid .admin-rate { align-items:start;gap:10px; }
+@media(max-width:620px) { .admin-journey-detail-grid { grid-template-columns:1fr; } }

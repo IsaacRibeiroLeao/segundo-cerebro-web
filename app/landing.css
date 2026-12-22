@@ -451,3 +451,20 @@
   .sc-public-nav-tools .sc-public-theme button { min-height: 44px; border: 0; }
   .sc-public-theme .tile-on { display: none; }
 }
+
+/* The example is part of the first screen, not a second, distant tour. */
+.sc-hero-demo { gap:12px; scroll-margin-top:calc(var(--nav-height, 66px) + 12px); }
+.sc-hero-demo .sc-public-visual-top { padding:0; }
+.sc-hero-demo .sc-public-visual-top h2 { font-size:14px;font-weight:650; }
+.sc-hero-demo .sc-hero-demo-question { font:550 clamp(23px,3vw,30px)/1.1 var(--font-newsreader),Georgia,serif; color:var(--ink); }
+.sc-hero-demo .sc-demo-topic { padding:10px 15px; min-height:44px; }
+.sc-hero-demo .sc-demo-note p { margin:8px 0 12px; }
+.sc-hero-demo .sc-public-connector { height:36px; }
+.sc-hero-demo .sc-demo-result { gap:10px; }
+.sc-hero-demo .sc-public-demo-note { margin-top:2px; }
+.sc-public .sc-hero-demo { animation:none; }
+@media(max-width:470px) {
+  .sc-public-hero { gap:22px; padding-top:28px; }
+  .sc-public h1 { font-size:clamp(37px,9.8vw,49px); }
+  .sc-hero-demo .sc-demo-topic { padding-inline:11px; }
+}

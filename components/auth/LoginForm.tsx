@@ -5,7 +5,7 @@ import {HomeScreen} from "@/components/HomeScreen";
 import {GoogleSignIn} from "@/components/GoogleSignIn";
 import {LegalLinks} from "@/components/LegalLinks";
 import {recordJourney} from "@/lib/journey";
-import {senhaValida} from "@/lib/senha";
+import {signupIssue,signupErrorMessage} from "@/lib/signup";
 import {supabase} from "@/lib/supabase";
 import {Icon} from "@/components/Icon";
 import {Landscape,Regras} from "./AuthPresentation";
@@ -13,7 +13,6 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
   const { tr } = useLanguage();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [confirmacao, setConfirmacao] = useState("");
   const [criando, setCriando] = useState(initialSignup);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -47,49 +46,61 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
   }
 
   function mudarModo(cadastro: boolean) {
+    if (trackJourney && criando && !cadastro) recordJourney("signup_back");
     setCriando(cadastro);
     setSenha("");
-    setConfirmacao("");
     setVer(false);
     setAviso(null);
     setErro(null);
   }
 
-  async function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (enviando) return;
     setErro(null);
     setAviso(null);
-    if (criando && !senhaValida(senha)) {
-      setErro("Please meet all password requirements.");
-      return;
-    }
-    if (criando && senha !== confirmacao) {
-      setErro("Passwords do not match. Please check both fields.");
-      return;
+    // Read the actual inputs, including password-manager autofill.
+    const form = e.currentTarget;
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
+    const passwordInput = form.elements.namedItem("password") as HTMLInputElement;
+    const address = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (criando) {
+      if (trackJourney) recordJourney("signup_attempt");
+      const issue = signupIssue(emailInput.validity.valid && !!address, password);
+      if (issue) {
+        if (trackJourney) recordJourney(issue === "email" ? "signup_email_invalid" : "signup_password_invalid");
+        setErro(issue === "email" ? "Enter a valid email address." : "Please meet all password requirements.");
+        (issue === "email" ? emailInput : passwordInput).focus();
+        return;
+      }
     }
     setEnviando(true);
     try {
       if (criando) {
         if (trackJourney) recordJourney("signup_submit");
         const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password: senha,
+          email: address,
+          password,
           options: { emailRedirectTo: window.location.origin + "/" },
         });
         if (error) {
-          setErro(error.message);
+          if (trackJourney) recordJourney("signup_provider_error");
+          setErro(signupErrorMessage(error.code));
           setTremer((n) => n + 1);
         } else if (!data.session) {
-          mudarModo(false);
+          if (trackJourney) recordJourney("signup_confirmation_pending");
+          setCriando(false);
+          setSenha("");
+          setVer(false);
           setAviso(
             "No session was started. Check your inbox for any instructions or sign in if you already have an account.",
           );
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password: senha,
+          email: address,
+          password,
         });
         if (error) {
           setErro(
@@ -101,6 +112,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
         }
       }
     } catch {
+      if (criando && trackJourney) recordJourney("signup_provider_error");
       setErro("Could not connect. Please try again.");
     } finally {
       setEnviando(false);
@@ -111,28 +123,32 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
     <main className="auth">
       <Landscape />
       <form
-        key={String(criando) + tremer}
+        key={String(criando)}
+        noValidate={criando}
         onSubmit={enviar}
         className={`relative w-full max-w-sm rounded-3xl p-7 anim-fade-up ${tremer ? "anim-shake" : ""}`}
       >
-        {onPresentation && <button type="button" className="sc-auth-return" onClick={onPresentation}><Icon nome="avancar" />{tr("Back to presentation")}</button>}
+        {onPresentation && <button type="button" className="sc-auth-return" onClick={() => { if (criando && trackJourney) recordJourney("signup_back"); onPresentation(); }}><Icon nome="avancar" />{tr("Back to presentation")}</button>}
         <h1>{criando ? tr("Create account") : tr("Welcome back")}</h1>
         <p className="text-muted text-sm">
           {criando
-            ? tr("Create your account and start writing right away.")
+            ? tr("Save your first reflection for free. No credit card required.")
             : tr("Sign in to continue your study.")}
         </p>
-        {trackJourney && <GoogleSignIn disabled={enviando} />}
+        {trackJourney && <GoogleSignIn disabled={enviando} signup={criando} />}
         <label
           className="field mt-7 gap-3 anim-fade-up"
           style={{ animationDelay: "0.24s" }}
         >
           <input
             type="email"
+            name="email"
             required
             placeholder={tr("Email")}
             aria-label={tr("Email")}
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full bg-transparent outline-none placeholder:text-muted/70"
@@ -144,6 +160,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
         >
           <input
             type={ver ? "text" : "password"}
+            name="password"
             required
             minLength={criando ? 12 : 6}
             aria-describedby={criando ? "rules" : undefined}
@@ -164,25 +181,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
           </button>
         </label>
 
-        {criando && (
-          <>
-            <label className="field mt-3">
-              <input
-                type={ver ? "text" : "password"}
-                required
-                minLength={12}
-                aria-describedby="rules"
-                placeholder={tr("Confirm password")}
-                aria-label={tr("Confirm password")}
-                autoComplete="new-password"
-                value={confirmacao}
-                onChange={(e) => setConfirmacao(e.target.value)}
-                className="w-full bg-transparent outline-none placeholder:text-muted/70"
-              />
-            </label>
-            <Regras senha={senha} confirmar={confirmacao} />
-          </>
-        )}
+        {criando && <Regras senha={senha} />}
 
         {erro && (
           <p
@@ -199,10 +198,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
         )}
 
         <button
-          disabled={
-            enviando ||
-            (criando && (!senhaValida(senha) || senha !== confirmacao))
-          }
+          disabled={enviando}
           className="action action-primary mt-6 w-full anim-fade-up"
           style={{ animationDelay: "0.36s" }}
         >
@@ -228,7 +224,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
             {criando ? tr("Sign in") : tr("Create account")}
           </button>
         </div>
-        {trackJourney && <div className="sc-auth-legal"><LegalLinks newTab />{criando && <p className="text-muted text-xs">{tr("After creating your account, you will be asked to accept the terms and choose your privacy settings.")}</p>}</div>}
+        {trackJourney && <div className="sc-auth-legal"><LegalLinks newTab />{criando && <p className="text-muted text-xs">{tr("After creating your account, you can review the terms and choose your privacy settings.")}</p>}</div>}
         {!criando && <HomeScreen />}
       </form>
     </main>

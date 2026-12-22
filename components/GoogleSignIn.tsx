@@ -2,24 +2,37 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "./Language";
-import { googleAvailable, googleStartPath } from "@/lib/google-auth";
+import { googleAvailable, googleStartPath, isEmbeddedSocialBrowser } from "@/lib/google-auth";
+import {recordJourney} from "@/lib/journey";
 
-export function GoogleSignIn({ disabled }: { disabled: boolean }) {
+export function GoogleSignIn({ disabled, signup=false }: { disabled: boolean; signup?:boolean }) {
   const { tr } = useLanguage();
-  const [available, setAvailable] = useState(false);
+  const [ready, setReady] = useState({available:false,embedded:false});
+  const [copied,setCopied]=useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    void googleAvailable(controller.signal).then(value => {
-      if (!controller.signal.aborted) setAvailable(value);
+    const embedded=isEmbeddedSocialBrowser(navigator.userAgent);
+    void googleAvailable(controller.signal).then(available => {
+      if (!controller.signal.aborted) setReady({available,embedded});
     });
     return () => controller.abort();
   }, []);
-  if (!available) return null;
+  if (!ready.available) return null;
+
+  async function copyLink(){
+    try{
+      await navigator.clipboard.writeText(new URL("/",window.location.origin).href);
+      setCopied(true);
+    }catch{setCopied(false);}
+  }
   return <div className="mt-6 grid gap-4">
-    <button type="button" className="action action-outline w-full" disabled={disabled}
-      onClick={() => window.location.assign(googleStartPath)}>
+    {ready.embedded?<div className="notice text-sm">
+      <p>{tr("To use Google, open Second Brain in Chrome or Safari. You can also continue with email here.")}</p>
+      <button type="button" className="action action-outline mt-2 w-full" onClick={()=>void copyLink()}>{tr(copied?"Link copied":"Copy link to open in browser")}</button>
+    </div>:<button type="button" className="action action-outline w-full" disabled={disabled}
+      onClick={() => {recordJourney(signup?"google_signup_start":"google_login_start");window.location.assign(googleStartPath);}}>
       {tr("Continue with Google")}
-    </button>
+    </button>}
     <div className="flex items-center gap-3 text-xs text-muted">
       <span className="flex-1 border-t border-line" />
       <span>{tr("or use your email")}</span>
