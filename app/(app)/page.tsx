@@ -4,7 +4,7 @@ import { useLegal } from "@/components/LegalGate";
 import { useLanguage } from "@/components/Language";
 
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
-import Image from "next/image";
+import { diaLocal, lembrancaDoDia, versiculoDoDia } from "@/lib/hoje";
 import Link from "next/link";
 import { useEffect, useRef, useState,useContext,useMemo } from "react";
 import {Conta} from "@/components/Conta";
@@ -30,35 +30,26 @@ import { useDitado } from "@/components/useDitado";
 import { useLeitura } from "@/lib/leitura";
 import { NOMES_LIVROS, TOTAL_CAPITULOS, proximoNaoLido } from "@/lib/livros";
 
-function saudacao() {
-  const h = new Date().getHours();
+function saudacao(h: number) {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
 const RASCUNHO = LOCAL_KEYS.draft;
 
-function estatisticas(datas: string[]) {
-  const inicio = new Date();
-  inicio.setDate(inicio.getDate() - 6);
-  const agora = inicio.setHours(0, 0, 0, 0);
-  return {
-    semana: datas.filter((d) => new Date(d).getTime() >= agora).length,
-    sequencia: diasSeguidos(datas),
-  };
-}
-
-// Dias seguidos (até hoje ou ontem) com ao menos uma nota.
-function diasSeguidos(datas: string[]) {
-  const dia = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-  const set = new Set(datas.map((d) => dia(new Date(d))));
-  const c = new Date();
-  if (!set.has(dia(c))) c.setDate(c.getDate() - 1);
-  let n = 0;
-  while (set.has(dia(c))) {
-    n++;
-    c.setDate(c.getDate() - 1);
-  }
-  return n;
+function useHoje() {
+  const [hoje, setHoje] = useState(() => new Date());
+  useEffect(() => {
+    const proxima = new Date(hoje);
+    proxima.setHours(hoje.getHours() + 1, 0, 0, 0);
+    const atualizar = () => setHoje(new Date());
+    const timer = setTimeout(atualizar, proxima.getTime() - Date.now());
+    document.addEventListener("visibilitychange", atualizar);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", atualizar);
+    };
+  }, [hoje]);
+  return hoje;
 }
 
 export default function Hoje() {
@@ -189,10 +180,23 @@ export default function Hoje() {
   const notaResultado = resultado
     ? notas?.find((n) => n.id === resultado.notaId)
     : undefined;
-  const recentes = notas?.slice(0, 3) ?? [];
+
   const firstReflection = notas !== null && notas !== undefined && notas.length === 0;
   const { perfil } = usePerfil();
-  const hoje = new Date();
+  const hoje = useHoje();
+  const dia = diaLocal(hoje);
+  const verso = versiculoDoDia(dia, locale);
+  const memoria = useMemo(() => lembrancaDoDia(notas ?? [], dia), [notas, dia]);
+  const passagem = memoria && passagemPrincipal(memoria.nota);
+  const recentes = notas?.slice(0, 2) ?? [];
+
+  function refletir() {
+    setRefs(atual => parseLista(atual).includes(verso.ref) ? atual : [atual.trim(), verso.ref].filter(Boolean).join(", "));
+    setShowDetails(true);
+    campo.current?.focus({ preventScroll: true });
+    campo.current?.scrollIntoView({ block: "center" });
+  }
+
   const ontem = new Date(hoje);
   ontem.setDate(hoje.getDate() - 1);
 
@@ -208,9 +212,6 @@ export default function Hoje() {
   }
 
   const nomeUsuario = perfil?.nome?.split(" ")[0];
-  const { semana, sequencia } = estatisticas(
-    notas?.map((n) => n.created_at) ?? [],
-  );
   const lidosN = lidos?.size ?? 0;
   const proximo = lidos ? proximoNaoLido(lidos) : null;
 
@@ -226,7 +227,7 @@ export default function Hoje() {
           })}</span>
         </p>
         <h1>
-          {tr(saudacao())}
+          {tr(saudacao(hoje.getHours()))}
           {nomeUsuario ? `, ${nomeUsuario}` : ""}.
         </h1>
       </header>
@@ -278,7 +279,7 @@ export default function Hoje() {
                   }
                 }}
                 aria-label={tr("Your note")}
-                placeholder={tr("What did the Holy Spirit bring to mind today?")}
+                placeholder={tr("What did God say to you today?")}
                 rows={4}
                 className="w-full resize-y bg-transparent font-serif text-lg leading-relaxed outline-none placeholder:text-muted/70"
               />
@@ -402,136 +403,91 @@ export default function Hoje() {
           )}
 
         </div>
-        {lidos && notas && (
-          <section className="panel journey">
-            <AnimatedLandscape variant="hills">
-              <p>
-                <Icon nome="livro" />
-                {proximo ? tr("Continue reading") : tr("Reading complete")}
-              </p>
-              {proximo ? (
-                <Link
-                  href={`/biblia?livro=${proximo.livro}&capitulo=${proximo.capitulo}`}
-                >
-                  {NOMES_LIVROS[proximo.livro]} {proximo.capitulo}
-                  <Icon nome="seta" />
-                </Link>
-              ) : (
-                <Link href="/biblia">
-                  {tr("Bible")} <Icon nome="seta" />
-                </Link>
-              )}
-            </AnimatedLandscape>
-            <div className="progress">
-              <p>
-                {lidosN} {tr("of")} {TOTAL_CAPITULOS.toLocaleString(locale)}{" "}
-                {tr("chapters")}{" "}
-                <b>{Math.round((100 * lidosN) / TOTAL_CAPITULOS)}%</b>
-              </p>
-              <Progress
-                value={lidosN}
-                max={TOTAL_CAPITULOS}
-                label={tr("Chapters read")}
-              />
-            </div>
-          </section>
-        )}
-        <section className="panel recent">
+        <section className="panel journey">
+          <AnimatedLandscape variant="hills">
+            <h2><Icon nome="amanhecer" />{tr("Verse of the day")}</h2>
+            <blockquote>“{verso.texto}”</blockquote>
+            <p>{verso.rotulo}</p>
+            <button type="button" className="daily-reflect" onClick={refletir} disabled={!legal?.study}>
+              {tr("Reflect on this verse")}
+            </button>
+          </AnimatedLandscape>
+          {lidos && <div className="progress">
+            <Link className="daily-reading" href={proximo ? `/biblia?livro=${proximo.livro}&capitulo=${proximo.capitulo}` : "/biblia"}>
+              <Icon nome="livro" />
+              {proximo ? tr("Continue reading") : tr("Reading complete")}
+              <strong>{proximo ? `${NOMES_LIVROS[proximo.livro]} ${proximo.capitulo}` : tr("Bible")}</strong>
+              <Icon nome="seta" />
+            </Link>
+            <Progress value={lidosN} max={TOTAL_CAPITULOS} label={tr("Chapters read")} />
+            <p>
+              {lidosN.toLocaleString(locale)} {tr("of")} {TOTAL_CAPITULOS.toLocaleString(locale)} {tr("chapters")}
+              <b>{Math.round((100 * lidosN) / TOTAL_CAPITULOS)}%</b>
+            </p>
+          </div>}
+        </section>
+        {notas && <section className="panel daily-memory">
+          <svg className="sprig" viewBox="0 0 110 140" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M4 139Q76 95 92 24M32 118Q26 96 14 89Q13 108 32 118M50 100Q68 81 91 88Q75 100 50 100M62 84Q42 72 45 49Q59 58 62 84M76 59Q86 45 107 44Q97 60 76 59M86 37Q79 14 101 2Q101 22 86 37M23 125Q50 111 74 123Q55 133 23 125" />
+          </svg>
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 21v-8C5 13 3 9 2 5c6 0 10 1 10 8 0-7 4-10 10-10 0 6-4 10-10 10" />
+            </svg>
+            {tr("To remember today")}
+          </h2>
+          {memoria ? <>
+            <p>{memoria.dias === 1 ? tr("Yesterday you wrote…") : tr("{days} days ago you wrote…").replace("{days}", String(memoria.dias))}</p>
+            <blockquote>“{memoria.nota.conteudo.trim()}”</blockquote>
+            {passagem && <p>{passagem.rotulo}{passagem.sugerida && ` (${tr("suggested")})`}</p>}
+            <Link href={`/notas#${memoria.nota.id}`}>{tr("Revisit reflection")} <Icon nome="avancar" /></Link>
+          </> : <>
+            <p>{tr(firstReflection ? "Welcome to Second Brain!" : "Your reflection is saved.")}</p>
+            <p className="memory-welcome">{tr(firstReflection ? "Write your first reflection. We’ll help you remember it." : "Come back tomorrow to revisit what you wrote today.")}</p>
+            {firstReflection && <button type="button" onClick={() => campo.current?.focus()}>{tr("Write a reflection")} <Icon nome="avancar" /></button>}
+          </>}
+        </section>}
+        {!!notas?.length && <section className="panel recent">
           <div className="flex items-center justify-between">
             <h2><Icon nome="notas" />{tr("Latest notes")}</h2>
-            <Link href="/notas" className="text-sm text-muted hover:text-ink">
-              {tr("View all →")}
-            </Link>
+            <Link href="/notas" className="text-sm text-muted hover:text-ink">{tr("View all →")}</Link>
           </div>
-          {notas && recentes.length === 0 ? (
-            <div className="mt-4 flex flex-col items-center text-center">
-              <Image
-                src="/icons/ilustracao-vazio.png"
-                alt=""
-                width={220}
-                height={220}
-                className="anim-fade-up"
-              />
-              <p className="mt-2 text-muted">{tr("Your first note starts here.")}</p>
-              <button className="action action-outline mt-4" onClick={() => campo.current?.focus()}>{tr("New note")}</button>
-            </div>
-          ) : (
-            <ul className="entries">
-              {recentes.map((n, i) => {
-                const p = passagemPrincipal(n);
-                return (
-                  <li
-                    key={n.id}
-                    className="anim-fade-up"
-                    style={{ animationDelay: `${i * 60}ms` }}
-                  >
-                    <Link href={`/notas#${n.id}`}>
-                      <span className="entry-meta">
-                        <strong>
-                          {p
-                            ? p.rotulo + (p.sugerida ? ` (${tr("suggested")})` : "")
-                            : tr("Reflection")}
-                        </strong>
-                        <time dateTime={n.created_at}>{dataNota(n.created_at)}</time>
+          <ul className="entries">
+            {recentes.map((n, i) => {
+              const p = passagemPrincipal(n);
+              return (
+                <li
+                  key={n.id}
+                  className="anim-fade-up"
+                  style={{ animationDelay: `${i * 60}ms` }}
+                >
+                  <Link href={`/notas#${n.id}`}>
+                    <span className="entry-meta">
+                      <strong>
+                        {p
+                          ? p.rotulo + (p.sugerida ? ` (${tr("suggested")})` : "")
+                          : tr("Reflection")}
+                      </strong>
+                      <time dateTime={n.created_at}>{dataNota(n.created_at)}</time>
+                    </span>
+                    <span className="truncate block">{n.conteudo}</span>
+                    {n.tags.length > 0 && (
+                      <span className="topics">
+                        {n.tags.slice(0, 3).map((t) => (
+                          <span key={t}>#{t}</span>
+                        ))}
                       </span>
-                      <span className="truncate block">{n.conteudo}</span>
-                      {n.tags.length > 0 && (
-                        <span className="topics">
-                          {n.tags.slice(0, 3).map((t) => (
-                            <span key={t}>#{t}</span>
-                          ))}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-        <aside className="reading">
-          {lidos && notas && (
-            <>
-              <section className="panel week">
-                <h2><Icon nome="calendario" />{tr("Last 7 days")}</h2>
-                <div className="days">
-                  {Array.from({ length: 7 }, (_, i) => {
-                    const d = new Date(hoje);
-                    d.setDate(d.getDate() - 6 + i);
-                    const marked = notas.some(
-                      (n) =>
-                        new Date(n.created_at).toDateString() ===
-                        d.toDateString(),
-                    );
-                    return (
-                      <span
-                        key={i}
-                        aria-label={
-                          d.toLocaleDateString(locale, { dateStyle: "full" }) +
-                          (marked ? tr(", note written") : tr(", no note"))
-                        }
-                      >
-                        {d.toLocaleDateString(locale, { weekday: "narrow" })}
-                        <i className={marked ? "marked" : ""}>
-                          {marked ? <Icon nome="check" className="size-5" /> : d.getDate()}
-                        </i>
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className="stats">
-                  <span>
-                    <b>{semana}</b> {semana === 1 ? tr("note") : tr("notes")}
-                  </span>
-                  <span>
-                    <b>{sequencia}</b> {sequencia === 1 ? tr("day in a row") : tr("day streak")}
-                  </span>
-                </div>
-              </section>
-            </>
-          )}
-          <RevisaoCard />
-        </aside>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <details className="daily-review">
+            <summary>{tr("Weekly review")}</summary>
+            <RevisaoCard />
+          </details>
+        </section>}
       </div>
     </div>
   );

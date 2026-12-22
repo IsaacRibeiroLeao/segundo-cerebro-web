@@ -47,8 +47,8 @@
 .welcome p { color: var(--muted); font-size: 14px; }
 .welcome h1 { margin-bottom: 0; font-weight: 550; }
 .study {
-  grid-template-columns: minmax(0, 1.35fr) minmax(285px, 1fr);
-  grid-template-areas: "writing journey" "recent reading";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-areas: "writing journey" "memory recent";
   align-items: start;
 }
 .study-writing { grid-area: writing; }
@@ -59,7 +59,13 @@
   container-type: inline-size;
 }
 .study > .recent { grid-area: recent; margin: 0; }
-.study > .reading { grid-area: reading; }
+.study > .daily-memory { grid-area: memory; }
+.study:not(:has(.recent)) > .daily-memory { grid-column: 1/-1; }
+.study > .recent, .study > .daily-memory { min-width: 0; align-self: stretch; }
+.study-writing, .study > .journey { display: flex; flex-direction: column; align-self: stretch; }
+.study-writing .journal { flex: 1; display: flex; flex-direction: column; }
+.journal > div:has(textarea) { flex: 1; display: flex; }
+.journal textarea { flex: 1; min-width: 0; }
 .journal textarea {
   min-height: 116px;
   margin-top: 12px;
@@ -75,13 +81,95 @@
 .journal footer .action { min-height: 46px; }
 .journal > div:first-child > button { min-width: 44px; min-height: 44px; }
 .study-result { border-left: 3px solid var(--accent); line-height: 1.65; }
-.study > .journey .hills { min-height: clamp(180px, 18vw, 248px); }
-@media (min-width: 1100px) {
-  .study > .journey { align-self: stretch; display: flex; flex-direction: column; max-height: 360px; }
-  .study > .journey .hills { flex: 1; }
+.study > .journey .hills {
+  aspect-ratio: auto;
+  flex: 1 0 auto;
+  min-height: 278px;
+  padding-bottom: 94px;
+  background: linear-gradient(158deg,#e4ede0,#fff1ca 62%,#edcb92);
 }
-.journey .hills a { min-height: 44px; align-items: center; }
-.journey .hills a svg { flex: none; }
+.study-writing:has(.study-result) + .journey { align-self: start; }
+.study .journey h2 { font: 600 16px/1.4 var(--font-inter),sans-serif; letter-spacing: -.01em; }
+.study .journey h2 svg { color: inherit; }
+.study .journey .hills .forest { height: 180px; }
+.study .journey .hills .sunrise { left: 74%; bottom: 74px; width: min(14%, 78px); }
+.study .journey .hills .flock { top: 10%; left: 17%; width: min(20%, 120px); }
+.study .journey .hills .mist { inset: auto -55% 0; height: 95px; }
+.journey blockquote, .daily-memory blockquote, .daily-memory .memory-welcome {
+  font: 500 clamp(24px, 5.9cqw, 34px)/1.12 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+.journey blockquote { margin: 12px 0 6px; max-width: 90%; }
+.study .journey .hills p { font-weight: 450; color: #415e51; }
+.daily-reflect {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 8px 15px;
+  background: #fffdf0d9;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+}
+.daily-reflect:hover { background: #fff; }
+.daily-reflect:focus-visible { outline-color: #164e40; }
+.journey .progress { padding-block: 8px 16px; }
+.daily-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.daily-reading strong { margin-left: auto; text-align: right; color: var(--accent); }
+.daily-reading:hover strong { text-decoration: underline; }
+.daily-reading svg { width: 19px; flex: none; }
+.journey .progress .meter { display: block; margin-block: 5px 8px; }
+.daily-memory {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  container-type: inline-size;
+  background: linear-gradient(125deg, color-mix(in srgb,var(--accent-soft) 68%,var(--paper)),var(--paper));
+}
+.daily-memory .sprig { position: absolute; bottom: 10px; right: 12px; width: min(21%,100px); color: var(--accent); opacity: .58; z-index: -1; }
+.daily-memory p { color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+.daily-memory h2 + p { margin-top: 18px; }
+.daily-memory blockquote, .daily-memory .memory-welcome {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin: 14px 0;
+  color: var(--ink);
+  max-width: 91%;
+}
+.daily-memory > :is(a,button) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 550;
+}
+.daily-memory > :is(a,button) svg { width: 18px; }
+.daily-review { border-top: 1px solid var(--line); }
+.daily-review summary { padding-top: 12px; min-height: 44px; font-size: 14px; color: var(--accent); cursor: pointer; }
+.daily-review .panel { border: none; box-shadow: none; padding: 0; }
+.daily-review h2 { display: none; }
+@container (max-width: 410px) {
+  .journey blockquote { max-width: 100%; }
+  .daily-reading { font-size: 13px; gap: 5px; }
+  .daily-reading svg { width: 16px; }
+}
 .journey .progress b { font-variant-numeric: tabular-nums; }
 .recent .entries { margin-top: 12px; }
 .recent .entries a { border-radius: var(--radius-small); padding: 14px 10px; margin-inline: -10px; }
@@ -98,8 +186,7 @@
 .stats b { margin: 0; }
 .reading > section:not(.week) > div:first-child { flex-wrap: wrap; }
 @media (max-width: 1099px) and (min-width: 768px) {
-  .study { grid-template-columns: minmax(0,1fr); grid-template-areas: "writing" "journey" "recent" "reading"; }
-  .study > .journey .hills { aspect-ratio: 2.75; max-height: 250px; }
+  .study { grid-template-columns: minmax(0,1fr); grid-template-areas: "writing" "journey" "memory" "recent"; }
   .reading { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); }
 }
 
@@ -303,14 +390,13 @@
   .route-notas .page-head h1 { grid-column: 1/-1; width: auto; }
   .route-notas .page-head > div > .action { width: 100%; }
   .page-head .action { min-height: 44px; }
-  .study { grid-template-columns: minmax(0,1fr); grid-template-areas: "writing" "journey" "recent" "reading"; }
+  .study { grid-template-columns: minmax(0,1fr); grid-template-areas: "writing" "journey" "memory" "recent"; }
   .dashboard .welcome { margin-bottom: 20px; }
   .welcome h1 { font-size: clamp(33px,8vw,42px); }
   .journal textarea { font-size: 19px; min-height: 108px; padding: 10px 12px; }
   .journal .details { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 8px; }
   .journal .details label { padding-inline: 9px; }
   .journal .details input { font-size: 13px; }
-  .study > .journey .hills { min-height: 176px; max-height: 240px; }
   .reading { grid-template-columns: minmax(0,1fr); }
   .reader-tools { padding: 8px; gap: 9px; }
   .reader-nav select:first-child { min-width: 0; }
