@@ -23,6 +23,7 @@ export type AdminStats = {
   pro_monthly?: number;
   pro_annual?: number;
   renewing_monthly?: number;
+  renewing_launch?: number;
   renewing_annual?: number;
   started: number;
   pending: number;
@@ -66,7 +67,7 @@ export function isAdminStats(value: unknown): value is AdminStats {
   const validSplit=split.every(n=>n===undefined) ||
     (split.every(count) && (s.pro_monthly ?? 0)+(s.pro_annual ?? 0)===s.pro_active &&
     (s.renewing_monthly ?? 0)+(s.renewing_annual ?? 0)===s.renewing);
-  return validSplit && typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
+  return validSplit && (s.renewing_launch===undefined || (count(s.renewing_launch) && s.renewing_launch<=(s.renewing_monthly??0))) && typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
     date(s.today) && [7, 30, 90].includes(s.days) &&
     totalKeys.every(key => count(s[key])) &&
     (s.journey === undefined || isJourneyStats(s.journey)) &&

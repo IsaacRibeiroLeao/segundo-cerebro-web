@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { AnimatedLandscape } from "./AnimatedLandscape";
 import { ScrollTitle } from "./ScrollTitle";
 import { Icon } from "./Icon";
 import { useLanguage } from "./Language";
@@ -33,10 +35,28 @@ const plans = [
 
 export function LandingSections({ onSignup }: { onSignup: () => void }) {
   const { tr } = useLanguage();
+  const [launch, setLaunch] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function check() {
+      try {
+        const response = await fetch("/api/billing/offer", {
+          cache: "no-store", signal: controller.signal,
+        });
+        setLaunch(response.ok && (await response.json()).available === true);
+      } catch { if (!controller.signal.aborted) setLaunch(false); }
+    }
+    void check();
+    window.addEventListener("focus", check);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", check);
+    };
+  }, []);
   return (
     <>
       <section id="plans" className="sc-section sc-plans" data-reveal="">
-        <h2>{tr("Plans")}</h2>
+        <ScrollTitle text={tr("Plans")} />
         <p>
           {tr(
             "Read the Bible and write unlimited notes on either plan. AI allowances reset monthly.",
@@ -48,9 +68,14 @@ export function LandingSections({ onSignup }: { onSignup: () => void }) {
               <h3>
                 <Icon nome={i ? "pro" : "livro"} />
                 {i ? "Second Brain Pro" : tr("Free")}
+                {i === 1 && launch && <span className="sc-launch">{tr("First 10 monthly subscribers")}</span>}
               </h3>
               <p>
-                <strong>{i ? "R$ 14,90" : "R$ 0"}</strong> / {tr("month")}
+                <strong>{i ? launch ? "R$ 9,90" : "R$ 14,90" : "R$ 0"}</strong> / {tr("month")}
+                {i === 1 && launch && <>
+                  {" "}{tr("for the first 3 months")}
+                  <span className="sc-renewal">{tr("Then R$ 14.90 per month. Cancel anytime.")}</span>
+                </>}
               </p>
               <ul>
                 {features.map((feature) => (
@@ -86,12 +111,14 @@ export function LandingSections({ onSignup }: { onSignup: () => void }) {
         </div>
       </section>
       <section className="sc-section sc-invite" data-reveal="">
-        <Icon nome="amanhecer" />
-        <ScrollTitle text={tr("What stayed with you from today’s reading?")} />
-        <button className="action action-primary" onClick={onSignup}>
-          {tr("Create my free account")}
-          <Icon nome="avancar" />
-        </button>
+        <AnimatedLandscape variant="hills">
+          <Icon nome="amanhecer" />
+          <ScrollTitle text={tr("What stayed with you from today’s reading?")} />
+          <button className="action action-primary" onClick={onSignup}>
+            {tr("Create my free account")}
+            <Icon nome="avancar" />
+          </button>
+        </AnimatedLandscape>
       </section>
     </>
   );

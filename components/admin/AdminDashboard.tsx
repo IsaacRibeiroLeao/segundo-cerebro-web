@@ -101,12 +101,12 @@ export function Dashboard({ stats: s, view, setView, days, setDays, refresh, ref
           {metric("Active Pro", number(s.pro_active), "crown", tr("Confirmed payment"))}
           {metric("Awaiting confirmation", number(s.pending), "card", tr("Without active Pro"), "amber")}
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
-          {metric("Estimated monthly revenue", money(monthlyRevenue(s.renewing_monthly??s.renewing,s.renewing_annual??0)), "money", tr("Monthly recurring revenue"))}
+          {metric("Estimated monthly revenue", money(monthlyRevenue(s.renewing_monthly??s.renewing,s.renewing_annual??0,s.renewing_launch??0)), "money", tr("Monthly recurring revenue"))}
         </div>
         <AdminSubscriptionDetails token={token} revision={revision} />
         <div className="admin-summary">
           <section className="panel admin-panel"><h2>{tr("Estimated monthly recurring revenue")}</h2><p className="admin-caption">{tr("Monthly recurring revenue includes annual renewals divided by 12. This is an estimate, not cash received.")}</p>
-            <div className="admin-large-value">{money(monthlyRevenue(s.renewing_monthly??s.renewing,s.renewing_annual??0))}</div>
+            <div className="admin-large-value">{money(monthlyRevenue(s.renewing_monthly??s.renewing,s.renewing_annual??0,s.renewing_launch??0))}</div>
             <div className="admin-rate"><span>{tr("Monthly Pro plan price")}</span><strong>{money(BILLING_PLANS.monthly.amountCents/100)}</strong></div>
             <div className="admin-rate"><span>{tr("Annual Pro plan price")}</span><strong>{money(BILLING_PLANS.annual.amountCents/100)}</strong></div>
             <div className="admin-rate"><span>{tr("Monthly Pro subscribers")}</span><strong>{number(s.pro_monthly??s.pro_active)}</strong></div>

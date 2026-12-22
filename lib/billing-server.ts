@@ -2,7 +2,7 @@ import "server-only";
 import {authenticatedDb,createServerDb,ServerAuthError} from "./server/supabase";
 import {BodyError,privateJson} from "./server/http";
 
-import { BILLING_PLANS, isBillingCycle, isRequestKey, matchesAmount, providerCycle, type BillingCycle } from "./billing-plans";
+import { LAUNCH_CENTS, BILLING_PLANS, isBillingCycle, isRequestKey, matchesAmount, providerCycle, type BillingCycle } from "./billing-plans";
 const BACK_URL = "https://segundo-cerebro-web-psi.vercel.app/perfil#assinatura";
 export class BillingError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -21,7 +21,7 @@ function env(name: string) {
   return v;
 }
 export const auth=authenticatedDb;
-type Subscription = {reference:string;user_id:string;provider_id:string|null;status:string;checkout_url:string|null;created?:boolean;billing_cycle:BillingCycle;amount_cents:number;blocked?:boolean};
+type Subscription = {reference:string;user_id:string;provider_id:string|null;status:string;checkout_url:string|null;created?:boolean;billing_cycle:BillingCycle;amount_cents:number;blocked?:boolean;launch?:boolean;quote_changed?:boolean};
 type ProviderSubscription = {id:string;external_reference:string;status:string;init_point?:string;last_modified?:string;date_created?:string;auto_recurring?:{frequency:number;frequency_type:string;transaction_amount:number;currency_id:string}};
 type Invoice = {id:string|number;preapproval_id:string;currency_id:string;transaction_amount:string|number;debit_date:string;last_modified:string;payment?:{id?:string|number;status?:string}};
 type Payment = {id:string|number;status:string;transaction_amount:number;currency_id:string;date_last_updated:string;transaction_amount_refunded?:number};
@@ -59,10 +59,14 @@ export async function syncSubscription(p:ProviderSubscription) {
   const ref=reference(p.external_reference);
   if(!ref) return null;
   if(!["pending","authorized","paused","cancelled"].includes(p.status)) throw new BillingError(503,"Unexpected subscription status.");
-  const cycle=providerCycle(p.auto_recurring);
+  const terms=p.auto_recurring;
+  const discounted=terms && Number(terms.frequency)===1 && terms.frequency_type==="months" &&
+    matchesAmount(terms.transaction_amount,terms.currency_id,"monthly",true);
+  const cycle=discounted?"monthly":providerCycle(terms);
   if(!cycle) throw new BillingError(503,"Subscription terms do not match.");
-  const saved=await backend<Subscription|null>("sync",{reference:ref,provider_id:safeId(p.id),status:p.status,checkout_url:checkoutUrl(p.init_point),updated_at:date(p.last_modified??p.date_created),billing_cycle:cycle,amount_cents:BILLING_PLANS[cycle].amountCents});
-  if(saved && (saved.billing_cycle!==cycle || saved.amount_cents!==BILLING_PLANS[cycle].amountCents)) throw new BillingError(503,"Subscription terms do not match.");
+  const cents=discounted?LAUNCH_CENTS:BILLING_PLANS[cycle].amountCents;
+  const saved=await backend<Subscription|null>("sync",{reference:ref,provider_id:safeId(p.id),status:p.status,checkout_url:checkoutUrl(p.init_point),updated_at:date(p.last_modified??p.date_created),billing_cycle:cycle,amount_cents:cents});
+  if(saved && (saved.billing_cycle!==cycle || saved.amount_cents!==cents || (discounted && !saved.launch))) throw new BillingError(503,"Subscription terms do not match.");
   return saved;
 }
 export async function refreshSubscription(id:string) {
@@ -71,15 +75,18 @@ export async function refreshSubscription(id:string) {
   if(safeId(p.id)!==providerId) throw new BillingError(503,"Subscription identifier mismatch.");
   return syncSubscription(p);
 }
-export async function subscribe(user:{id:string;email?:string},cycle:BillingCycle,requestKey:string) {
+export async function subscribe(user:{id:string;email?:string},cycle:BillingCycle,requestKey:string,launch=false) {
   if(!isRequestKey(requestKey)) throw new BillingError(400,"Invalid request. Refresh and try again.");
   if(!isBillingCycle(cycle)) throw new BillingError(400,"Invalid billing cycle.");
   const plan=BILLING_PLANS[cycle];
+  const cents=cycle==="monthly" && launch?LAUNCH_CENTS:plan.amountCents;
   env("MERCADOPAGO_WEBHOOK_SECRET"); env("MERCADOPAGO_ACCESS_TOKEN");
   if(!user.email) throw new BillingError(400,"An email address is required.");
-  const s=await backend<Subscription>("reserve",{user_id:user.id,billing_cycle:cycle,request_key:requestKey});
+  const s=await backend<Subscription>("reserve",{user_id:user.id,billing_cycle:cycle,request_key:requestKey,launch});
+  if(s.quote_changed || (s.billing_cycle===cycle && s.status==="pending" && s.amount_cents!==cents))
+    throw new BillingError(409,"The offer changed. Review the price and try again.");
   if(s.blocked) throw new BillingError(409,"You already have paid access. Wait until it ends before subscribing again.");
-  if(s.billing_cycle!==cycle || s.amount_cents!==plan.amountCents) throw new BillingError(409,"Cancel the existing checkout before choosing a different billing cycle.");
+  if(s.billing_cycle!==cycle || s.amount_cents!==cents || (cents===LAUNCH_CENTS && !s.launch)) throw new BillingError(409,"Cancel the existing checkout before choosing a different billing cycle.");
   if(!s.created) {
     if(["cancelled","creation_failed"].includes(s.status)) throw new BillingError(409,"This checkout is closed. Refresh and start a new checkout.");
     let latest:Subscription|null=s;
@@ -87,7 +94,7 @@ export async function subscribe(user:{id:string;email?:string},cycle:BillingCycl
     else if(s.status==="creating") {
       // A previous POST may have succeeded even if its response was lost.
       // Only reconcile by exact reference; never repeat a potentially successful POST.
-      const query=new URLSearchParams({payer_email:user.email,transaction_amount:String(plan.amountCents/100),limit:"20"});
+      const query=new URLSearchParams({payer_email:user.email,transaction_amount:String(cents/100),limit:"20"});
       const page=await mp<{results:ProviderSubscription[]}>("/preapproval/search?"+query);
       const matches=(Array.isArray(page.results)?page.results:[]).filter(p=>p.external_reference==="sc_"+s.reference);
       if(matches.length>1) throw new BillingError(503,"Checkout requires manual reconciliation.");
@@ -99,8 +106,8 @@ export async function subscribe(user:{id:string;email?:string},cycle:BillingCycl
   let p:ProviderSubscription;
   try {
     p=await mp<ProviderSubscription>("/preapproval","POST",{
-      reason:cycle==="annual"?"Second Brain Pro Anual":"Second Brain Pro Mensal",external_reference:"sc_"+s.reference,payer_email:user.email,
-      auto_recurring:{frequency:plan.months,frequency_type:"months",transaction_amount:plan.amountCents/100,currency_id:"BRL"},
+      reason:s.launch?"Second Brain Pro: 3x R$ 9,90, depois R$ 14,90/mes":cycle==="annual"?"Second Brain Pro Anual":"Second Brain Pro Mensal",external_reference:"sc_"+s.reference,payer_email:user.email,
+      auto_recurring:{frequency:plan.months,frequency_type:"months",transaction_amount:cents/100,currency_id:"BRL"},
       status:"pending",back_url:BACK_URL
     },s.reference);
   } catch(e) {
@@ -136,14 +143,28 @@ export async function syncInvoice(id:string,expectedPaymentId?:string) {
   const subscription=await refreshSubscription(safeId(invoice.preapproval_id));
   if(!subscription) return;
   const cycle=subscription.billing_cycle;
-  if(!isBillingCycle(cycle)||subscription.amount_cents!==BILLING_PLANS[cycle].amountCents||!matchesAmount(invoice.transaction_amount,invoice.currency_id,cycle)||safeId(invoice.id)!==safeId(id)) throw new BillingError(503,"Unexpected invoice amount or identifier.");
+  const intro=cycle==="monthly" && subscription.launch===true &&
+    matchesAmount(invoice.transaction_amount,invoice.currency_id,cycle,true);
+  // Old discounted invoices may be refunded after the recurring price changes.
+  const invoiceCents=intro?LAUNCH_CENTS:BILLING_PLANS[cycle]?.amountCents;
+  if(!isBillingCycle(cycle)||(!intro && (subscription.amount_cents!==invoiceCents ||
+    !matchesAmount(invoice.transaction_amount,invoice.currency_id,cycle)))||safeId(invoice.id)!==safeId(id)) throw new BillingError(503,"Unexpected invoice amount or identifier.");
   const paymentId=invoice.payment?.id ? safeId(invoice.payment.id) : null;
   if(!paymentId || (expectedPaymentId && paymentId!==expectedPaymentId)) return; // stale or not yet linked
   const payment=await mp<Payment>("/v1/payments/"+paymentId);
-  const validPrice=matchesAmount(payment.transaction_amount,payment.currency_id,cycle) && Number(payment.transaction_amount_refunded??0)===0;
+  const validPrice=matchesAmount(payment.transaction_amount,payment.currency_id,cycle,intro) && Number(payment.transaction_amount_refunded??0)===0;
   const status=validPrice ? payment.status : "invalid_amount_or_refunded";
   if(safeId(payment.id)!==paymentId) throw new BillingError(503,"Payment identifier mismatch.");
-  await backend("invoice",{provider_id:subscription.provider_id,invoice_id:safeId(invoice.id),payment_id:paymentId,status,billing_cycle:cycle,amount_cents:subscription.amount_cents,debit_date:date(invoice.debit_date),updated_at:date(payment.date_last_updated)});
+  const result=await backend<{restore_price?:boolean}>("invoice",{provider_id:subscription.provider_id,invoice_id:safeId(invoice.id),payment_id:paymentId,status,billing_cycle:cycle,amount_cents:invoiceCents,debit_date:date(invoice.debit_date),updated_at:date(payment.date_last_updated)});
+  if(result?.restore_price && intro && subscription.amount_cents===LAUNCH_CENTS) {
+    const providerId=safeId(subscription.provider_id);
+    const updated=await mp<ProviderSubscription>("/preapproval/"+providerId,"PUT",{
+      auto_recurring:{transaction_amount:BILLING_PLANS.monthly.amountCents/100}
+    });
+    if(updated.id!==providerId || reference(updated.external_reference)!==subscription.reference ||
+       providerCycle(updated.auto_recurring)!=="monthly" || !(await syncSubscription(updated)))
+      throw new BillingError(503,"Price update not confirmed.");
+  }
 }
 export async function syncPayment(id:string) {
   const found=await backend<{invoice_id:string}|null>("payment_lookup",{payment_id:safeId(id)});
@@ -155,4 +176,28 @@ export async function syncPayment(id:string) {
   const matches=(Array.isArray(page.results)?page.results:[]).filter(i=>String(i.payment?.id??"")===String(id));
   if(matches.length===1) await syncInvoice(safeId(matches[0].id),safeId(id));
   else if(matches.length>1) throw new BillingError(503,"Payment requires manual reconciliation.");
+}
+
+// Webhooks are the primary path. This daily sweep catches missed notifications
+// and retries price changes from the provider's authoritative invoice history.
+export async function reviewLaunch() {
+  const jobs=await backend<{reference:string;provider_id:string;expired:boolean}[]>("review_launch",{});
+  const results=await Promise.allSettled(jobs.map(async job=>{
+    const id=safeId(job.provider_id);
+    const current=await refreshSubscription(id);
+    if(!current?.launch || current.reference!==job.reference || current.amount_cents!==LAUNCH_CENTS) return;
+    if(job.expired && current.status==="pending") {
+      const closed=await mp<ProviderSubscription>("/preapproval/"+id,"PUT",{status:"cancelled"});
+      if(closed.id!==id || reference(closed.external_reference)!==job.reference || closed.status!=="cancelled")
+        throw new BillingError(503,"Checkout not closed.");
+      await syncSubscription(closed);
+    } else if(current.status==="authorized") {
+      const page=await mp<{results:Invoice[]}>("/authorized_payments/search?preapproval_id="+id+"&limit=20");
+      for(const item of page.results) {
+        if(item.preapproval_id===id && item.payment?.id) await syncInvoice(safeId(item.id));
+      }
+    }
+  }));
+  if(results.some(r=>r.status==="rejected")) throw new BillingError(503,"Launch reconciliation incomplete.");
+  return {checked:jobs.length};
 }

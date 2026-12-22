@@ -170,3 +170,18 @@ cobrar um cliente real.
 ### Arquitetura e manutenção
 
 Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para os limites entre camadas, regras de segurança e procedimento de atualização.
+
+### Oferta de lançamento mensal
+
+A migração `20261222163119_sc_monthly_launch.sql` reserva até 10 vagas no banco.
+Uma reserva começa no checkout, é definitiva na autorização e não é renovada ao cancelar e assinar novamente.
+Falhas de criação confirmadas e checkouts cancelados antes da autorização liberam a vaga.
+O preço de R$ 9,90 vale para as três primeiras mensalidades aprovadas. O webhook pede
+ao Mercado Pago a alteração para R$ 14,90 após o terceiro período distinto.
+O plano anual e os contratos anteriores mantêm os valores originais.
+
+A revisão diária da Vercel às 09h15 UTC exige `CRON_SECRET` em produção.
+Ela revisita cobranças promocionais para recuperar notificações perdidas e cancela
+checkouts promocionais ainda pendentes após 24 horas. Em caso de erro 503,
+verifique os logs de `/api/billing/review` e `/api/billing/webhook`. Uma criação
+sem resposta do provedor permanece reservada até conciliação por referência.

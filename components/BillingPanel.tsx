@@ -7,18 +7,18 @@ import { Icon } from "./Icon";
 import { Progress } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 import {useCallback,useEffect,useRef,useState} from "react";
-import { BILLING_PLANS, annualSavingsCents, type BillingCycle } from "@/lib/billing-plans";
+import { LAUNCH_CENTS, BILLING_PLANS, annualSavingsCents, type BillingCycle } from "@/lib/billing-plans";
 import {supabase} from "@/lib/supabase";
 type Status={
-  pro:boolean;paid_until:string|null;active_cycle:BillingCycle|null;
-  subscription:{reference:string;status:string;checkout_url:string|null;billing_cycle:BillingCycle;amount_cents:number}|null;
+  launch_available:boolean;pro:boolean;paid_until:string|null;active_cycle:BillingCycle|null;
+  subscription:{launch:boolean;reference:string;status:string;checkout_url:string|null;billing_cycle:BillingCycle;amount_cents:number}|null;
   usage:{questions:number;analyses:number;voice_seconds:number};
 };
-async function billing(method="GET",action?:string,cycle?:BillingCycle,requestKey?:string,reference?:string){
+async function billing(method="GET",action?:string,cycle?:BillingCycle,requestKey?:string,reference?:string,launch=false){
   const {data}=await supabase.auth.getSession();
   const token=data.session?.access_token;
   if(!token) throw new Error("Please sign in.");
-  const response=await fetch("/api/billing",{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(requestKey?{"Idempotency-Key":requestKey}:{})},body:action?JSON.stringify({action,...(cycle?{cycle}:{}),...(reference?{reference}:{})}):undefined,cache:"no-store"});
+  const response=await fetch("/api/billing",{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(requestKey?{"Idempotency-Key":requestKey}:{})},body:action?JSON.stringify({action,launch,...(cycle?{cycle}:{}),...(reference?{reference}:{})}):undefined,cache:"no-store"});
   const result=await response.json();
   if(!response.ok) throw new Error(result.error??"Billing unavailable.");
   return result;
@@ -57,7 +57,7 @@ export function BillingPanel(){
       }
       const r=await billing("POST",a,a==="subscribe"?displayCycle:undefined,
         a==="subscribe"?checkoutIntent.current?.key:undefined,
-        a==="cancel"?status?.subscription?.reference:undefined);
+        a==="cancel"?status?.subscription?.reference:undefined,promotional);
       if(a==="subscribe"&&r.url){window.location.assign(r.url);return;}
       if(a==="cancel"){if(r.cancelled)checkoutIntent.current=null;setMessage(r.cancelled?tr("Subscription cancelled."):tr("Cancellation is being processed."));await refresh();}
     }catch(e){
@@ -65,6 +65,10 @@ export function BillingPanel(){
       // Only a definitively closed checkout permits a fresh intent. Uncertain
       // network failures keep the same key until recovery or explicit cancellation.
       if(msg==="This checkout is closed. Refresh and start a new checkout.") checkoutIntent.current=null;
+      if(msg==="The offer changed. Review the price and try again.") {
+        checkoutIntent.current=null;
+        await refresh();
+      }
       setError(msg);
     }
     finally{inFlight.current=false;setBusy(false);}
@@ -91,7 +95,9 @@ export function BillingPanel(){
   // Pending and existing subscriptions display their actual reserved product, not a new selection.
   const displayCycle:BillingCycle = open ? status?.subscription?.billing_cycle ?? "monthly" : pro ? status?.active_cycle ?? "monthly" : selectedCycle;
   const money=(cents:number)=>new Intl.NumberFormat(locale,{style:"currency",currency:"BRL"}).format(cents/100);
-  const displayPrice = open ? status?.subscription?.amount_cents ?? BILLING_PLANS[displayCycle].amountCents : BILLING_PLANS[displayCycle].amountCents;
+  const eligible=canChoose && status?.launch_available===true;
+  const promotional=displayCycle==="monthly" && (eligible || (open && status?.subscription?.amount_cents===LAUNCH_CENTS));
+  const displayPrice = promotional ? LAUNCH_CENTS : open ? status?.subscription?.amount_cents ?? BILLING_PLANS[displayCycle].amountCents : BILLING_PLANS[displayCycle].amountCents;
   const [refreshing, setRefreshing] = useState(false);
   const reload = async () => {
     setRefreshing(true);
@@ -146,18 +152,26 @@ export function BillingPanel(){
               <legend>{tr("Choose how to pay")}</legend>
               {(["monthly","annual"] as const).map(cycle=><label key={cycle} className="billing-option" data-selected={displayCycle===cycle}>
                 <input type="radio" name="billing-cycle" value={cycle} checked={displayCycle===cycle} onChange={()=>{checkoutIntent.current=null;setSelectedCycle(cycle);}} />
-                <span className="billing-option-info"><strong>{tr(BILLING_PLANS[cycle].name)}</strong><span>{money(BILLING_PLANS[cycle].amountCents)} / {tr(cycle==="annual"?"year":"month")}</span></span>
+                <span className="billing-option-info"><strong>{tr(BILLING_PLANS[cycle].name)}</strong><span>{money(cycle==="monthly" && eligible?LAUNCH_CENTS:BILLING_PLANS[cycle].amountCents)} / {tr(cycle==="annual"?"year":"month")}</span></span>
+                {cycle==="monthly" && eligible && <span className="billing-saving">{tr("First 3 months")}</span>}
                 {cycle==="annual" && <span className="billing-saving">{tr("2 months free")}</span>}
               </label>)}
-              {displayCycle==="annual" && <p className="billing-discount">{tr("Save")} {money(annualSavingsCents())} {tr("compared with 12 monthly payments.")}</p>}
+              {displayCycle==="annual" && <p className="billing-discount">{tr("Save")} {money(annualSavingsCents())} {tr("compared with 12 regular monthly payments.")}</p>}
             </fieldset>}
+            {promotional && <p className="launch-terms">
+              <strong>{tr("First 10 monthly subscribers")}</strong><br />
+              {tr("R$ 9.90 for each of the first 3 monthly payments. From the fourth payment, R$ 14.90 per month until cancelled.")}
+              {canSubscribe && <>{" "}{tr("One offer per account. Complete checkout within 24 hours.")}</>}
+            </p>}
+            {pending && displayCycle==="monthly" && !promotional && status?.launch_available &&
+              <p>{tr("This checkout has the regular price. Cancel it and start a new monthly checkout to get the offer while available.")}</p>}
             <ul>
               {benefits.map(text => <li key={text}><Icon nome="check" />{text}</li>)}
             </ul>
             {pro && status.paid_until && <p>{tr("Paid access through")} {new Date(status.paid_until).toLocaleDateString(locale,{timeZone:"America/Fortaleza"})}.</p>}
             {open && (!pro || !renewing) && <p role="status">{pending ? tr("Checkout pending. Complete payment to unlock Pro.") : sub === "creating" ? tr("Checkout is being prepared. Refresh later.") : sub === "paused" ? tr("Subscription paused. Cancel it before starting a new one.") : tr("Awaiting confirmation of your first payment.")}</p>}
             {pending && !pro && <p>{tr("Cancel the existing checkout to choose a different billing cycle.")}</p>}
-            {canSubscribe && <div className="sc-checkout-legal"><LegalLinks newTab identity/><p>{tr("Review the subscription terms before paying. The selected price renews automatically until cancelled.")}</p>{legal?.accepted && !legal.ai && <p>{tr("AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.")}</p>}{!legal?.accepted && <a href="#privacidade" className="underline">{tr("Accept the terms before subscribing.")}</a>}</div>}
+            {canSubscribe && <div className="sc-checkout-legal"><LegalLinks newTab identity/><p>{tr(promotional?"Review the subscription terms and the price from month four before paying.":"Review the subscription terms before paying. The selected price renews automatically until cancelled.")}</p>{legal?.accepted && !legal.ai && <p>{tr("AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.")}</p>}{!legal?.accepted && <a href="#privacidade" className="underline">{tr("Accept the terms before subscribing.")}</a>}</div>}
             {canSubscribe && <button disabled={busy || refreshing || !legal?.accepted} onClick={() => void action("subscribe")} className="action action-primary">
               {busy ? tr("Please wait…") : pending ? tr("Continue checkout") : sub==="creating" ? tr("Recover checkout") : tr(displayCycle==="annual"?"Subscribe annually":"Subscribe monthly")} <Icon nome="avancar" />
             </button>}

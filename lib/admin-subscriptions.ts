@@ -1,4 +1,4 @@
-import { BILLING_PLANS, isBillingCycle, type BillingCycle } from "./billing-plans";
+import { LAUNCH_CENTS, BILLING_PLANS, isBillingCycle, type BillingCycle } from "./billing-plans";
 export const subscriptionFilters = ["follow_up", "all", "pending", "authorized", "active", "paused", "cancelled", "failed", "creating"] as const;
 export type SubscriptionFilter = typeof subscriptionFilters[number];
 export const subscriptionStages = ["active", "preparing", "failed", "waiting_method", "awaiting_payment", "payment_pending", "payment_problem", "expired", "paused", "cancelled", "unknown"] as const;
@@ -47,7 +47,7 @@ export function isSubscriptionPage(value: unknown,version:1|2=1): value is Subsc
     count(s.page) && s.page >= 1 && s.page <= 50_000 && s.page_size === 20 &&
     count(s.total) && Array.isArray(s.rows) && s.rows.length <= s.page_size &&
     s.rows.length === Math.min(s.page_size, Math.max(0, s.total - (s.page - 1) * s.page_size)) && s.rows.every(r => exactKeys(r, version===2?[...rowKeys,"billing_cycle","amount_cents"]:rowKeys) &&
-      (version===1 || (isBillingCycle(r.billing_cycle) && r.amount_cents===BILLING_PLANS[r.billing_cycle].amountCents)) &&
+      (version===1 || (isBillingCycle(r.billing_cycle) && (r.amount_cents===BILLING_PLANS[r.billing_cycle].amountCents || (r.billing_cycle==="monthly" && r.amount_cents===LAUNCH_CENTS)))) &&
       optionalText(r.email, 320) && subscriptionStages.includes(r.stage) &&
       subscriptionStatuses.includes(r.subscription_status) && typeof r.pro_active === "boolean" &&
       (r.stage === "active") === r.pro_active && count(r.attempts) && r.attempts >= 1 &&

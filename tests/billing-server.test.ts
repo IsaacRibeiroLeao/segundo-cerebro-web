@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const db=vi.hoisted(()=>({rpc:vi.fn()}));
 vi.mock("server-only",()=>({}));
 vi.mock("@supabase/supabase-js",()=>({createClient:()=>db}));
-import { subscribe, cancel, syncInvoice, syncPayment, syncSubscription } from "../lib/billing-server";
+import { subscribe, cancel, reviewLaunch, syncInvoice, syncPayment, syncSubscription } from "../lib/billing-server";
 
 const uid="11111111-1111-4111-8111-111111111111",ref="22222222-2222-4222-8222-222222222222",intent="33333333-3333-4333-8333-333333333333";
 const user={id:uid,email:"fixture@example.invalid"};
@@ -108,5 +108,62 @@ describe("billing server idempotent provider interface",()=>{
     });
     await syncPayment("456");
     expect(recorded).toMatchObject({status:"invalid_amount_or_refunded"});
+  });
+  const launch={...monthly,launch:true,amount_cents:990};
+  const discounted=(status="authorized")=>({...provider("monthly",status),
+    auto_recurring:{...provider("monthly").auto_recurring,transaction_amount:9.9}});
+  it("only sends an explicitly reserved monthly offer to Mercado Pago",async()=>{
+    rpc((action,data)=>{
+      if(action==="reserve"){
+        expect(data.launch).toBe(true);
+        return {...launch,created:true};
+      }
+      expect(data.amount_cents).toBe(990);
+      return launch;
+    });
+    fetchMock.mockResolvedValueOnce(json(discounted("pending")));
+    await expect(subscribe(user,"monthly",intent,true)).resolves.toEqual({url:checkout});
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).auto_recurring).toEqual({
+      frequency:1,frequency_type:"months",transaction_amount:9.9,currency_id:"BRL"
+    });
+  });
+  it("requires a fresh price confirmation after the last slot is taken",async()=>{
+    rpc(()=>({quote_changed:true}));
+    await expect(subscribe(user,"monthly",intent,true)).rejects.toThrow("Review the price");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("does not accept a discounted provider subscription on a normal account",async()=>{
+    rpc(()=>monthly);
+    await expect(syncSubscription(discounted())).rejects.toThrow("terms do not match");
+  });
+  it("moves to the normal price only when the database confirms three periods, including retries",async()=>{
+    let cents=990;
+    const approved=new Set();
+    rpc((action,data)=>{
+      if(action==="sync")return {...launch,status:"authorized",amount_cents:cents};
+      expect(action).toBe("invoice");
+      expect(data.amount_cents).toBe(990);
+      if(data.status==="approved")approved.add(data.invoice_id);
+      return {restore_price:approved.size===3 && cents===990};
+    });
+    fetchMock.mockImplementation(async(url:string,init:RequestInit)=>{
+      const id=url.split("/").pop();
+      if(url.includes("/authorized_payments/"))return json({id,preapproval_id:"provider_1",currency_id:"BRL",transaction_amount:9.9,debit_date:now,payment:{id}});
+      if(url.includes("/v1/payments/"))return json({id,status:"approved",currency_id:"BRL",transaction_amount:9.9,date_last_updated:now});
+      if(init.method==="PUT"){
+        expect(approved.size).toBe(3);
+        expect(JSON.parse(String(init.body))).toEqual({auto_recurring:{transaction_amount:14.9}});
+        cents=1490;
+      }
+      return json(cents===990?discounted():provider("monthly","authorized"));
+    });
+    for(const id of ["1","2","2","3","3"])await syncInvoice(id);
+    expect(fetchMock.mock.calls.filter(([,init])=>init.method==="PUT")).toHaveLength(1);
+  });
+  it("rechecks an abandoned checkout before attempting cancellation",async()=>{
+    rpc(action=>action==="review_launch"?[{provider_id:"provider_1",reference:ref,expired:true}]:{...launch,status:"authorized"});
+    fetchMock.mockImplementation(async(url:string)=>json(url.includes("/search")?{results:[]}:discounted()));
+    await expect(reviewLaunch()).resolves.toEqual({checked:1});
+    expect(fetchMock.mock.calls.every(([,init])=>init.method==="GET")).toBe(true);
   });
 });
