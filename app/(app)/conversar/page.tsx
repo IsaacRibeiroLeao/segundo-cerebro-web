@@ -233,7 +233,7 @@ function ChatContent() {
           e.preventDefault();
           enviar(texto);
         }}
-        className="composer sticky bottom-20 mt-6 flex gap-2 md:bottom-4"
+        className="composer flex gap-2"
       >
         {gravador.gravando ? (
           <div className="flex flex-1 items-center justify-between rounded-xl border border-accent bg-card px-4 py-3 shadow-sm">

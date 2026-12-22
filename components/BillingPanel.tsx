@@ -105,7 +105,7 @@ export function BillingPanel(){
   };
   return (
     <section className="billing" aria-label={tr("Subscription")}>
-      <div className="plan-grid">
+      <div className="plan-grid" data-offer-first={!!canSubscribe}>
         <section className="panel current-plan">
           <div className="plan-caption">{tr("Current plan")}</div>
           {status && <>
@@ -123,7 +123,7 @@ export function BillingPanel(){
               <Icon nome="refazer" className={refreshing ? "size-5 animate-spin" : "size-5"} />
             </button>
           </div>
-          {error && <p role="alert" className="notice">{tr(error)}</p>}
+          {error && !canSubscribe && <p role="alert" className="notice">{tr(error)}</p>}
           {status && <>
             <div className="plan-usage">
               {rows.map(([label, used, max, icon]) => (
@@ -165,16 +165,21 @@ export function BillingPanel(){
             </p>}
             {pending && displayCycle==="monthly" && !promotional && status?.launch_available &&
               <p>{tr("This checkout has the regular price. Cancel it and start a new monthly checkout to get the offer while available.")}</p>}
-            <ul>
+            <details className="pro-benefits" open={!canSubscribe}>
+              <summary>{tr("What’s included in Pro")}</summary>
+              <ul>
               {benefits.map(text => <li key={text}><Icon nome="check" />{text}</li>)}
-            </ul>
+              </ul>
+            </details>
             {pro && status.paid_until && <p>{tr("Paid access through")} {new Date(status.paid_until).toLocaleDateString(locale,{timeZone:"America/Fortaleza"})}.</p>}
             {open && (!pro || !renewing) && <p role="status">{pending ? tr("Checkout pending. Complete payment to unlock Pro.") : sub === "creating" ? tr("Checkout is being prepared. Refresh later.") : sub === "paused" ? tr("Subscription paused. Cancel it before starting a new one.") : tr("Awaiting confirmation of your first payment.")}</p>}
             {pending && !pro && <p>{tr("Cancel the existing checkout to choose a different billing cycle.")}</p>}
-            {canSubscribe && <div className="sc-checkout-legal"><LegalLinks newTab identity/><p>{tr(promotional?"Review the subscription terms and the price from month four before paying.":"Review the subscription terms before paying. The selected price renews automatically until cancelled.")}</p>{legal?.accepted && !legal.ai && <p>{tr("AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.")}</p>}{!legal?.accepted && <a href="#privacidade" className="underline">{tr("Accept the terms before subscribing.")}</a>}</div>}
+            {canSubscribe && <div className="sc-checkout-legal"><p><a href="/assinaturas" target="_blank" rel="noopener noreferrer" className="underline">{tr("Subscription terms")}</a> · {tr(promotional?"Review the subscription terms and the price from month four before paying.":"Review the subscription terms before paying. The selected price renews automatically until cancelled.")}</p>{legal?.accepted && !legal.ai && <p>{tr("AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.")}</p>}{!legal?.accepted && <a href="#privacidade" className="underline">{tr("Accept the terms before subscribing.")}</a>}</div>}
+            {error && canSubscribe && <p role="alert" className="notice">{tr(error)}</p>}
             {canSubscribe && <button disabled={busy || refreshing || !legal?.accepted} onClick={() => void action("subscribe")} className="action action-primary">
               {busy ? tr("Please wait…") : pending ? tr("Continue checkout") : sub==="creating" ? tr("Recover checkout") : tr(displayCycle==="annual"?"Subscribe annually":"Subscribe monthly")} <Icon nome="avancar" />
             </button>}
+            {canSubscribe && <LegalLinks newTab identity/>}
             {status && open && sub !== "creating" && (
               <ConfirmAction
                 icon="escudo"

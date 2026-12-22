@@ -170,6 +170,10 @@ export default function Mapa() {
       </div>
 
       <div className="map-tools">
+        <select className="field period-picker" aria-label={tr("Period")} value={periodo}
+          onChange={e => { setPeriodo(e.target.value); setZoom(1); }}>
+          {PERIODOS.map(p => <option key={p.id} value={p.id}>{tr(p.nome)}</option>)}
+        </select>
         <div className="periods">
           <div className="flex flex-wrap gap-2">
             {PERIODOS.map((p) => (
@@ -269,11 +273,18 @@ export default function Mapa() {
                 />
               )}
               {nos.length === 0 ? (
-                <p className="p-10 text-center text-muted">
+                <div className="empty-action">
+                  <Icon nome="mapa" />
+                  <p>
                   {notas.length === 0
                     ? tr("The map appears once you write your first notes.")
-                    : tr("Nothing in this selection.")}
-                </p>
+                    : tr("Nothing in this selection.")}</p>
+                  {notas.length === 0 ? <Link href="/?novo=1" className="action action-primary">{tr("New note")}</Link> :
+                    <button className="action action-outline" onClick={() => {
+                      setPeriodo("tudo"); setTag(null); setSoConectadas(false); setZoom(1);
+                      setGrupos({sentido:true, passagem:true, tema:true});
+                    }}>{tr("Clear filters")}</button>}
+                </div>
               ) : (
                 <svg
                   ref={prepararToque}

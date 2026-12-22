@@ -77,6 +77,7 @@ export function LandingSections({ onSignup }: { onSignup: () => void }) {
                   <span className="sc-renewal">{tr("Then R$ 14.90 per month. Cancel anytime.")}</span>
                 </>}
               </p>
+              {i === 1 && <span className="sc-annual">{tr("Or R$ 149.00 per year")} · {tr("2 months free")}</span>}
               <ul>
                 {features.map((feature) => (
                   <li key={feature}>
@@ -92,6 +93,11 @@ export function LandingSections({ onSignup }: { onSignup: () => void }) {
                     )
                   : tr("Free plan available. No credit card required.")}
               </small>
+              {i === 1 ? (
+                <a href="/perfil?plano=pro#assinatura" className="action action-primary">{tr("Start with Pro")}<Icon nome="avancar" /></a>
+              ) : (
+                <button onClick={onSignup} className="action action-outline">{tr("Create free account")}</button>
+              )}
             </article>
           ))}
         </div>

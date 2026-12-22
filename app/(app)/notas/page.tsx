@@ -208,6 +208,12 @@ export default function Notas() {
       {achados && !achados.semantica && <p className="mt-2 text-xs text-muted">{tr("Searching by words only for now (search by meaning is unavailable at the moment).")}</p>}
 
       {todasTags.length > 0 && (
+        <>
+        <select className="field tag-picker" aria-label={tr("Filter by tag")} value={tag ?? ""}
+          onChange={e => { setTag(e.target.value || null); if (!largo) setAberta(null); }}>
+          <option value="">{tr("All notes")} · {tr("Filter by tag")}</option>
+          {todasTags.map(t => <option key={t} value={t}>#{t}</option>)}
+        </select>
         <div className="note-filters mt-3 flex flex-wrap gap-2">
           <button className="filter-chip" aria-pressed={!tag} onClick={() => {setTag(null); if (!largo) setAberta(null);}}>{tr("All notes")}</button>
           {todasTags.map((t) => (
@@ -215,12 +221,18 @@ export default function Notas() {
               className="filter-chip" aria-pressed={tag === t}>#{t}</button>
           ))}
         </div>
+        </>
       )}
 
       {erro && <p role="alert" className="mt-4 notice">{erro}</p>}
       {!notas && <p className="mt-8 text-muted"><Pensando texto={tr("Loading")} /></p>}
       {notas && lista.length === 0 && (
-        <p className="anim-fade-in mt-8 text-center text-muted">{notas.length === 0 ? tr("You haven't written any notes yet.") : tr("Nothing found.")}</p>
+        <div className="empty-action">
+          <Icon nome="notas" />
+          <p>{notas.length === 0 ? tr("You haven't written any notes yet.") : tr("Nothing found.")}</p>
+          {notas.length === 0 ? <Link className="action action-primary" href="/?novo=1">{tr("New note")}</Link> :
+            <button className="action action-outline" onClick={() => {setTag(null); setBusca("");}}>{tr("Clear filters")}</button>}
+        </div>
       )}
 
       {lista.length > 0 && (
@@ -230,7 +242,7 @@ export default function Notas() {
               <header>
                 <strong><Icon nome="livro" />{lista.length} {tr(lista.length === 1 ? "note" : "notes")}</strong>
                 <label><Icon nome="filtros" className="size-4" />
-                  <select aria-label={tr("Sort notes")} value={!achados && ordem === "desc" ? "auto" : ordem} onChange={e => setOrdem(e.target.value)}>
+                  <select aria-label={tr("Sort notes")} data-sort="" value={!achados && ordem === "desc" ? "auto" : ordem} onChange={e => setOrdem(e.target.value)}>
                     {achados && <option value="auto">{tr("Relevance")}</option>}
                     <option value={achados ? "desc" : "auto"}>{tr("Newest first")}</option>
                     <option value="asc">{tr("Oldest first")}</option>

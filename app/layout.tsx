@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./refinements.css";
+import "./experience.css";
 import { LanguageProvider } from "@/components/Language";
 import { RegistrarSW } from "@/components/RegistrarSW";
 
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafbf9" },
     { media: "(prefers-color-scheme: dark)", color: "#141c19" },

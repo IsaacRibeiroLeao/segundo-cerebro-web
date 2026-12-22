@@ -157,7 +157,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
           <button
             type="button"
             onClick={() => setVer(!ver)}
-            className="text-xs text-muted hover:text-ink press"
+            className="-my-2.5 min-h-11 min-w-11 text-xs text-muted hover:text-ink press"
             aria-label={ver ? tr("Hide password") : tr("Show password")}
           >
             {ver ? tr("Hide") : tr("Show")}
@@ -212,18 +212,18 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
           <button
             type="button"
             onClick={esqueci}
-            className="mt-4 w-full text-sm text-muted underline-offset-4 hover:underline"
+            className="mt-1 min-h-11 w-full text-sm text-muted underline-offset-4 hover:underline"
           >
             {tr("Forgot my password")}
           </button>
         )}
-        <div className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
+        <div className="mt-3 border-t border-line pt-2 text-center text-sm text-muted">
           {criando ? tr("Already have an account?") : tr("New to Second Brain?")}{" "}
           <button
             type="button"
             disabled={enviando}
             onClick={() => mudarModo(!criando)}
-            className="font-semibold text-accent underline underline-offset-4 disabled:opacity-60"
+            className="min-h-11 font-semibold text-accent underline underline-offset-4 disabled:opacity-60"
           >
             {criando ? tr("Sign in") : tr("Create account")}
           </button>

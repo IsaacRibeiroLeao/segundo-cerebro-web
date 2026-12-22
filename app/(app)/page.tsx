@@ -230,6 +230,10 @@ export default function Hoje() {
           {nomeUsuario ? `, ${nomeUsuario}` : ""}.
         </h1>
       </header>
+      {lidosN > 0 && proximo && <Link className="resume-reading" href={`/biblia?livro=${proximo.livro}&capitulo=${proximo.capitulo}`}>
+        <Icon nome="livro" />{tr("Continue reading")}
+        <strong>{NOMES_LIVROS[proximo.livro]} {proximo.capitulo}</strong><Icon nome="avancar" />
+      </Link>}
       <div className="study">
         <div className="study-writing min-w-0">
           <form className="panel journal" onSubmit={salvar}>
@@ -449,6 +453,7 @@ export default function Hoje() {
                 className="anim-fade-up"
               />
               <p className="mt-2 text-muted">{tr("Your first note starts here.")}</p>
+              <button className="action action-outline mt-4" onClick={() => campo.current?.focus()}>{tr("New note")}</button>
             </div>
           ) : (
             <ul className="entries">

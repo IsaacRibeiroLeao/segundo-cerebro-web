@@ -399,3 +399,55 @@
 }
 .sc-renewal { display: block; margin-top: 10px; font-size: 14px; }
 @media (max-width: 510px) { .sc-launch { margin-left: 0; } }
+
+/* Keep the main shortcuts accessible through the scrolling story. */
+.sc-public { --nav-pad: clamp(20px,5vw,64px); --nav-height: 84px; }
+.sc-public-nav .sc-public-brand { min-height: 44px; }
+@media (max-width: 860px) { .sc-public { --nav-height: 66px; } }
+@media (max-width: 350px) { .sc-public { --nav-pad: 14px; } }
+@media (min-height: 626px) and (prefers-reduced-motion: no-preference) {
+  .sc-public .book-stage { padding-top: var(--nav-height); }
+  .sc-public .book-controls, .sc-public .book-skip { flex: none; }
+}
+.sc-public-nav {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  margin-inline: calc(-1 * var(--nav-pad));
+  padding-inline: var(--nav-pad);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 28px -26px color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.sc-public-nav .sc-public-brand .sb-mark { width: 1.55em; height: 1.55em; }
+.sc-section-links { gap: 2px; }
+.sc-section-links a, .sc-mobile-plans {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding-inline: 12px; border-radius: var(--radius-control);
+}
+.sc-section-links a:hover, .sc-mobile-plans:hover { background: var(--accent-soft); text-decoration: none; }
+.sc-public-nav .sc-public-login { min-height: 44px; }
+.sc-mobile-plans { display: none; }
+.sc-public :is(#plans,#faq,.sc-public-demo) { scroll-margin-top: var(--nav-height); }
+.sc-plan-grid .action { margin-top: 18px; justify-content: center; }
+.sc-plan-grid .action svg { color: inherit; }
+.sc-annual { color: var(--accent); font-size: 14px; font-weight: 550; margin: -8px 0 20px; }
+@media(max-width: 1080px) {
+  .sc-public-nav .nav-signup { display: none; }
+}
+@media(max-width: 860px) {
+  .sc-mobile-plans { display: inline-flex; color: var(--accent); font-weight: 600; font-size: 14px; padding-inline: 8px; }
+  .sc-public-nav .sc-public-login { background: var(--accent); color: var(--paper); }
+  .sc-public-nav { gap: 4px; height: 66px; }
+}
+@media(max-width: 500px) {
+  .sc-public-nav-tools .sc-public-theme { display: none; }
+  .sc-public-nav .sc-public-brand { font-size: clamp(18px,5.4vw,22px); }
+  .sc-plan-grid article { padding: 20px; }
+  .sc-plan-grid ul { font-size: 14px; gap: 9px; }
+}
+@media (min-width: 390px) and (max-width: 500px) {
+  .sc-public-nav-tools .sc-public-theme { display: flex; }
+  .sc-public-nav-tools .sc-public-theme button { min-height: 44px; border: 0; }
+  .sc-public-theme .tile-on { display: none; }
+}

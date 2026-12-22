@@ -1,6 +1,6 @@
 "use client";
 import { PublicLanding } from "@/components/PublicLanding";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -18,6 +18,7 @@ export function AuthGate({
   registerAccount?: boolean;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [authMode, setAuthMode] = useState<"presentation" | "login" | "signup">("presentation");
   const [session, setSession] = useState<Session | null>(null);
   const [carregando, setLoading] = useState(true);
@@ -94,7 +95,12 @@ export function AuthGate({
     return <NovaSenha aoTerminar={() => setRecuperando(false)} />;
   if (!session) {
     if (showPresentation) return <PublicLanding onLogin={() => { setAuthMode("login"); window.scrollTo(0, 0); }} onSignup={() => { setAuthMode("signup"); window.scrollTo(0, 0); }} />;
-    return <Login key={authMode} initialSignup={authMode === "signup"} trackJourney={registerAccount} onPresentation={registerAccount && pathname === "/" ? () => { setAuthMode("presentation"); window.scrollTo(0, 0); } : undefined} />;
+    const choosingPro = registerAccount && pathname === "/perfil" && new URLSearchParams(window.location.search).get("plano") === "pro";
+    return <Login key={authMode} initialSignup={authMode === "signup" || choosingPro} trackJourney={registerAccount}
+      onPresentation={choosingPro ? () => router.push("/#plans") : registerAccount && pathname === "/" ? () => {
+        setAuthMode("presentation");
+        window.scrollTo(0, 0);
+      } : undefined} />;
   }
   return <>{children(session)}</>;
 }

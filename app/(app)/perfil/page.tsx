@@ -89,6 +89,14 @@ export default function PerfilPage() {
 
   return (
     <div>
+      <select className="field profile-picker" aria-label={tr("My profile")}
+        value={subscription || feedback || privacy ? section : "#conta"}
+        onChange={e => { location.hash = e.target.value; }}>
+        <option value="#conta">{tr("Account details")}</option>
+        <option value="#assinatura">{tr("Subscription")}</option>
+        <option value="#feedback">{tr("Feedback & support")}</option>
+        <option value="#privacidade">{tr("Privacy and terms")}</option>
+      </select>
       <nav className="profile-tabs" aria-label={tr("My profile")}>
         <a href="#conta" aria-current={!subscription && !feedback && !privacy ? "page" : undefined}>
           <Icon nome="conta" />{tr("Account details")}

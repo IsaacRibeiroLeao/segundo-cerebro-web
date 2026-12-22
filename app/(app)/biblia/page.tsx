@@ -140,6 +140,10 @@ export default function Biblia() {
         <select aria-label={tr("Book")} value={pos.livro} onChange={(e) => setPos({ livro: Number(e.target.value), capitulo: 1 })} className={select}>
           {NOMES_LIVROS.map((n, i) => (i >= PRIMEIRO_NT) === novo && <option key={n} value={i}>{n}</option>)}
         </select>
+        <select className={select + " chapter-short"} aria-label={tr("Chapter")} value={pos.capitulo}
+          onChange={e => setPos({ ...pos, capitulo: Number(e.target.value) })}>
+          {Array.from({ length: CAPITULOS[pos.livro] }, (_, i) => <option key={i + 1}>{i + 1}</option>)}
+        </select>
         <select aria-label={tr("Chapter")} value={pos.capitulo} onChange={(e) => setPos({ ...pos, capitulo: Number(e.target.value) })} className={select}>
           {Array.from({ length: CAPITULOS[pos.livro] }, (_, i) => <option key={i + 1} value={i + 1}>{tr("Chapter")} {i + 1}</option>)}
         </select>

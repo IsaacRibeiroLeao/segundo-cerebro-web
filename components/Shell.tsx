@@ -85,6 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <main className="shell-main min-w-0 flex-1 pb-24 md:pb-10">
         <div className="mobile-tools md:hidden">
+          <Link className="mobile-brand" href="/" aria-label="Second Brain"><Mark /><span>Second Brain</span></Link>
           {pathname === "/" && <HomeScreen />}
           <Link href="/notas?busca=1" aria-label={tr("Search notes")}>
             <Icon nome="busca" />
@@ -102,10 +103,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {pathname !== "/" && pathname !== "/notas" && (
             <header className="page-head">
               <h1>{tr(titles[pathname])}</h1>
-              <Link className="action action-outline" href="/?novo=1">
+              {pathname !== "/perfil" && pathname !== "/conversar" && <Link className="action action-outline" href="/?novo=1">
                 <Icon nome="mais" className="size-4" />
-                {tr("New note")}
-              </Link>
+                <span>{tr("New note")}</span>
+              </Link>}
             </header>
           )}
           {pathname!=="/perfil" && (!legal?.accepted || !legal.study || !legal.ai) && <div className="sc-privacy-banner">

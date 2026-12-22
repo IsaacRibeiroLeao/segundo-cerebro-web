@@ -86,15 +86,20 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
     if (!resultRecorded.current) { resultRecorded.current = true; recordJourney("demo_result"); }
   }
 
-  return <main className="sc-public" ref={page}>
+  return <main className="sc-public" id="top" ref={page}>
     <header className="sc-public-nav">
-      <div className="sc-public-brand"><Mark />Second Brain</div>
+      <a className="sc-public-brand" href="#top"><Mark />Second Brain</a>
       <nav className="sc-section-links">
         <a href="#tour">{tr("How it works")}</a>
         <a href="#plans">{tr("Plans")}</a>
         <a href="#faq">{tr("FAQ")}</a>
       </nav>
-      <div className="sc-public-nav-tools"><span className="sc-public-theme"><AlternarTema /></span><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button></div>
+      <div className="sc-public-nav-tools">
+        <a className="sc-mobile-plans" href="#plans">{tr("Plans")}</a>
+        <span className="sc-public-theme"><AlternarTema /></span>
+        <button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button>
+        <button className="action action-primary nav-signup" onClick={onSignup}>{tr("Start for free")}<Icon nome="avancar" /></button>
+      </div>
     </header>
 
     <section className="sc-public-hero">
