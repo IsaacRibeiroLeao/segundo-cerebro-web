@@ -1,5 +1,6 @@
 "use client";
 import { Progress } from "@/components/Controls";
+import { useLegal } from "@/components/LegalGate";
 import { useLanguage } from "@/components/Language";
 
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
@@ -60,6 +61,7 @@ function diasSeguidos(datas: string[]) {
 
 export default function Hoje() {
   const { tr, locale } = useLanguage();
+  const {state:legal}=useLegal();
   const { notas, recarregar } = useDados();
   const [conteudo, setConteudo] = useState("");
   const [refs, setRefs] = useState("");
@@ -121,7 +123,7 @@ export default function Hoje() {
   const pendentes =
     notas?.filter((n) => !n.processada_em && n.id !== pendenteId).length ?? 0;
   useEffect(() => {
-    if (!pendentes || tentou.current) return;
+    if (!legal?.ai || !pendentes || tentou.current) return;
     tentou.current = true;
     setAnalisando(true);
     reprocessarPendentes()
@@ -130,7 +132,7 @@ export default function Hoje() {
         await recarregar();
         setAnalisando(false);
       });
-  }, [pendentes, recarregar]);
+  }, [pendentes, recarregar, legal?.ai]);
 
   async function conectar(notaId: string) {
     setConectando(true);
@@ -149,7 +151,7 @@ export default function Hoje() {
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
-    if (!conteudo.trim() || fase !== "livre") return;
+    if (!legal?.study || !conteudo.trim() || fase !== "livre") return;
     setErro(null);
     setResultado(null);
     setFase("guardando");
@@ -178,7 +180,7 @@ export default function Hoje() {
     await recarregar();
     // Libera o formulário já: a análise chega em seguida, sem prender a pessoa.
     setFase("livre");
-    void conectar(data.id);
+    if (legal.ai) void conectar(data.id);
   }
 
   const notaResultado = resultado
@@ -233,7 +235,7 @@ export default function Hoje() {
                 <Icon nome="pena" />
                 {tr(firstReflection ? "Your first reflection" : "New reflection")}
               </h2>
-              {ditado.suportado && (
+              {legal?.study && ditado.suportado && (
                 <button
                   type="button"
                   onClick={ditado.alternar}
@@ -241,7 +243,7 @@ export default function Hoje() {
                   aria-label={
                     ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")
                   }
-                  title={ditado.ativo ? tr("Stop listening") : tr("Dictate by voice")}
+                  title={ditado.ativo ? tr("Stop listening") : tr("Dictate by voice (your browser may process the audio)")}
                   className={`press relative size-10 justify-center rounded-full ${ditado.ativo ? "bg-accent text-paper" : "bg-accent-soft text-accent hover:text-ink"}`}
                 >
                   {ditado.ativo && (
@@ -300,11 +302,11 @@ export default function Hoje() {
             <footer>
               <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {tr("to save")}</span>
               <button
-                disabled={fase !== "livre" || !conteudo.trim()}
+                disabled={!legal?.study || fase !== "livre" || !conteudo.trim()}
                 className="action action-primary"
               >
                 <Icon nome="mapa" className="size-4" />
-                {fase === "guardando" ? tr("Saving…") : tr("Save and connect")}
+                {fase === "guardando" ? tr("Saving…") : tr(legal?.ai?"Save and connect":"Save note")}
               </button>
             </footer>
           </form>

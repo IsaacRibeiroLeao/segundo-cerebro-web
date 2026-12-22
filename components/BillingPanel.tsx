@@ -1,4 +1,6 @@
 "use client";
+import { LegalLinks } from "./LegalLinks";
+import { useLegal } from "./LegalGate";
 import { ConfirmAction } from "./ConfirmAction";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { Icon } from "./Icon";
@@ -23,6 +25,7 @@ async function billing(method="GET",action?:string,cycle?:BillingCycle,requestKe
 }
 export function BillingPanel(){
   const { tr, locale } = useLanguage();
+  const { state: legal } = useLegal();
   const [status,setStatus]=useState<Status|null>(null);
   const [busy,setBusy]=useState(false);
   const inFlight=useRef(false);
@@ -154,7 +157,8 @@ export function BillingPanel(){
             {pro && status.paid_until && <p>{tr("Paid access through")} {new Date(status.paid_until).toLocaleDateString(locale,{timeZone:"America/Fortaleza"})}.</p>}
             {open && (!pro || !renewing) && <p role="status">{pending ? tr("Checkout pending. Complete payment to unlock Pro.") : sub === "creating" ? tr("Checkout is being prepared. Refresh later.") : sub === "paused" ? tr("Subscription paused. Cancel it before starting a new one.") : tr("Awaiting confirmation of your first payment.")}</p>}
             {pending && !pro && <p>{tr("Cancel the existing checkout to choose a different billing cycle.")}</p>}
-            {canSubscribe && <button disabled={busy || refreshing} onClick={() => void action("subscribe")} className="action action-primary">
+            {canSubscribe && <div className="sc-checkout-legal"><LegalLinks newTab identity/><p>{tr("Review the subscription terms before paying. The selected price renews automatically until cancelled.")}</p>{legal?.accepted && !legal.ai && <p>{tr("AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.")}</p>}{!legal?.accepted && <a href="#privacidade" className="underline">{tr("Accept the terms before subscribing.")}</a>}</div>}
+            {canSubscribe && <button disabled={busy || refreshing || !legal?.accepted} onClick={() => void action("subscribe")} className="action action-primary">
               {busy ? tr("Please wait…") : pending ? tr("Continue checkout") : sub==="creating" ? tr("Recover checkout") : tr(displayCycle==="annual"?"Subscribe annually":"Subscribe monthly")} <Icon nome="avancar" />
             </button>}
             {status && open && sub !== "creating" && (

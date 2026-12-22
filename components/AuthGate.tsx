@@ -3,6 +3,7 @@ import { useLanguage } from "@/components/Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
 import { HomeScreen } from "@/components/HomeScreen";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
+import { LegalLinks } from "./LegalLinks";
 import { PublicLanding } from "@/components/PublicLanding";
 import { recordJourney } from "@/lib/journey";
 import { usePathname } from "next/navigation";
@@ -406,6 +407,7 @@ function Login({ initialSignup = false, trackJourney = false, onPresentation }: 
             {criando ? tr("Sign in") : tr("Create account")}
           </button>
         </div>
+        {trackJourney && <div className="sc-auth-legal"><LegalLinks newTab />{criando && <p className="text-muted text-xs">{tr("After creating your account, you will be asked to accept the terms and choose your privacy settings.")}</p>}</div>}
         {!criando && <HomeScreen />}
       </form>
     </main>

@@ -10,11 +10,14 @@ export async function GET(request:Request) {
 }
 export async function POST(request:Request) {
   try {
-    const {user}=await auth(request);
+    const {user,db}=await auth(request);
     const body:unknown=await request.json().catch(()=>null);
     if(!body || typeof body!=="object" || Array.isArray(body)) throw new BillingError(400,"Invalid action.");
     const {action,cycle,reference}=body as {action?:unknown;cycle?:unknown;reference?:unknown};
     if(action==="subscribe") {
+      const legal=await db.rpc("sc_legal_state");
+      if(legal.error) throw new BillingError(503,"Could not verify legal documents.");
+      if(legal.data?.accepted!==true) throw new BillingError(403,"Accept the terms before subscribing.");
       const selected=cycle===undefined?"monthly":cycle; // backwards-compatible with older clients
       if(!isBillingCycle(selected)) throw new BillingError(400,"Invalid billing cycle.");
       const requestKey=request.headers.get("Idempotency-Key");

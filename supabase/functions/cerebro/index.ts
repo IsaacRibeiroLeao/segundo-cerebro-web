@@ -343,6 +343,17 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const acao = body.acao as string;
 
+    // Check the current, revocable consent before sending any personal content to Gemini.
+    const aiActions = ["processar","buscar","conversar","prosear","transcrever","revisao","evolucao","reprocessar"];
+    let aiAllowed = false;
+    if (aiActions.includes(acao)) {
+      const {data,error}=await supabase.rpc("sc_legal_can_use_ai");
+      if(error) throw new HttpError(503,"Não foi possível verificar a autorização de IA.");
+      aiAllowed=data===true;
+      if(!aiAllowed && acao!=="buscar" && acao!=="reprocessar") throw new HttpError(403,"Autorize a IA em Perfil → Privacidade para usar este recurso.");
+      if(!aiAllowed && acao==="reprocessar") return json({processadas:0,restantes:0});
+    }
+
     // Quotas are charged atomically before paid AI work; normal notes and Bible access remain free.
     const quotaDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {auth:{persistSession:false,autoRefreshToken:false}});
     async function consumir(kind: "question"|"analysis"|"voice"|"advanced", units=1, soft=false) {
@@ -373,7 +384,7 @@ Deno.serve(async (req) => {
       const consulta = textoDe(body.consulta, "consulta", 500);
       let vetor: string | null = null;
       try {
-        if (await consumir("question",1,true)) vetor = `[${(await embed(consulta, "query")).join(",")}]`;
+        if (aiAllowed && await consumir("question",1,true)) vetor = `[${(await embed(consulta, "query")).join(",")}]`;
       } catch (e) {
         if (!(e instanceof HttpError)) throw e; // sem cota: segue só com a busca por texto
       }

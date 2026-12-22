@@ -1,5 +1,6 @@
 "use client";
 
+import { LegalLinks } from "./LegalLinks";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./Language";
 import { AnimatedLandscape } from "./AnimatedLandscape";
@@ -163,6 +164,6 @@ export function PublicLanding({ onLogin, onSignup }: { onLogin: () => void; onSi
       </div>}
     </section>
     <LandingSections onSignup={onSignup} />
-    <footer data-reveal="" className="sc-public-footer"><div className="sc-public-brand"><Mark />Second Brain</div><p>{tr("AI supports your Bible study. It does not replace Scripture or personal reflection.")}</p><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button></footer>
+    <footer data-reveal="" className="sc-public-footer"><div className="sc-public-brand"><Mark />Second Brain</div><p>{tr("AI supports your Bible study. It does not replace Scripture or personal reflection.")}</p><button className="sc-public-login" onClick={onLogin}>{tr("Sign in")}</button><LegalLinks identity /></footer>
   </main>;
 }

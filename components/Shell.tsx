@@ -1,5 +1,6 @@
 "use client";
 import { useLanguage } from "@/components/Language";
+import { useLegal } from "./LegalGate";
 import { HomeScreen } from "@/components/HomeScreen";
 
 import Link from "next/link";
@@ -31,6 +32,7 @@ const itens = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const { tr } = useLanguage();
   const pathname = usePathname();
+  const {state:legal}=useLegal();
   const { perfil } = usePerfil();
   const nomePerfil = perfil?.nome;
   // Use real fragment navigation on this page so hashchange and browser history stay in sync.
@@ -106,6 +108,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             </header>
           )}
+          {pathname!=="/perfil" && (!legal?.accepted || !legal.study || !legal.ai) && <div className="sc-privacy-banner">
+            <Icon nome="escudo"/><span>{tr(!legal?.accepted?"Accept the current terms to unlock editing and AI.":!legal.study?"Authorize study data to save or edit notes.":"AI is disabled until you authorize it in Privacy.")}</span><Link href="/perfil#privacidade">{tr("Review privacy")}</Link>
+          </div>}
           {children}
         </div>
       </main>

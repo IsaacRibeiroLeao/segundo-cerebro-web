@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useLegal } from "@/components/LegalGate";
 import { ChoiceGroup } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
@@ -25,7 +27,11 @@ const CHAVE_PROSA = "sc_prosa_v1";
 const CHAVE_MODO = "sc_chat_modo_v1";
 const ABERTURAS = ["Help me reflect on my day.", "I’d like to talk through a concern.", "A passage stayed with me today."];
 
-export default function Conversar() {
+export default function Conversar(){
+  const {tr}=useLanguage();const {state:legal}=useLegal();
+  return legal?.ai?<ChatContent/>:<section className="panel sc-privacy-settings"><h2>{tr("AI is disabled")}</h2><p>{tr("AI is disabled until you authorize it in Privacy.")}</p><Link href="/perfil#privacidade" className="action action-primary">{tr("Review privacy")}</Link></section>;
+}
+function ChatContent() {
   const { tr, locale } = useLanguage();
   const [modo, setModo] = useState<"conversa" | "notas">("conversa");
   const [carregado, setCarregado] = useState(false);

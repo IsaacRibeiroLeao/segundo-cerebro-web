@@ -1,4 +1,5 @@
 "use client";
+import { useLegal } from "@/components/LegalGate";
 import { useLanguage } from "@/components/Language";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -37,6 +38,7 @@ function Cartao({
   aoApagar: () => void; recarregar: () => Promise<void>;
 }) {
   const { tr, locale } = useLanguage();
+  const {state:legal}=useLegal();
   const [editando, setEditando] = useState(false);
   const [texto, setTexto] = useState("");
   const [refs, setRefs] = useState("");
@@ -65,7 +67,7 @@ function Cartao({
   }
 
   async function salvarEdicao() {
-    if (!texto.trim()) return;
+    if (!legal?.study || !texto.trim()) return;
     setErro(null);
     setOcupado("salvando");
     const { error } = await supabase
@@ -80,7 +82,7 @@ function Cartao({
     setEditando(false);
     setOcupado("refletindo");
     try {
-      await processarNota(nota.id, "edicao");
+      if (legal.ai) await processarNota(nota.id, "edicao");
     } catch (e) {
       setErro(`${tr("Changes saved, but the new reflection failed")}: ${(e as Error).message}`);
     }
@@ -90,6 +92,7 @@ function Cartao({
   }
 
   async function novaReflexao() {
+    if(!legal?.ai)return;
     setErro(null);
     setOcupado("refletindo");
     try {
@@ -111,7 +114,7 @@ function Cartao({
           </time>
           {!editando && (
             <div className="note-actions">
-              <button onClick={abrirEdicao} disabled={!!ocupado} aria-label={tr("Edit")}>
+              <button onClick={abrirEdicao} disabled={!legal?.study || !!ocupado} aria-label={tr("Edit")}>
                 <Icon nome="editar" className="size-4" /><span>{tr("Edit")}</span>
               </button>
               <details onToggle={e => {if (!e.currentTarget.open) setConfirmaApagar(false);}}
@@ -143,7 +146,7 @@ function Cartao({
                   className="field" />
               </div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={salvarEdicao} disabled={!texto.trim() || ocupado !== null} className="action action-primary">{tr("Save and redo reflection")}</button>
+                <button onClick={salvarEdicao} disabled={!texto.trim() || ocupado !== null} className="action action-primary">{tr(legal?.ai?"Save and redo reflection":"Save note")}</button>
                 <button onClick={() => setEditando(false)} className="action action-outline">{tr("Cancel")}</button>
               </div>
             </div>
@@ -173,7 +176,7 @@ function Cartao({
                   <p className="mt-2 text-sm text-muted">{tr("No reflection yet.")}</p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-3 text-sm">
-                  <button onClick={novaReflexao} disabled={ocupado !== null} className="press inline-flex items-center gap-1.5 text-accent hover:underline disabled:opacity-50">
+                  <button onClick={novaReflexao} disabled={!legal?.ai || ocupado !== null} className="press inline-flex items-center gap-1.5 text-accent hover:underline disabled:opacity-50">
                     <Icon nome="refazer" className="h-4 w-4" /> {tr("Generate new reflection")}
                   </button>
                   <button onClick={() => (versoes ? setVersoes(null) : carregarVersoes())} className="inline-flex items-center gap-1.5 text-accent hover:underline">

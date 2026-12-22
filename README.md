@@ -158,3 +158,11 @@ Antes de liberar uma mudança de plano/preço, aplique a migração compatível 
 o código anterior, verifique os limites/permissões e publique a alteração
 da aplicação. Teste o checkout em modo de teste do Mercado Pago sem
 cobrar um cliente real.
+
+### Beta, atendimento e documentos legais
+
+- Páginas públicas: `/termos`, `/privacidade` e `/assinaturas`. A versão atual é registrada no banco. Ao alterar documentos, publicar uma nova versão (manter o conteúdo histórico para consulta) e atualizar o registro `sc_legal_private.release`.
+- Perfil → Privacidade: aceite contratual e ciência dos documentos, confirmação de maioridade, autorizações específicas e revogáveis de dados de estudo e uso da IA. Revogar consentimento não cancela a cobrança; leitura/exportação/exclusão de notas existentes e suporte permanecem disponíveis. As políticas restritivas de gravação e a função Cerebro verificam autorizações no banco.
+- Perfil → Feedback e suporte: relatos autenticados, incluindo reclamações de cobrança/reembolso e privacidade; status e histórico. Admin → Feedback e suporte: acesso mediante allowlist e AAL2, filtros e alteração de status. E-mail de contato exibido quando autorizado pelo autor. A equipe precisa verificar e atender os pedidos — não há envio automático de e-mail ou reembolso automático.
+- A identificação publicada usa o endereço comercial informado pelo operador (bairro, cidade e CEP); completar logradouro/número e rever os documentos e operações com assessoria jurídica. Confirmar contratos de tratamento e transferência internacional, configuração de retenção e processo para atendimento e exclusão de dados. O Gemini utilizado deve permanecer vinculado ao faturamento ativo.
+- Implantação em duas etapas: aplicar migrações de feedback/aceite (enforcement inicialmente desativado), implantar a Edge Function `cerebro` e o frontend; após validar ambos em produção, ativar o enforcement da versão. Não ativar antes de o fluxo de aceite estar disponível.

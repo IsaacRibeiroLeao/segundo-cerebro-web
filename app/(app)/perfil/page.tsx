@@ -1,6 +1,8 @@
 "use client";
 import { useLanguage, LanguagePicker } from "@/components/Language";
 import { HomeScreen } from "@/components/HomeScreen";
+import { LegalSettings } from "@/components/LegalGate";
+import { FeedbackPanel } from "@/components/FeedbackPanel";
 import { BillingPanel } from "@/components/BillingPanel";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -22,7 +24,10 @@ function observeSection(update: () => void) {
 }
 
 export default function PerfilPage() {
-  const subscription = useSyncExternalStore(observeSection, () => location.hash === "#assinatura", () => false);
+  const section = useSyncExternalStore(observeSection, () => location.hash, () => "");
+  const subscription = section === "#assinatura";
+  const feedback = section === "#feedback";
+  const privacy = section === "#privacidade";
   const { tr, locale } = useLanguage();
   const { perfil, salvar } = usePerfil();
   const [draft, setDraft] = useState<string | null>(null);
@@ -85,14 +90,16 @@ export default function PerfilPage() {
   return (
     <div>
       <nav className="profile-tabs" aria-label={tr("My profile")}>
-        <a href="#conta" aria-current={!subscription ? "page" : undefined}>
+        <a href="#conta" aria-current={!subscription && !feedback && !privacy ? "page" : undefined}>
           <Icon nome="conta" />{tr("Account details")}
         </a>
         <a href="#assinatura" aria-current={subscription ? "page" : undefined}>
           <Icon nome="tag" />{tr("Subscription")}
         </a>
+        <a href="#feedback" aria-current={feedback ? "page" : undefined}><Icon nome="conversar" />{tr("Feedback & support")}</a>
+        <a href="#privacidade" aria-current={privacy ? "page" : undefined}><Icon nome="escudo" />{tr("Privacy and terms")}</a>
       </nav>
-      {subscription ? <BillingPanel /> : (
+      {subscription ? <BillingPanel /> : feedback ? <FeedbackPanel /> : privacy ? <LegalSettings /> : (
         <div className="account-view">
           <div className="profile-grid">
             <section className="panel identity">

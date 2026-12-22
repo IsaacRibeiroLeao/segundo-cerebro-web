@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import type { Session } from "@supabase/supabase-js";
 import { AuthGate } from "./AuthGate";
 import { Mark } from "./Mark";
+import { AdminFeedback } from "./AdminFeedback";
 import { AdminSubscriptionDetails } from "./AdminSubscriptionDetails";
 import { Icon } from "./Icon";
 import { AlternarTema } from "./AlternarTema";
@@ -13,10 +14,10 @@ import { supabase } from "@/lib/supabase";
 import { BILLING_PLANS, monthlyRevenue } from "@/lib/billing-plans";
 import { isAdminStats, rate, type AdminStats } from "@/lib/admin-stats";
 
-type View = "overview" | "users" | "subscriptions";
+type View = "overview" | "users" | "subscriptions" | "feedback";
 type Access = "granted" | "mfa_required" | "denied" | "unavailable";
 type Result = { token: string; days: number; revision: number; access: Access; stats?: AdminStats };
-type Glyph = "grid" | "users" | "card" | "crown" | "trend" | "money" | "back";
+type Glyph = "grid" | "users" | "card" | "crown" | "trend" | "money" | "back" | "feedback";
 
 function AdminIcon({ name, size = 20 }: { name: Glyph; size?: number }) {
   const paths: Record<Glyph, ReactNode> = {
@@ -26,6 +27,7 @@ function AdminIcon({ name, size = 20 }: { name: Glyph; size?: number }) {
     crown: <path d="m3 6 5 5 4-7 4 7 5-5-2 13H5L3 6Z" />,
     trend: <path d="m3 17 6-6 4 4 8-9m-6 0h6v6" />,
     money: <path d="M12 2v20m5-16H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
+    feedback: <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5h8m-8 4h5" />,
     back: <path d="M20 12H5m6-6-6 6 6 6" />,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.65" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -236,6 +238,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
     { key: "overview", name: "Overview", icon: "grid" },
     { key: "users", name: "Registrations", icon: "users" },
     { key: "subscriptions", name: "Subscriptions", icon: "card" },
+    { key: "feedback", name: "Feedback & support", icon: "feedback" },
   ];
   const navItems = () => nav.map(n => <button className="admin-nav-item" key={n.key} aria-current={view === n.key ? "page" : undefined}
     onClick={() => { setView(n.key); window.scrollTo({ top: 0, behavior: "instant" }); }}><AdminIcon name={n.icon} /><span>{tr(n.name)}</span></button>);
@@ -244,7 +247,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
     ? "Track the growth and subscriptions of your Second Brain."
     : view === "users"
       ? "Track people arriving and starting to use the app."
-      : "Track conversion, confirmed payments and active subscriptions.";
+      : view === "feedback" ? "Review suggestions, bugs and support requests." : "Track conversion, confirmed payments and active subscriptions.";
   const free = s.total_users - s.pro_active;
   const metric = (label: string, value: string, glyph: Glyph, subtitle: string, tone?: "green" | "amber", onClick?: () => void) =>
     <Kpi label={tr(label)} value={value} glyph={glyph} subtitle={subtitle} tone={tone} onClick={onClick} />;
@@ -346,6 +349,7 @@ function Dashboard({ stats: s, view, setView, days, setDays, refresh, refreshing
           </tbody></table><p className="admin-table-note"><Icon nome="cadeado" />{tr("No card details, documents or payment credentials are displayed.")}</p>
         </section>
       </>}
+      {view === "feedback" && <AdminFeedback revision={revision} />}
       <footer className="admin-footer">
         <p>{tr("Updated")}: {new Date(s.as_of).toLocaleString(locale, { timeZone: "America/Fortaleza", dateStyle: "short", timeStyle: "short" })} · UTC−3</p>
         <p>{tr("Registrations reflect app entry; legacy linked accounts use the Auth creation date. First approved charges use the recorded provider update date, which may change on reconciliation.")}</p>
