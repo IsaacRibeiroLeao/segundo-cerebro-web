@@ -33,3 +33,10 @@ it("validates aggregate login visits and rejects inconsistent counts", () => {
   expect(isAdminStats({...sample, login_visits: {...sample.login_visits, period: 2}})).toBe(false);
   expect(isAdminStats({...sample, login_visits: {...sample.login_visits, series: [{date:"2026-12-17",visits:3}]}})).toBe(false);
 });
+
+it("reconciles monthly and annual subscribers with the totals",()=>{
+  const yearly={...sample,total_users:2,pro_active:2,renewing:2,pro_monthly:1,pro_annual:1,renewing_monthly:1,renewing_annual:1};
+  expect(isAdminStats(yearly)).toBe(true);
+  expect(isAdminStats({...yearly,pro_annual:2})).toBe(false);
+  expect(isAdminStats({...yearly,renewing_annual:undefined})).toBe(false);
+});

@@ -20,6 +20,10 @@ export type AdminStats = {
   users_with_notes: number;
   pro_active: number;
   renewing: number;
+  pro_monthly?: number;
+  pro_annual?: number;
+  renewing_monthly?: number;
+  renewing_annual?: number;
   started: number;
   pending: number;
   paused: number;
@@ -56,7 +60,13 @@ export function isAdminStats(value: unknown): value is AdminStats {
   if (!value || typeof value !== "object") return false;
   const s = value as AdminStats;
   const visits = s.login_visits;
-  return typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
+  // Older deployments may omit the breakdown; if provided, require all four
+  // counts and reconcile them with the original aggregate fields.
+  const split=[s.pro_monthly,s.pro_annual,s.renewing_monthly,s.renewing_annual];
+  const validSplit=split.every(n=>n===undefined) ||
+    (split.every(count) && (s.pro_monthly ?? 0)+(s.pro_annual ?? 0)===s.pro_active &&
+    (s.renewing_monthly ?? 0)+(s.renewing_annual ?? 0)===s.renewing);
+  return validSplit && typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
     date(s.today) && [7, 30, 90].includes(s.days) &&
     totalKeys.every(key => count(s[key])) &&
     (s.journey === undefined || isJourneyStats(s.journey)) &&

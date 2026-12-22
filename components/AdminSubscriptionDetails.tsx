@@ -51,13 +51,13 @@ export function AdminSubscriptionDetails({ token, revision }: { token: string; r
     async function load() {
       let next: Result = { key, error: "unavailable" };
       try {
-        const response = await fetch("/api/admin/subscriptions?filter=" + filter + "&page=" + page, {
+        const response = await fetch("/api/admin/subscriptions?v=2&filter=" + filter + "&page=" + page, {
           headers: { Authorization: "Bearer " + token },
           cache: "no-store",
           signal: controller.signal,
         });
         const body = await response.json();
-        if (response.ok && body.access === "granted" && isSubscriptionPage(body.details) &&
+        if (response.ok && body.access === "granted" && isSubscriptionPage(body.details,2) &&
           body.details.filter === filter && body.details.page === page) next = { key, data: body.details };
         else if (response.status === 401 || response.status === 403) next = { key, error: "denied" };
       } catch { /* No personal information or provider errors are logged. */ }
@@ -128,6 +128,7 @@ function ContactRow({ row, date }: { row: SubscriptionDetail; date: (value: stri
       {row.pro_active && <small>{tr("Subscription status")}: {tr(subscriptionLabels[row.subscription_status])}</small>}
     </div>
     <dl className="admin-contact-dates">
+      {row.billing_cycle && row.amount_cents!==undefined && <div><dt>{tr("Billing cycle")}</dt><dd>{tr(row.billing_cycle==="annual"?"Annual":"Monthly")} · {new Intl.NumberFormat(locale,{style:"currency",currency:"BRL"}).format(row.amount_cents/100)}</dd></div>}
       <div><dt>{tr("Latest attempt")}</dt><dd>{date(row.initiated_at)}</dd></div>
       <div><dt>{tr("Provider update")}</dt><dd>{date(row.subscription_updated_at)}</dd></div>
       <div><dt>{tr("Latest charge for this attempt")}</dt><dd>{tr(payment)}{row.payment_updated_at && <small>{date(row.payment_updated_at)}</small>}</dd></div>

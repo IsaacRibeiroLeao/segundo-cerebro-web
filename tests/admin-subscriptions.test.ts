@@ -33,3 +33,11 @@ describe("admin subscription response", () => {
     expect(isSubscriptionFilter("anything_else")).toBe(false);
   });
 });
+
+it("validates the versioned annual billing details without accepting extra data",()=>{
+  const annual={...row,billing_cycle:"annual",amount_cents:14900};
+  expect(isSubscriptionPage({...page,rows:[annual]},2)).toBe(true);
+  expect(isSubscriptionPage({...page,rows:[{...annual,amount_cents:1490}]},2)).toBe(false);
+  expect(isSubscriptionPage({...page,rows:[{...annual,provider_id:"secret"}]},2)).toBe(false);
+  expect(isSubscriptionPage({...page,rows:[annual]})).toBe(false);
+});

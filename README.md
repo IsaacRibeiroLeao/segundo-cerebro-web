@@ -124,3 +124,37 @@ Configuração:
    Teste entrada nova, conta existente, cancelamento, recuperação por e-mail
    e admin antes de divulgar. A integração não vincula usuários pelo próprio
    código: preserva a identidade gerenciada pelo Supabase.
+
+### Planos Pro e idempotência
+
+O Pro mensal custa R$ 14,90 (1 mês) e o anual custa R$ 149,00 (12 meses),
+com renovação automática e os mesmos limites mensais de IA. O backend escolhe
+o valor e a frequência a partir do catálogo, nunca de um preço enviado pelo
+cliente. A migração mantém todas as assinaturas anteriores no mensal e não
+altera a vigência dos pagamentos existentes.
+
+Cada criação usa um Idempotency-Key UUID por intenção, vinculado à conta e a
+uma única referência de checkout. A transação serializa as reservas por conta
+e preserva o índice de uma única assinatura aberta; um retry não cria um novo
+checkout e uma troca de ciclo exige cancelar o checkout pendente. A referência
+também é enviada ao Mercado Pago como X-Idempotency-Key. A documentação de
+criação de assinatura não garante esse cabeçalho nesse endpoint: o sistema
+não depende dele. Se o POST tiver resultado incerto, não envia outro POST:
+consulta a assinatura no provedor e só reconcilia uma referência exata;
+se não localizar a assinatura, mantém a reserva para revisão.
+
+O cancelamento usa a referência da assinatura da própria conta e não pode
+cancelar uma assinatura nova por replay de um pedido antigo. Webhooks
+verificam a assinatura HMAC, reconsultam o provedor, conferem valor, moeda,
+frequência e referência, e gravam uma única cobrança por invoice/payment ID.
+A vigência de uma fatura é calculada uma vez e não é estendida por replay.
+Status antigos não reabrem uma assinatura cancelada nem substituem uma
+atualização de pagamento mais recente. O acesso Pro só vem de cobrança
+aprovada, válida e ainda dentro da vigência; cancelar impede renovações
+futuras sem encurtar o período pago. A receita mensal recorrente no admin
+normaliza renovações anuais dividindo por doze, não representa dinheiro recebido.
+
+Antes de liberar uma mudança de plano/preço, aplique a migração compatível com
+o código anterior, verifique os limites/permissões e publique a alteração
+da aplicação. Teste o checkout em modo de teste do Mercado Pago sem
+cobrar um cliente real.
