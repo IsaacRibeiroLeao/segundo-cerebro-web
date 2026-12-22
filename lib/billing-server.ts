@@ -1,5 +1,6 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import {authenticatedDb,createServerDb,ServerAuthError} from "./server/supabase";
+import {BodyError,privateJson} from "./server/http";
 
 import { BILLING_PLANS, isBillingCycle, isRequestKey, matchesAmount, providerCycle, type BillingCycle } from "./billing-plans";
 const BACK_URL = "https://segundo-cerebro-web-psi.vercel.app/perfil#assinatura";
@@ -10,35 +11,22 @@ export class ProviderError extends Error {
   constructor(public status: number) { super("Mercado Pago request failed"); }
 }
 export function respondError(e: unknown) {
-  if (e instanceof BillingError) return Response.json({ error: e.message }, {status:e.status});
+  if (e instanceof BillingError || e instanceof BodyError || e instanceof ServerAuthError) return privateJson({ error: e.message },e.status);
   console.error("Billing operation failed", e instanceof ProviderError ? e.status : "internal");
-  return Response.json({error:"Billing is temporarily unavailable. Please try again later."}, {status:503});
+  return privateJson({error:"Billing is temporarily unavailable. Please try again later."},503);
 }
 function env(name: string) {
   const v = process.env[name];
   if (!v) throw new BillingError(503, "Billing is not configured yet.");
   return v;
 }
-function client(token?: string) {
-  return createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("NEXT_PUBLIC_SUPABASE_ANON_KEY"), {
-    auth:{persistSession:false,autoRefreshToken:false},
-    ...(token ? {global:{headers:{Authorization:"Bearer "+token}}} : {})
-  });
-}
-export async function auth(request: Request) {
-  const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
-  if (!token) throw new BillingError(401,"Please sign in.");
-  const db = client(token);
-  const {data,error} = await db.auth.getUser(token);
-  if (error || !data.user) throw new BillingError(401,"Please sign in.");
-  return {db,user:data.user};
-}
+export const auth=authenticatedDb;
 type Subscription = {reference:string;user_id:string;provider_id:string|null;status:string;checkout_url:string|null;created?:boolean;billing_cycle:BillingCycle;amount_cents:number;blocked?:boolean};
 type ProviderSubscription = {id:string;external_reference:string;status:string;init_point?:string;last_modified?:string;date_created?:string;auto_recurring?:{frequency:number;frequency_type:string;transaction_amount:number;currency_id:string}};
 type Invoice = {id:string|number;preapproval_id:string;currency_id:string;transaction_amount:string|number;debit_date:string;last_modified:string;payment?:{id?:string|number;status?:string}};
 type Payment = {id:string|number;status:string;transaction_amount:number;currency_id:string;date_last_updated:string;transaction_amount_refunded?:number};
 export async function backend<T>(action:string, data:Record<string,unknown>):Promise<T> {
-  const {data:result,error} = await client().rpc("sc_billing_backend",{p_key:env("SC_BILLING_DATABASE_KEY"),p_action:action,p_data:data});
+  const {data:result,error} = await createServerDb().rpc("sc_billing_backend",{p_key:env("SC_BILLING_DATABASE_KEY"),p_action:action,p_data:data});
   if (error) throw new BillingError(503,"Billing database is unavailable.");
   return result as T;
 }

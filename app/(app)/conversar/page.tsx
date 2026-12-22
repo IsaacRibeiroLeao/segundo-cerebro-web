@@ -4,8 +4,10 @@ import { useLegal } from "@/components/LegalGate";
 import { ChoiceGroup } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect,useMemo,useContext, useRef, useState } from "react";
 import { conversar, processarNota, prosear, transcrever } from "@/lib/cerebro";
+import {Conta} from "@/components/Conta";
+import {accountStorage,LOCAL_KEYS} from "@/lib/client/account-storage";
 import { supabase } from "@/lib/supabase";
 import type { Mensagem, Percepcao } from "@/lib/types";
 import { ListaFontes, TextoComCitacoes } from "@/components/Citacoes";
@@ -22,9 +24,14 @@ const SUGESTOES = [
   "Where do I see tension or contradiction in my notes?",
 ];
 
-const CHAVE = "sc_chat_v1";
-const CHAVE_PROSA = "sc_prosa_v1";
-const CHAVE_MODO = "sc_chat_modo_v1";
+const CHAVE=LOCAL_KEYS.chat;
+const CHAVE_PROSA=LOCAL_KEYS.prose;
+const CHAVE_MODO=LOCAL_KEYS.chatMode;
+function lerMensagens(raw:string):Mensagem[]{
+  const value:unknown=JSON.parse(raw);
+  if(!Array.isArray(value))return [];
+  return value.filter((m):m is Mensagem=>!!m&&typeof m==="object"&&["user","assistant"].includes(m.role)&&typeof m.content==="string").slice(-40);
+}
 const ABERTURAS = ["Help me reflect on my day.", "I’d like to talk through a concern.", "A passage stayed with me today."];
 
 export default function Conversar(){
@@ -32,6 +39,7 @@ export default function Conversar(){
   return legal?.ai?<ChatContent/>:<section className="panel sc-privacy-settings"><h2>{tr("AI is disabled")}</h2><p>{tr("AI is disabled until you authorize it in Privacy.")}</p><Link href="/perfil#privacidade" className="action action-primary">{tr("Review privacy")}</Link></section>;
 }
 function ChatContent() {
+  const account=useContext(Conta);const storage=useMemo(()=>accountStorage(account),[account]);
   const { tr, locale } = useLanguage();
   const [modo, setModo] = useState<"conversa" | "notas">("conversa");
   const [carregado, setCarregado] = useState(false);
@@ -58,34 +66,34 @@ function ChatContent() {
 
   useEffect(() => {
     try {
-      const m = localStorage.getItem(CHAVE_MODO) === "notas" ? "notas" : "conversa";
-      const salvo = localStorage.getItem(m === "notas" ? CHAVE : CHAVE_PROSA);
+      const m = storage.get(CHAVE_MODO) === "notas" ? "notas" : "conversa";
+      const salvo = storage.get(m === "notas" ? CHAVE : CHAVE_PROSA);
       /* eslint-disable react-hooks/set-state-in-effect */
       setModo(m);
-      if (salvo) setMsgs(JSON.parse(salvo));
+      if (salvo) setMsgs(lerMensagens(salvo));
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       /* ignora */
     }
     setCarregado(true);
-  }, []);
+  }, [storage]);
 
   useEffect(() => {
     if (!carregado) return;
     try {
-      localStorage.setItem(modo === "notas" ? CHAVE : CHAVE_PROSA, JSON.stringify(msgs.slice(-40)));
+      storage.set(modo === "notas" ? CHAVE : CHAVE_PROSA, JSON.stringify(msgs.slice(-40)));
     } catch {
       /* ignora */
     }
     if (msgs.length) fim.current?.scrollIntoView({ behavior: "smooth" });
-  }, [msgs, modo, carregado]);
+  }, [msgs, modo, carregado, storage]);
 
   function trocarModo(novo: "conversa" | "notas") {
     if (novo === modo) return;
     try {
-      localStorage.setItem(CHAVE_MODO, novo);
-      const salvo = localStorage.getItem(novo === "notas" ? CHAVE : CHAVE_PROSA);
-      setMsgs(salvo ? JSON.parse(salvo) : []);
+      storage.set(CHAVE_MODO, novo);
+      const salvo = storage.get(novo === "notas" ? CHAVE : CHAVE_PROSA);
+      setMsgs(salvo ? lerMensagens(salvo) : []);
     } catch {
       setMsgs([]);
     }

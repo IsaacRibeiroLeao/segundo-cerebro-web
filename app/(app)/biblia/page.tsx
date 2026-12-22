@@ -4,8 +4,10 @@ import { useLanguage } from "@/components/Language";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState,useContext } from "react";
 import { capitulo as buscarCapitulo } from "@/lib/cerebro";
+import {Conta} from "@/components/Conta";
+import {accountStorage,LOCAL_KEYS} from "@/lib/client/account-storage";
 import { useDados } from "@/lib/dados";
 import { useLeitura } from "@/lib/leitura";
 import { CAPITULOS, NOMES_LIVROS, TOTAL_CAPITULOS, proximoNaoLido, vizinho } from "@/lib/livros";
@@ -14,15 +16,15 @@ import { Pensando } from "@/components/Pensando";
 import { CORES_GRIFO, useGrifos, type CorGrifo } from "@/lib/grifos";
 
 const PRIMEIRO_NT = 39;
-const POS = "sc_biblia_pos_v1";
-const RASCUNHO = "sc_rascunho_v1";
+const POS = LOCAL_KEYS.biblePosition;
+const RASCUNHO = LOCAL_KEYS.draft;
 
-function posicaoInicial(): { livro: number; capitulo: number } {
+function posicaoInicial(storage:ReturnType<typeof accountStorage>): { livro: number; capitulo: number } {
   try {
     const query = new URLSearchParams(window.location.search);
     const p = query.has("livro") && query.has("capitulo")
       ? { livro: Number(query.get("livro")), capitulo: Number(query.get("capitulo")) }
-      : JSON.parse(localStorage.getItem(POS) ?? "null");
+      : JSON.parse(storage.get(POS) ?? "null");
     if (p && Number.isInteger(p.livro) && Number.isInteger(p.capitulo) && p.livro >= 0 && p.livro < CAPITULOS.length && p.capitulo >= 1 && p.capitulo <= CAPITULOS[p.livro]) return p;
   } catch { /* posição ilegível: começa do início */ }
   return { livro: 0, capitulo: 1 };
@@ -31,6 +33,7 @@ function posicaoInicial(): { livro: number; capitulo: number } {
 export default function Biblia() {
   const { tr, locale } = useLanguage();
   const router = useRouter();
+  const account=useContext(Conta);const storage=useMemo(()=>accountStorage(account),[account]);
   const [pos, setPos] = useState<{ livro: number; capitulo: number }>({ livro: 0, capitulo: 1 });
   const [pronto, setPronto] = useState(false);
   const [texto, setTexto] = useState<Versiculos | null>(null);
@@ -43,13 +46,13 @@ export default function Biblia() {
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPos(posicaoInicial());
+    setPos(posicaoInicial(storage));
     setPronto(true);
-  }, []);
+  }, [storage]);
 
   useEffect(() => {
     if (!pronto) return;
-    try { localStorage.setItem(POS, JSON.stringify(pos)); } catch { /* sem armazenamento: tudo bem */ }
+    try { storage.set(POS, JSON.stringify(pos)); } catch { /* sem armazenamento: tudo bem */ }
     let vivo = true;
     /* eslint-disable react-hooks/set-state-in-effect */
     setTexto(null);
@@ -60,7 +63,7 @@ export default function Biblia() {
       .then((t) => { if (vivo) setTexto(t); })
       .catch((e) => { if (vivo) setErro((e as Error).message); });
     return () => { vivo = false; };
-  }, [pos, pronto]);
+  }, [pos, pronto, storage]);
 
   const chave = `${pos.livro}:${pos.capitulo}`;
   const lido = lidos?.has(chave) ?? false;
@@ -98,7 +101,7 @@ export default function Biblia() {
   }
 
   function anotar() {
-    try { localStorage.setItem(RASCUNHO, JSON.stringify({ conteudo: "", refs: rotuloSelecao(), tags: "" })); } catch { /* sem armazenamento */ }
+    try { storage.set(RASCUNHO, JSON.stringify({ conteudo: "", refs: rotuloSelecao(), tags: "" })); } catch { /* sem armazenamento */ }
     router.push("/");
   }
 

@@ -6,8 +6,15 @@ export function calcularLayout(n: number, arestas: ArestaIdx[], L: number, A: nu
     const ang = (i / Math.max(n, 1)) * Math.PI * 2;
     return { x: L / 2 + Math.cos(ang) * L * 0.28, y: A / 2 + Math.sin(ang) * A * 0.3 };
   });
+  // Preserve the full map while bounding the quadratic force calculation.
+  if (n > 1000) {
+    const columns = Math.ceil(Math.sqrt(n * L / A));
+    const rows = Math.ceil(n / columns);
+    return pos.map((_, i) => ({ x: 50 + (i % columns) * (L - 100) / Math.max(1, columns - 1), y: 40 + Math.floor(i / columns) * (A - 90) / Math.max(1, rows - 1) }));
+  }
   const escala = L / 800;
-  for (let it = 0; it < 300; it++) {
+  const iterations = Math.max(12, Math.min(300, Math.floor(12_000_000 / Math.max(1, n * n))));
+  for (let it = 0; it < iterations; it++) {
     const f = pos.map(() => ({ x: 0, y: 0 }));
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {

@@ -166,3 +166,7 @@ cobrar um cliente real.
 - Perfil → Feedback e suporte: relatos autenticados, incluindo reclamações de cobrança/reembolso e privacidade; status e histórico. Admin → Feedback e suporte: acesso mediante allowlist e AAL2, filtros e alteração de status. E-mail de contato exibido quando autorizado pelo autor. A equipe precisa verificar e atender os pedidos — não há envio automático de e-mail ou reembolso automático.
 - A identificação publicada usa o endereço comercial informado pelo operador (bairro, cidade e CEP); completar logradouro/número e rever os documentos e operações com assessoria jurídica. Confirmar contratos de tratamento e transferência internacional, configuração de retenção e processo para atendimento e exclusão de dados. O Gemini utilizado deve permanecer vinculado ao faturamento ativo.
 - Implantação em duas etapas: aplicar migrações de feedback/aceite (enforcement inicialmente desativado), implantar a Edge Function `cerebro` e o frontend; após validar ambos em produção, ativar o enforcement da versão. Não ativar antes de o fluxo de aceite estar disponível.
+
+### Arquitetura e manutenção
+
+Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para os limites entre camadas, regras de segurança e procedimento de atualização.

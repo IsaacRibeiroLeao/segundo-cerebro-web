@@ -7,7 +7,7 @@ const DIMS = 768;
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export async function gemini(path: string, body: unknown) {
-  if (!GEMINI_KEY) throw new HttpError(503, "GEMINI_API_KEY não configurada no servidor.");
+  if (!GEMINI_KEY) throw new HttpError(503, "IA temporariamente indisponível.");
   // Até 3 tentativas para falhas passageiras (rede, 5xx), com espera crescente e limite de tempo.
   const esperas = [0, 500, 1500];
   let ultimo = "";
@@ -20,16 +20,17 @@ export async function gemini(path: string, body: unknown) {
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(45000),
       });
-      if (res.status === 429) throw new HttpError(429, "Limite gratuito do Gemini atingido. Tente de novo em instantes.");
+      if (res.status === 429) throw new HttpError(429, "Limite da IA atingido. Tente de novo em instantes.");
       if (res.ok) return await res.json();
-      ultimo = `${res.status}: ${(await res.text()).slice(0, 300)}`;
+      ultimo = String(res.status);
+      void res.body?.cancel();
       if (res.status < 500) break; // erro do pedido: repetir não ajuda
     } catch (e) {
       if (e instanceof HttpError) throw e;
-      ultimo = String(e);
+      ultimo = "network_or_parse_failure";
     }
   }
-  console.error("Falha no Gemini:", path, ultimo); // o detalhe fica só no log do servidor
+  console.error("Gemini request failed:", ultimo);
   throw new HttpError(502, "A IA está instável agora. Tente de novo em instantes.");
 }
 
@@ -43,8 +44,9 @@ export async function embed(text: string, tipo: "doc" | "query"): Promise<number
   }
   const data = await gemini(`${EMB_MODEL}:embedContent`, body);
   const values: number[] | undefined = data?.embedding?.values ?? data?.embeddings?.[0]?.values;
-  if (!values || values.length !== DIMS) throw new HttpError(502, "Embedding inválido retornado pelo Gemini.");
-  const norm = Math.sqrt(values.reduce((s, v) => s + v * v, 0)) || 1;
+  if (!Array.isArray(values) || values.length !== DIMS || values.some(v => typeof v !== "number" || !Number.isFinite(v))) throw new HttpError(502, "Embedding inválido retornado pelo Gemini.");
+  const norm = Math.sqrt(values.reduce((s, v) => s + v * v, 0));
+  if (!Number.isFinite(norm) || norm <= 0) throw new HttpError(502, "Embedding inválido retornado pelo Gemini.");
   return values.map((v) => v / norm);
 }
 

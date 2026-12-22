@@ -766,5 +766,8 @@
   "AI is disabled": "IA desativada",
   "Dictate by voice (your browser may process the audio)": "Ditado por voz (o navegador pode processar o áudio)",
   "You can also contact support by email:": "Você também pode falar com o suporte por e-mail:",
-  "AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.": "A IA exige autorização separada em Privacidade. Sem ela, os recursos de IA ficam indisponíveis, mesmo com assinatura paga."
+  "AI requires separate authorization in Privacy. Without it, AI features are unavailable, even with a paid subscription.": "A IA exige autorização separada em Privacidade. Sem ela, os recursos de IA ficam indisponíveis, mesmo com assinatura paga.",
+  "Could not load your notes. Please try again.": "Não foi possível carregar suas anotações. Tente novamente.",
+  "Choose a valid image up to 10 MB.": "Escolha uma imagem válida de até 10 MB.",
+  "Invalid profile photo.": "Foto de perfil inválida."
 }

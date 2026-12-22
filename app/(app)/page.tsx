@@ -6,7 +6,9 @@ import { useLanguage } from "@/components/Language";
 import { AnimatedLandscape } from "@/components/AnimatedLandscape";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState,useContext,useMemo } from "react";
+import {Conta} from "@/components/Conta";
+import {accountStorage,LOCAL_KEYS} from "@/lib/client/account-storage";
 import { supabase } from "@/lib/supabase";
 import {
   parseLista,
@@ -33,7 +35,7 @@ function saudacao() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-const RASCUNHO = "sc_rascunho_v1";
+const RASCUNHO = LOCAL_KEYS.draft;
 
 function estatisticas(datas: string[]) {
   const inicio = new Date();
@@ -62,6 +64,7 @@ function diasSeguidos(datas: string[]) {
 export default function Hoje() {
   const { tr, locale } = useLanguage();
   const {state:legal}=useLegal();
+  const account=useContext(Conta);const storage=useMemo(()=>accountStorage(account),[account]);
   const { notas, recarregar } = useDados();
   const [conteudo, setConteudo] = useState("");
   const [refs, setRefs] = useState("");
@@ -83,34 +86,34 @@ export default function Hoje() {
   // Rascunho: o que está sendo escrito sobrevive a trocar de aba ou recarregar.
   useEffect(() => {
     try {
-      const r = JSON.parse(localStorage.getItem(RASCUNHO) ?? "null");
+      const r = JSON.parse(storage.get(RASCUNHO) ?? "null");
       if (r) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setConteudo(r.conteudo ?? "");
-        setRefs(r.refs ?? "");
-        setTags(r.tags ?? "");
+        setConteudo(typeof r.conteudo==="string"?r.conteudo:"");
+        setRefs(typeof r.refs==="string"?r.refs:"");
+        setTags(typeof r.tags==="string"?r.tags:"");
       }
     } catch {
       /* rascunho ilegível: ignora */
     }
     rascunhoPronto.current = true;
-  }, []);
+  }, [storage]);
   useEffect(() => {
     if (!rascunhoPronto.current) return;
     const t = setTimeout(() => {
       try {
         if (conteudo || refs || tags)
-          localStorage.setItem(
+          storage.set(
             RASCUNHO,
             JSON.stringify({ conteudo, refs, tags }),
           );
-        else localStorage.removeItem(RASCUNHO);
+        else storage.remove(RASCUNHO);
       } catch {
         /* sem armazenamento: tudo bem */
       }
     }, 400);
     return () => clearTimeout(t);
-  }, [conteudo, refs, tags]);
+  }, [conteudo, refs, tags, storage]);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("novo"))
@@ -173,7 +176,7 @@ export default function Hoje() {
     setRefs("");
     setTags("");
     try {
-      localStorage.removeItem(RASCUNHO);
+      storage.remove(RASCUNHO);
     } catch {
       /* sem armazenamento: tudo bem */
     }

@@ -1,39 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { supabase } from "./supabase";
-import { COLUNAS_NOTA, type Conexao, type Nota } from "./types";
+import { useCallback, useContext, useEffect, useSyncExternalStore } from "react";
+import {Conta} from "@/components/Conta";
+import {supabase} from "./supabase";
+import {COLUNAS_NOTA,type Conexao,type Nota} from "./types";
+import {createAccountCache} from "./client/account-cache";
 
-// Cache de módulo: navegar entre telas mostra o que já foi baixado na hora e atualiza em segundo plano.
-let cache: { notas: Nota[]; conexoes: Conexao[] } | null = null;
-export function limparCacheDados() { cache = null; }
+type Dados={notas:Nota[]|null;conexoes:Conexao[];erro:string|null};
+const cache=createAccountCache<Dados>({notas:null,conexoes:[],erro:null});
+export function limparCacheDados(account?:string){cache.clear(account);}
 
-export function useDados() {
-  const [notas, setNotas] = useState<Nota[] | null>(cache?.notas ?? null);
-  const [conexoes, setConexoes] = useState<Conexao[]>(cache?.conexoes ?? []);
-  const [erro, setErro] = useState<string | null>(null);
-
-  const recarregar = useCallback(async () => {
-    const [n, c] = await Promise.all([
-      supabase.from("sc_notas").select(COLUNAS_NOTA).order("created_at", { ascending: false }),
-      supabase.from("sc_conexoes").select("id, a, b, tipo, peso, motivo"),
-    ]);
-    if (n.error) {
-      setErro(n.error.message);
-      return;
+async function fetchDados(account:string):Promise<Dados>{
+  // Stable ordering and pagination so export/map do not silently stop at
+  // PostgREST's 1000-row default. Ownership is also enforced by database RLS.
+  async function fetchNotas(){
+    const all:Nota[]=[];const batch=500;
+    for(let offset=0;;offset+=batch){
+      const {data,error}=await supabase.from("sc_notas").select(COLUNAS_NOTA).eq("user_id",account).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+batch-1);
+      if(error)throw new Error(error.message);
+      all.push(...(data??[]) as unknown as Nota[]);
+      if(!data||data.length<batch)return all;
     }
-    setErro(null);
-    cache = { notas: (n.data ?? []) as unknown as Nota[], conexoes: (c.data ?? []) as Conexao[] };
-    setNotas(cache.notas);
-    setConexoes(cache.conexoes);
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    recarregar();
-  }, [recarregar]);
-
-  return { notas, conexoes, erro, recarregar };
+  }
+  async function fetchConexoes(){
+    const all:Conexao[]=[];const batch=500;
+    for(let offset=0;;offset+=batch){
+      const {data,error}=await supabase.from("sc_conexoes").select("id,a,b,tipo,peso,motivo").eq("user_id",account).order("id").range(offset,offset+batch-1);
+      if(error)throw new Error(error.message);
+      all.push(...(data??[]) as Conexao[]);
+      if(!data||data.length<batch)return all;
+    }
+  }
+  try{const [notas,conexoes]=await Promise.all([fetchNotas(),fetchConexoes()]);return {notas,conexoes,erro:null};}
+  catch{return {...cache.get(account),erro:"Could not load your notes. Please try again."};}
+}
+export function useDados(){
+  const account=useContext(Conta);
+  const snapshot=useSyncExternalStore(
+    useCallback(f=>cache.subscribe(account,f),[account]),
+    useCallback(()=>cache.get(account),[account]),
+    ()=>cache.empty,
+  );
+  const recarregar=useCallback(()=>cache.load(account,()=>fetchDados(account),true),[account]);
+  useEffect(()=>{void cache.load(account,()=>fetchDados(account));},[account]);
+  return {...snapshot,recarregar};
 }
 
 export function baixar(nome: string, conteudo: string | Uint8Array<ArrayBuffer>, tipo: string) {
