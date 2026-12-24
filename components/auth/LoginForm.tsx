@@ -9,7 +9,12 @@ import {signupIssue,signupErrorMessage} from "@/lib/signup";
 import {supabase} from "@/lib/supabase";
 import {Icon} from "@/components/Icon";
 import {Landscape,Regras} from "./AuthPresentation";
-export function Login({ initialSignup = false, trackJourney = false, onPresentation }: { initialSignup?: boolean; trackJourney?: boolean; onPresentation?: () => void }) {
+export function Login({ initialSignup = false, trackJourney = false, onPresentation, onModeChange }: {
+  initialSignup?: boolean;
+  trackJourney?: boolean;
+  onPresentation?: () => void;
+  onModeChange?: (signup: boolean, replace?: boolean) => void;
+}) {
   const { tr } = useLanguage();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -19,6 +24,15 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
   const [enviando, setEnviando] = useState(false);
   const [ver, setVer] = useState(false);
   const [tremer, setTremer] = useState(0);
+
+  // Keep the email across routes, but clear sensitive fields on browser back/forward too.
+  if (onModeChange && criando !== initialSignup) {
+    setCriando(initialSignup);
+    setSenha("");
+    setVer(false);
+    setErro(null);
+    if (initialSignup) setAviso(null);
+  }
 
   const signupRecorded = useRef(false);
   useEffect(() => {
@@ -47,7 +61,8 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
 
   function mudarModo(cadastro: boolean) {
     if (trackJourney && criando && !cadastro) recordJourney("signup_back");
-    setCriando(cadastro);
+    if (onModeChange) onModeChange(cadastro);
+    else setCriando(cadastro);
     setSenha("");
     setVer(false);
     setAviso(null);
@@ -90,7 +105,8 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
           setTremer((n) => n + 1);
         } else if (!data.session) {
           if (trackJourney) recordJourney("signup_confirmation_pending");
-          setCriando(false);
+          if (onModeChange) onModeChange(false, true);
+          else setCriando(false);
           setSenha("");
           setVer(false);
           setAviso(

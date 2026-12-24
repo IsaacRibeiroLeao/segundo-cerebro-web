@@ -1,6 +1,6 @@
 "use client";
 import { PublicLanding } from "@/components/PublicLanding";
-import { usePathname, useRouter } from "next/navigation";
+import { redirect, usePathname, useRouter } from "next/navigation";
 
 import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -19,7 +19,7 @@ export function AuthGate({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [authMode, setAuthMode] = useState<"presentation" | "login" | "signup">("presentation");
+  const authPage = registerAccount && (pathname === "/login" || pathname === "/cadastro");
   const [session, setSession] = useState<Session | null>(null);
   const [carregando, setLoading] = useState(true);
   const [recuperando, setRecuperando] = useState(false);
@@ -34,7 +34,6 @@ export function AuthGate({
       if(previous && previous!==id)limparDadosLocais(previous);
       if(event==="SIGNED_OUT"){
         if(!previous)limparDadosLocais();
-        setAuthMode("presentation");
         setRecuperando(false);
       }
       if(event==="PASSWORD_RECOVERY")setRecuperando(true);
@@ -60,7 +59,7 @@ export function AuthGate({
   // or the admin login. A full reload counts as a new view; rendering and
   // changing language/register mode do not. No visitor ID or cookies.
   const visitRecorded = useRef(false);
-  const showPresentation = registerAccount && pathname === "/" && authMode === "presentation";
+  const showPresentation = registerAccount && pathname === "/";
   const publicLoginVisible = registerAccount && !carregando && !session && !showPresentation;
   useEffect(() => {
     if (!publicLoginVisible) {
@@ -94,14 +93,24 @@ export function AuthGate({
   if (recuperando && session)
     return <NovaSenha aoTerminar={() => setRecuperando(false)} />;
   if (!session) {
-    if (showPresentation) return <PublicLanding onLogin={() => { setAuthMode("login"); window.scrollTo(0, 0); }} onSignup={() => { setAuthMode("signup"); window.scrollTo(0, 0); }} />;
+    if (showPresentation) {
+      return <PublicLanding onLogin={() => router.push("/login")} onSignup={() => router.push("/cadastro")} />;
+    }
     const choosingPro = registerAccount && pathname === "/perfil" && new URLSearchParams(window.location.search).get("plano") === "pro";
-    return <Login key={authMode} initialSignup={authMode === "signup" || choosingPro} trackJourney={registerAccount}
-      onPresentation={choosingPro ? () => router.push("/#plans") : registerAccount && pathname === "/" ? () => {
-        setAuthMode("presentation");
-        window.scrollTo(0, 0);
-      } : undefined} />;
+    return (
+      <Login
+        key={authPage ? "public-auth" : pathname}
+        initialSignup={pathname === "/cadastro" || choosingPro}
+        trackJourney={registerAccount}
+        onModeChange={authPage ? (signup, replace) => {
+          const path = signup ? "/cadastro" : "/login";
+          if (replace) router.replace(path);
+          else router.push(path);
+        } : undefined}
+        onPresentation={choosingPro ? () => router.push("/#plans") : authPage ? () => router.push("/") : undefined}
+      />
+    );
   }
+  if (authPage) redirect("/");
   return <>{children(session)}</>;
 }
-
