@@ -863,5 +863,9 @@
   "This Google account is already in use. Choose another one.": "Essa conta Google já está em uso. Escolha outra.",
   "Google account linking is unavailable.": "A vinculação com o Google está indisponível.",
   "Google account linking was not completed.": "A vinculação com o Google não foi concluída.",
-  "Back to profile": "Voltar ao perfil"
+  "Back to profile": "Voltar ao perfil",
+  "Linking Google account…": "Vinculando conta Google…",
+  "Signing in with Google…": "Entrando com Google…",
+  "Please wait a moment.": "Aguarde um instante.",
+  "Back to sign in": "Voltar ao login"
 }

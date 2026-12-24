@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { LEGAL_VERSION, isLegalState, type LegalState } from "@/lib/legal";
 import { Icon } from "./Icon";
+import { AuthTransition } from "./auth/AuthTransition";
 import { Mark } from "./Mark";
 import { LegalLinks } from "./LegalLinks";
 import { useLanguage } from "./Language";
@@ -20,7 +21,7 @@ export function LegalGate({children}:{children:React.ReactNode}) {
   const [retry,setRetry]=useState(0);
   useEffect(()=>{
     let live=true;
-    void supabase.rpc("sc_legal_state").then(({data,error})=>{
+    void supabase.rpc("sc_legal_state").abortSignal(AbortSignal.timeout(12000)).then(({data,error})=>{
       if(!live)return;
       if(error||!isLegalState(data)){setState(null);setError(true);}
       else{setState(data);setError(false);}
@@ -29,9 +30,10 @@ export function LegalGate({children}:{children:React.ReactNode}) {
   },[retry]);
   // Always keep profile access available for support, cancellation and privacy rights.
   if(path==="/perfil" || path==="/notas" || state?.accepted) return <LegalContext.Provider value={{state, update:setState}}>{children}</LegalContext.Provider>;
+  if (!state && !error) return <AuthTransition />;
   return <main className="sc-legal-gate"><section className="panel sc-legal-gate-card">
     <div className="brand"><Mark/>Second Brain</div>
-    {state ? <LegalAcceptance state={state} onUpdate={setState}/> : <><h1>{tr(error?"Could not verify legal documents.":"Checking legal documents…")}</h1>{error&&<button className="action action-primary" onClick={()=>setRetry(n=>n+1)}>{tr("Try again")}</button>}</>}
+    {state ? <LegalAcceptance state={state} onUpdate={setState}/> : <><h1>{tr("Could not verify legal documents.")}</h1>{error&&<button className="action action-primary" onClick={()=>setRetry(n=>n+1)}>{tr("Try again")}</button>}</>}
     <Link href="/notas" className="text-sm underline">{tr("Read, export or delete existing notes")}</Link>
     <Link href="/perfil#feedback" className="text-sm underline">{tr("Account, cancellation and support")}</Link>
     <button type="button" className="text-muted text-sm underline" onClick={()=>void supabase.auth.signOut({scope:"local"})}>{tr("Sign out of account")}</button>

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {Login} from "./auth/LoginForm";
 import {NovaSenha} from "./auth/PasswordRecovery";
-import { Mark } from "./Mark";
+import { AuthTransition } from "./auth/AuthTransition";
 import { supabase } from "@/lib/supabase";
 import { limparDadosLocais } from "@/lib/sessao";
 
@@ -83,13 +83,7 @@ export function AuthGate({
     return () => document.removeEventListener("visibilitychange", record);
   }, [publicLoginVisible]);
 
-  if (carregando) {
-    return (
-      <div className="min-h-screen grid place-items-center">
-        <Mark />
-      </div>
-    );
-  }
+  if (carregando) return <AuthTransition />;
   if (recuperando && session)
     return <NovaSenha aoTerminar={() => setRecuperando(false)} />;
   if (!session) {

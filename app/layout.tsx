@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./refinements.css";
 import "./experience.css";
+import "./auth-transition.css";
 import { LanguageProvider } from "@/components/Language";
 import { RegistrarSW } from "@/components/RegistrarSW";
 

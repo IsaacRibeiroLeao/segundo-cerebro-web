@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mark } from "@/components/Mark";
+import { AuthTransition } from "@/components/auth/AuthTransition";
+import { Icon } from "@/components/Icon";
 import { useLanguage } from "@/components/Language";
 import { googleAvailable, googleAuthPath, googleLinkKey, googleLinkPath, googleLinkResult, googleRedirect, googleStartPath, isGoogleStart } from "@/lib/google-auth";
 import { supabase } from "@/lib/supabase";
@@ -20,6 +21,7 @@ const linkMessages = {
 export default function GoogleAuth() {
   const { tr } = useLanguage();
   const [state, setState] = useState<State>("connecting");
+  const [isLink, setIsLink] = useState(false);
   const [linkStatus, setLinkStatus] = useState<keyof typeof linkMessages | null>(null);
   const initiating = useRef(false);
   const failureRecorded = useRef(false);
@@ -71,6 +73,7 @@ export default function GoogleAuth() {
           },
         };
         if (linking || account) {
+          setIsLink(true);
           if (!account || error || data.session?.user.id !== account) return finishLink("changed");
           const { data: current, error: userError } = await supabase.auth.getUser();
           if (!alive) return;
@@ -113,18 +116,33 @@ export default function GoogleAuth() {
     return () => { alive = false; controller.abort(); };
   }, []);
 
-  return <main className="min-h-screen grid place-items-center p-5">
-    <section className="panel w-full max-w-sm p-7 text-center space-y-5">
-      <div className="flex justify-center"><Mark /></div>
-      {linkStatus ? <>
-        <h1 className="font-serif text-3xl text-ink" role="status">{tr(linkMessages[linkStatus])}</h1>
-        <button className="action action-primary w-full" onClick={() => window.location.replace("/perfil#google")}>{tr("Back to profile")}</button>
-      </> : <>
-      <h1 className="font-serif text-3xl text-ink">{tr(state === "connecting" ? "Connecting to Google…" : state === "unavailable" ? "Google sign-in is unavailable" : "Google sign-in was not completed")}</h1>
-      <p className="text-sm text-muted" role="status">{tr(state === "connecting" ? "Complete sign-in in your browser." : "You can try again or sign in using your email.")}</p>
-      {state === "failed" && <button className="action action-primary w-full" onClick={() => window.location.replace(googleStartPath)}>{tr("Try again")}</button>}
-      <button className="action action-outline w-full" onClick={() => window.location.replace("/")}>{tr("Back to presentation")}</button>
-      </>}
-    </section>
-  </main>;
+  const busy = !linkStatus && state === "connecting";
+  const title = linkStatus ? linkMessages[linkStatus]
+    : isLink ? "Linking Google account…"
+    : state === "connecting" ? "Signing in with Google…"
+    : state === "unavailable" ? "Google sign-in is unavailable"
+    : "Google sign-in was not completed";
+  const description = busy ? "Please wait a moment."
+    : linkStatus ? undefined : "You can try again or sign in using your email.";
+
+  function goBack() {
+    if (isLink) {
+      try { sessionStorage.removeItem(googleLinkKey); } catch { /* Storage blocked. */ }
+    }
+    window.location.replace(isLink ? "/perfil#google" : "/login");
+  }
+
+  return (
+    <AuthTransition google busy={busy} title={tr(title)} description={description && tr(description)}>
+      {state === "failed" && (
+        <button className="action action-primary" onClick={() => window.location.replace(googleStartPath)}>
+          {tr("Try again")}
+        </button>
+      )}
+      <button className="auth-transition-back" onClick={goBack}>
+        <Icon nome="avancar" />
+        {tr(isLink ? "Back to profile" : "Back to sign in")}
+      </button>
+    </AuthTransition>
+  );
 }
