@@ -131,10 +131,12 @@
 .session-panel p { margin-top: 6px; font-size: var(--label-size); }
 .session-panel .action {
   margin-left: auto;
-  border-color: color-mix(in srgb, var(--danger) 60%, var(--line));
   min-width: 150px;
 }
-.session-panel .action:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 8%, var(--card)); }
+.session-panel .danger-text {
+  border-color: color-mix(in srgb, var(--danger) 60%, var(--line));
+}
+.session-panel .danger-text:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 8%, var(--card)); }
 @container account (max-width: 755px) {
   .account-view .profile-grid { grid-template-columns: minmax(0,1fr); }
   .identity .hills.dawn { height: clamp(158px, 42cqw, 225px); }

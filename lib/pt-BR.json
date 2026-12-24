@@ -849,5 +849,19 @@
   "Actions by hour": "Ações por hora",
   "Total": "Total",
   "No study activity recorded today.": "Nenhuma atividade de estudo registrada hoje.",
-  "Peak hour": "Horário de pico"
+  "Peak hour": "Horário de pico",
+  "Open your profile in Chrome or Safari to link Google.": "Abra seu perfil no Chrome ou Safari para vincular o Google.",
+  "Allow session storage in your browser and try again.": "Permita o armazenamento da sessão no navegador e tente novamente.",
+  "Google account linked": "Conta Google vinculada",
+  "Sign in with Google": "Entrar com Google",
+  "Sign up with Google": "Cadastrar com Google",
+  "Google access": "Acesso com Google",
+  "You can sign in with Google.": "Você já pode entrar com o Google.",
+  "Choose a Google account you control. You can still sign in with your password and keep your notes and plan.": "Escolha uma conta Google sua. Você mantém suas notas, seu plano e o acesso por senha.",
+  "Link Google account": "Vincular Google",
+  "Your session changed. Sign in to the original account and try again.": "Sua sessão mudou. Entre na conta original e tente novamente.",
+  "This Google account is already in use. Choose another one.": "Essa conta Google já está em uso. Escolha outra.",
+  "Google account linking is unavailable.": "A vinculação com o Google está indisponível.",
+  "Google account linking was not completed.": "A vinculação com o Google não foi concluída.",
+  "Back to profile": "Voltar ao perfil"
 }

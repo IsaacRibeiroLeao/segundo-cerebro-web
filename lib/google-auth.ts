@@ -38,3 +38,21 @@ export async function googleAvailable(signal?: AbortSignal): Promise<boolean> {
 export function isEmbeddedSocialBrowser(userAgent: string) {
   return /Instagram|FBAN|FBAV|FB_IAB|TikTok|BytedanceWebview|Line\//i.test(userAgent);
 }
+
+// Keep the initiating account in this tab only, never in the redirect URL.
+export const googleLinkKey = "sc_google_link";
+export const googleLinkPath = googleAuthPath + "?link=1";
+
+type GoogleUser = { id: string; identities?: { provider: string }[] };
+
+export function hasGoogle(user: GoogleUser) {
+  return user.identities?.some(identity => identity.provider === "google") === true;
+}
+
+export function googleLinkResult(account: string, user: GoogleUser | null, code?: string | null) {
+  if (!user || user.id !== account) return "changed";
+  if (hasGoogle(user)) return "linked";
+  if (code === "identity_already_exists" || code === "email_exists") return "conflict";
+  if (code === "manual_linking_disabled") return "unavailable";
+  return "incomplete";
+}

@@ -151,9 +151,8 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
             ? tr("Save your first reflection for free. No credit card required.")
             : tr("Sign in to continue your study.")}
         </p>
-        {trackJourney && <GoogleSignIn disabled={enviando} signup={criando} />}
         <label
-          className="field mt-7 gap-3 anim-fade-up"
+          className="field mt-5 gap-3 anim-fade-up"
           style={{ animationDelay: "0.24s" }}
         >
           <input
@@ -197,6 +196,15 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
           </button>
         </label>
 
+        {!criando && (
+          <button
+            type="button"
+            onClick={esqueci}
+            className="block ml-auto min-h-11 text-sm text-accent underline-offset-4 hover:underline"
+          >
+            {tr("Forgot my password")}
+          </button>
+        )}
         {criando && <Regras senha={senha} />}
 
         {erro && (
@@ -215,21 +223,13 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
 
         <button
           disabled={enviando}
-          className="action action-primary mt-6 w-full anim-fade-up"
+          className={`action action-primary w-full anim-fade-up ${criando ? "mt-5" : "mt-1"}`}
           style={{ animationDelay: "0.36s" }}
         >
           {enviando ? tr("Please wait…") : criando ? tr("Create account") : tr("Sign in")}
         </button>
-        {!criando && (
-          <button
-            type="button"
-            onClick={esqueci}
-            className="mt-1 min-h-11 w-full text-sm text-muted underline-offset-4 hover:underline"
-          >
-            {tr("Forgot my password")}
-          </button>
-        )}
-        <div className="mt-3 border-t border-line pt-2 text-center text-sm text-muted">
+        {trackJourney && <GoogleSignIn disabled={enviando} signup={criando} />}
+        <div className="mt-2 text-center text-sm text-muted">
           {criando ? tr("Already have an account?") : tr("New to Second Brain?")}{" "}
           <button
             type="button"

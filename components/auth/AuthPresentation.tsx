@@ -34,7 +34,7 @@ export function Landscape() {
       </div>
       <p>
         {tr("Your Bible study notes,")}
-        <br />
+        {" "}
         {tr("connected.")}
       </p>
     </AnimatedLandscape>

@@ -21,22 +21,23 @@ export function GoogleSignIn({ disabled, signup=false }: { disabled: boolean; si
 
   async function copyLink(){
     try{
-      await navigator.clipboard.writeText(new URL("/",window.location.origin).href);
+      await navigator.clipboard.writeText(new URL(signup ? "/cadastro" : "/login",window.location.origin).href);
       setCopied(true);
     }catch{setCopied(false);}
   }
-  return <div className="mt-6 grid gap-4">
+  return <div className="mt-4 grid gap-4">
+    <div className="flex items-center gap-3 text-xs text-muted">
+      <span className="flex-1 border-t border-line" />
+      <span>{tr("or")}</span>
+      <span className="flex-1 border-t border-line" />
+    </div>
     {ready.embedded?<div className="notice text-sm">
       <p>{tr("To use Google, open Second Brain in Chrome or Safari. You can also continue with email here.")}</p>
       <button type="button" className="action action-outline mt-2 w-full" onClick={()=>void copyLink()}>{tr(copied?"Link copied":"Copy link to open in browser")}</button>
-    </div>:<button type="button" className="action action-outline w-full" disabled={disabled}
+    </div>:<button type="button" className="action action-outline sc-google-button w-full" disabled={disabled}
       onClick={() => {recordJourney(signup?"google_signup_start":"google_login_start");window.location.assign(googleStartPath);}}>
-      {tr("Continue with Google")}
+      <span aria-hidden="true" className="sc-google-mark" />
+      {tr(signup ? "Sign up with Google" : "Sign in with Google")}
     </button>}
-    <div className="flex items-center gap-3 text-xs text-muted">
-      <span className="flex-1 border-t border-line" />
-      <span>{tr("or use your email")}</span>
-      <span className="flex-1 border-t border-line" />
-    </div>
   </div>;
 }

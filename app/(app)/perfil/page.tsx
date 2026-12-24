@@ -1,5 +1,7 @@
 "use client";
+import type { User } from "@supabase/supabase-js";
 import { useLanguage, LanguagePicker } from "@/components/Language";
+import { GoogleAccount } from "@/components/GoogleAccount";
 import { HomeScreen } from "@/components/HomeScreen";
 import { LegalSettings } from "@/components/LegalGate";
 import { FeedbackPanel } from "@/components/FeedbackPanel";
@@ -32,7 +34,7 @@ export default function PerfilPage() {
   const { perfil, salvar } = usePerfil();
   const [draft, setDraft] = useState<string | null>(null);
   const nome = draft ?? perfil?.nome ?? "";
-  const [email, setEmail] = useState("");
+  const [user, setUser] = useState<User | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [ok, setOk] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -43,7 +45,7 @@ export default function PerfilPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? "");
+      setUser(data.user);
       if (data.user?.created_at) setDesde(data.user.created_at);
     });
   }, []);
@@ -156,7 +158,7 @@ export default function PerfilPage() {
               </div>
               <label htmlFor="account-email">{tr("Email")}</label>
               <div className="field readonly-email">
-                <input id="account-email" type="email" value={email} readOnly />
+                <input id="account-email" type="email" value={user?.email ?? ""} readOnly />
                 <Icon nome="cadeado" />
               </div>
               <div className="account-language">
@@ -170,6 +172,7 @@ export default function PerfilPage() {
             </form>
           </div>
           {erro && <p role="alert" className="notice mt-4">{tr(erro)}</p>}
+          {user && <GoogleAccount user={user} disabled={ocupado} />}
           <section className="panel session-panel">
             <Icon nome="sair" />
             <div>

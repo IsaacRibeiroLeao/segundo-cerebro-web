@@ -453,3 +453,17 @@
   .composer > button:last-child { padding-inline: 12px; }
   .bottom-nav a { font-size: 10px; }
 }
+
+.sc-google-mark { flex:none; width:20px; height:20px; background:url("/google.svg") center / contain no-repeat; }
+.auth .sc-google-button { min-height:48px; gap:12px; color:#1f1f1f; background:#fff; border:1px solid #747775; font-weight:500; }
+.auth .sc-google-button:hover:not(:disabled) { background:#f3f5f4; }
+@media (max-width: 910px) {
+  .auth:has(.sc-auth-return) .landscape { height:clamp(135px,21svh,210px); }
+}
+@media (min-width: 911px) {
+  .auth .landscape p { font-size:clamp(36px,3.85vw,72px); text-wrap:balance; }
+  .auth .landscape .flock { top:17%; height:7%; }
+}
+@media (max-width: 910px) {
+  .auth .landscape .flock { top:40%; }
+}
