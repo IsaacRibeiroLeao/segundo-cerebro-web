@@ -274,3 +274,14 @@
 .admin-journey-detail-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px; }
 .admin-journey-detail-grid .admin-rate { align-items:start;gap:10px; }
 @media(max-width:620px) { .admin-journey-detail-grid { grid-template-columns:1fr; } }
+
+.admin-activity { display:grid;grid-template-columns:minmax(225px,1fr) 2fr;align-items:center;gap:clamp(20px,4vw,64px);margin-top:20px;font-size:14px; }
+.admin-activity .admin-large-value { margin:0 5px 0 0;vertical-align:middle; }
+.admin-activity dl { margin-top:16px; }
+.admin-activity dd { font-weight:600; }
+.admin-activity-title { display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px; }
+.admin-hours { display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:clamp(2px,.35vw,6px);margin:15px 0 8px;padding:0;list-style:none; }
+.admin-hours li > div { display:flex;align-items:flex-end;height:106px;background:var(--accent-soft);border-radius:4px; }
+.admin-hours li span { width:100%;min-height:3px;background:var(--accent);border-radius:4px; }
+.admin-hours small { display:block;color:var(--muted);font-size:11px;margin-top:4px; }
+@media(max-width:760px) { .admin-activity { grid-template-columns:minmax(0,1fr); } }

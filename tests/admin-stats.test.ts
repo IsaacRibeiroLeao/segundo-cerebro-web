@@ -40,3 +40,14 @@ it("reconciles monthly and annual subscribers with the totals",()=>{
   expect(isAdminStats({...yearly,pro_annual:2})).toBe(false);
   expect(isAdminStats({...yearly,renewing_annual:undefined})).toBe(false);
 });
+
+it("checks daily activity against the report date and hourly totals", () => {
+  const activity = { date: sample.today, active: 1, previous: 2, notes: 1, chapters: 2, highlights: 0, hours: [0, 3] };
+  const valid = (patch: Partial<typeof activity>) => isAdminStats({ ...sample, activity: { ...activity, ...patch } });
+  expect(valid({})).toBe(true);
+  expect(valid({ active: 0, notes: 0, chapters: 0, hours: [0] })).toBe(true);
+  for (const patch of [{ active: 0 }, { active: 4 }, { previous: -1 }, { date: "2026-12-17" },
+    { hours: [1] }, { hours: [-1, 4] }, { hours: [...Array(24).fill(0), 3] }]) {
+    expect(valid(patch)).toBe(false);
+  }
+});

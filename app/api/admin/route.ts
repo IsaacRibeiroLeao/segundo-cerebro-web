@@ -1,6 +1,6 @@
 import { authenticatedDb, ServerAuthError } from "@/lib/server/supabase";
 import { privateJson as json, bearerToken } from "@/lib/server/http";
-import { isAdminStats } from "@/lib/admin-stats";
+import { isAdminStats, isDailyActivity } from "@/lib/admin-stats";
 
 export async function GET(request: Request) {
   const token = bearerToken(request);
@@ -23,6 +23,9 @@ export async function GET(request: Request) {
       return json({ error: "unavailable" }, 503);
     }
     if (!isAdminStats(stats)) return json({ error: "unavailable" }, 503);
+    // A missing activity migration must not take down the rest of the dashboard.
+    const { data: activity } = await db.rpc("sc_admin_daily_activity");
+    if (isDailyActivity(activity, stats.today)) stats.activity = activity;
     return json({ access: "granted", stats });
   } catch (error) {
     if(error instanceof ServerAuthError && error.status===401)return json({access:"denied"},401);

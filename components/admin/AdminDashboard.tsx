@@ -1,4 +1,5 @@
 "use client";
+import {DailyActivityPanel} from "./DailyActivityPanel";
 import Link from "next/link";
 import {useLanguage} from "@/components/Language";
 import {Icon} from "@/components/Icon";
@@ -61,6 +62,7 @@ export function Dashboard({ stats: s, view, setView, days, setDays, refresh, ref
           {metric("Subscriptions initiated", number(s.started), "card", number(s.pending) + " " + tr("awaiting confirmation"), "amber", () => { setView("subscriptions"); window.scrollTo({ top: 0, behavior: "instant" }); })}
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
         </div>
+        <DailyActivityPanel activity={s.activity} />
         {s.journey && <PublicJourney stats={s} />}
         <LoginVisits stats={s} />
         <div className="admin-two">

@@ -836,5 +836,18 @@
   "Google login started": "Login com Google iniciado",
   "Google sign-in failures": "Falhas na entrada com Google",
   "New accounts that accepted current terms": "Novos usuários que aceitaram os termos atuais",
-  "These are separate counts, not individual abandonment records. Exits are explicit back actions; other departures may not be recorded.": "São contagens independentes, não registros individuais de abandono. As saídas representam ações explícitas de voltar; outras saídas podem não ter sido registradas."
+  "These are separate counts, not individual abandonment records. Exits are explicit back actions; other departures may not be recorded.": "São contagens independentes, não registros individuais de abandono. As saídas representam ações explícitas de voltar; outras saídas podem não ter sido registradas.",
+  "Study activity today": "Atividade de estudo hoje",
+  "Activity data unavailable.": "Dados de atividade indisponíveis.",
+  "Each account counts once if it saved at least one of the actions below. Deleted records are excluded.": "Cada conta com pelo menos uma das ações abaixo conta uma vez. Registros excluídos ficam de fora.",
+  "Notes created": "Notas criadas",
+  "Chapters marked as read": "Capítulos marcados como lidos",
+  "Highlights added": "Grifos adicionados",
+  "active account": "conta ativa",
+  "active accounts": "contas ativas",
+  "Yesterday at this time": "Ontem até este horário",
+  "Actions by hour": "Ações por hora",
+  "Total": "Total",
+  "No study activity recorded today.": "Nenhuma atividade de estudo registrada hoje.",
+  "Peak hour": "Horário de pico"
 }

@@ -36,6 +36,7 @@ export type AdminStats = {
   cancelled: number;
   failed: number;
   first_approved_period: number;
+  activity?: DailyActivity;
   journey?: JourneyStats;
   login_visits: {
     since: string;
@@ -76,6 +77,7 @@ export function isAdminStats(value: unknown): value is AdminStats {
   return validSplit && (s.renewing_launch===undefined || (count(s.renewing_launch) && s.renewing_launch<=(s.renewing_monthly??0))) && typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
     date(s.today) && [7, 30, 90].includes(s.days) &&
     totalKeys.every(key => count(s[key])) &&
+    (s.activity === undefined || isDailyActivity(s.activity, s.today)) &&
     (s.journey === undefined || isJourneyStats(s.journey)) &&
     s.pro_active <= s.total_users && s.renewing <= s.pro_active &&
     s.users_with_notes <= s.total_users && s.started <= s.total_users &&
@@ -90,4 +92,24 @@ export function isAdminStats(value: unknown): value is AdminStats {
 
 export function rate(numerator: number, denominator: number) {
   return denominator > 0 ? Math.min(100, Math.max(0, numerator / denominator * 100)) : 0;
+}
+
+export type DailyActivity = {
+  date: string;
+  active: number;
+  previous: number;
+  notes: number;
+  chapters: number;
+  highlights: number;
+  hours: number[];
+};
+
+export function isDailyActivity(value: unknown, today: string): value is DailyActivity {
+  if (!value || typeof value !== "object") return false;
+  const a = value as DailyActivity;
+  if (a.date !== today || ![a.active, a.previous, a.notes, a.chapters, a.highlights].every(count)) return false;
+  const total = a.notes + a.chapters + a.highlights;
+  return a.active <= total && (a.active === 0) === (total === 0) &&
+    Array.isArray(a.hours) && a.hours.length > 0 && a.hours.length <= 24 &&
+    a.hours.every(count) && a.hours.reduce((sum, n) => sum + n, 0) === total;
 }
