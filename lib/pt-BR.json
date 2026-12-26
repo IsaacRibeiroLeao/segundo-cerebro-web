@@ -867,5 +867,12 @@
   "Linking Google account…": "Vinculando conta Google…",
   "Signing in with Google…": "Entrando com Google…",
   "Please wait a moment.": "Aguarde um instante.",
-  "Back to sign in": "Voltar ao login"
+  "Back to sign in": "Voltar ao login",
+  "Email reminders (optional)": "Lembretes por e-mail (opcional)",
+  "I want to receive occasional email reminders to return to Second Brain.": "Quero receber lembretes ocasionais por e-mail para voltar ao Second Brain.",
+  "Optional. You can turn reminders off at any time in Profile → Privacy or using the unsubscribe link in an email.": "Opcional. Você pode desativar os lembretes a qualquer momento em Perfil → Privacidade ou pelo link de descadastro do e-mail.",
+  "Stay connected to your study": "Continue conectado ao seu estudo",
+  "Enable email reminders": "Ativar lembretes por e-mail",
+  "After creating your account, you can review the terms and choose your privacy settings, including optional email reminders.": "Após criar sua conta, você poderá ler os termos e escolher suas preferências de privacidade, incluindo lembretes opcionais por e-mail.",
+  "Not now": "Agora não"
 }

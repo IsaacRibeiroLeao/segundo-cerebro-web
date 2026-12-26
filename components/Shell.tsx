@@ -1,6 +1,7 @@
 "use client";
 import { useLanguage } from "@/components/Language";
 import { useLegal } from "./LegalGate";
+import { EmailReminderInvitation } from "./EmailReminders";
 import { HomeScreen } from "@/components/HomeScreen";
 
 import Link from "next/link";
@@ -112,6 +113,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {pathname!=="/perfil" && (!legal?.accepted || !legal.study || !legal.ai) && <div className="sc-privacy-banner">
             <Icon nome="escudo"/><span>{tr(!legal?.accepted?"Accept the current terms to unlock editing and AI.":!legal.study?"Authorize study data to save or edit notes.":"AI is disabled until you authorize it in Privacy.")}</span><Link href="/perfil#privacidade">{tr("Review privacy")}</Link>
           </div>}
+          {legal?.accepted && <EmailReminderInvitation show={pathname === "/"} path={pathname}/>}
           {children}
         </div>
       </main>
@@ -119,3 +121,4 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

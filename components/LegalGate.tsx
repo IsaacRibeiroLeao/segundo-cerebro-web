@@ -9,6 +9,9 @@ import { AuthTransition } from "./auth/AuthTransition";
 import { Mark } from "./Mark";
 import { LegalLinks } from "./LegalLinks";
 import { useLanguage } from "./Language";
+import { Conta } from "./Conta";
+import { EmailReminderSettings, reminderPreference } from "./EmailReminders";
+import { dismissInvitation, REMINDER_LABEL, REMINDER_DETAIL } from "@/lib/email-preference";
 
 const LegalContext=createContext<{state:LegalState|null; update:(s:LegalState)=>void}>({state:null,update:()=>{}});
 export const useLegal=()=>useContext(LegalContext);
@@ -41,7 +44,9 @@ export function LegalGate({children}:{children:React.ReactNode}) {
 }
 
 function LegalAcceptance({state,onUpdate}:{state:LegalState;onUpdate:(s:LegalState)=>void}) {
-  const {tr}=useLanguage();
+  const {tr,locale}=useLanguage();
+  const account=useContext(Conta);
+  const [emailReminders,setEmailReminders]=useState(false);
   const [accepted,setAccepted]=useState(false);
   const [adult,setAdult]=useState(false);
   const [study,setStudy]=useState(false);
@@ -62,6 +67,8 @@ function LegalAcceptance({state,onUpdate}:{state:LegalState;onUpdate:(s:LegalSta
         if(result.error||!isLegalState(result.data))throw new Error();
         next=result.data;
       }
+      if(emailReminders && !await reminderPreference("enable",locale))throw new Error();
+      dismissInvitation(account);
       onUpdate(next);
     }catch{setError("Could not save your choices. Please try again.");}
     finally{setBusy(false);}
@@ -76,6 +83,7 @@ function LegalAcceptance({state,onUpdate}:{state:LegalState;onUpdate:(s:LegalSta
       <label><input type="checkbox" required checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>{tr("I confirm that I am 18 years of age or older.")}</span></label>
       <div className="sc-consent-box"><h2>{tr("Your study data (optional)")}</h2><label><input type="checkbox" checked={study} onChange={e=>{setStudy(e.target.checked);if(!e.target.checked)setAi(false);}}/><span>{tr("I authorize storing and organizing my study content, which may reveal religious beliefs, to provide my notes, reading progress and connections.")}</span></label></div>
       <div className="sc-consent-box"><h2>{tr("Artificial intelligence (optional)")}</h2><label><input type="checkbox" checked={ai} disabled={!study} onChange={e=>setAi(e.target.checked)}/><span>{tr("I authorize sending relevant notes, questions, recent chat and requested audio to Google Gemini to generate insights, responses and transcriptions. Notes may be analyzed automatically.")}</span></label></div>
+      <div className="sc-consent-box"><h2>{tr("Email reminders (optional)")}</h2><label><input type="checkbox" checked={emailReminders} onChange={e=>setEmailReminders(e.target.checked)}/><span>{tr(REMINDER_LABEL)}</span></label><p className="text-muted text-xs">{tr(REMINDER_DETAIL)}</p></div>
     </fieldset>
     <p className="text-muted text-xs">{tr("You can change authorizations in Profile → Privacy. Without study consent, you cannot save or edit study data; without AI consent, AI features are unavailable. You can still access support, cancellation, and existing notes.")}</p>
     {error&&<p className="notice" role="alert">{tr(error)}</p>}
@@ -106,9 +114,11 @@ export function LegalSettings(){
         <p className="text-muted text-sm">{tr("Terms accepted")} · {state.version} · {state.accepted_at&&new Date(state.accepted_at).toLocaleString(locale,{timeZone:"America/Fortaleza"})}</p>
         <div className="sc-consent-box"><h3>{tr("Your study data (optional)")}</h3><label><input type="checkbox" disabled={busy} checked={state.study} onChange={e=>void setConsent("study",e.target.checked)}/><span>{tr("I authorize storing and organizing my study content, which may reveal religious beliefs, to provide my notes, reading progress and connections.")}</span></label></div>
         <div className="sc-consent-box"><h3>{tr("Artificial intelligence (optional)")}</h3><label><input type="checkbox" disabled={busy||!state.study} checked={state.ai} onChange={e=>void setConsent("ai",e.target.checked)}/><span>{tr("I authorize sending relevant notes, questions, recent chat and requested audio to Google Gemini to generate insights, responses and transcriptions. Notes may be analyzed automatically.")}</span></label></div>
+        <EmailReminderSettings/>
         <p className="text-muted text-sm">{tr("Turning off study consent also turns off AI. You may still read, export or delete existing notes. Turning off AI does not cancel a paid subscription.")}</p>
         {error&&<p className="notice" role="alert">{tr(error)}</p>}{saved&&<p className="sc-feedback-success" role="status">{tr("Privacy choices saved.")}</p>}
         <Link className="action action-outline" href="/perfil#feedback">{tr("Request access or deletion of data")}</Link>
       </>}
   </section>;
 }
+

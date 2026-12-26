@@ -240,9 +240,10 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
             {criando ? tr("Sign in") : tr("Create account")}
           </button>
         </div>
-        {trackJourney && <div className="sc-auth-legal"><LegalLinks newTab />{criando && <p className="text-muted text-xs">{tr("After creating your account, you can review the terms and choose your privacy settings.")}</p>}</div>}
+        {trackJourney && <div className="sc-auth-legal"><LegalLinks newTab />{criando && <p className="text-muted text-xs">{tr("After creating your account, you can review the terms and choose your privacy settings, including optional email reminders.")}</p>}</div>}
         {!criando && <HomeScreen />}
       </form>
     </main>
   );
 }
+

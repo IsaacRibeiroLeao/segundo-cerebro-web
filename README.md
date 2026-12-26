@@ -200,3 +200,25 @@ dos termos dos novos usuários. Os totais de eventos não representam uma coorte
 
 O login Google permanece desativado até a configuração OAuth e a revisão de
 segurança de autenticação compartilhada descritas acima.
+
+
+### Lembretes opcionais por e-mail
+
+- O aceite é separado dos termos, consentimento de estudo e IA. O cadastro
+  apresenta a escolha depois da confirmação do e-mail; contas existentes
+  recebem um convite na tela inicial, que pode ser dispensado. A preferência
+  é persistida via RPC `sc_email_preference` e pode ser desativada em
+  Perfil → Privacidade. Nenhum cadastro antigo é promovido a opt-in.
+- O worker privado existente no Supabase (`sc_mail_private`) seleciona
+  endereços confirmados com autorização ativa e controla os estágios de
+  inatividade de 3 e 7 dias. A RPC de descadastro é usada por
+  `/api/reminders/unsubscribe`; GET só exibe uma confirmação, POST desativa.
+- Configure `RESEND_API_KEY` (chave de envio), `SC_REMINDER_FROM` (remetente
+  verificado), `SC_REMINDER_DATABASE_KEY` (chave do worker, vinculada ao hash
+  de configuração no banco) e `CRON_SECRET` exclusivamente no servidor.
+  O endpoint `POST /api/reminders/send`, protegido pelo segredo de operação,
+  processa até 3 candidatos por chamada. Sem configuração completa ele
+  retorna 503 sem reivindicar trabalhos. Não há agendamento automático
+  habilitado por esta alteração. Antes de enviar, verifique a identidade e
+  endereço válido do remetente e as regras do provedor. Não utilize o worker
+  para enviar a contas que não optaram por receber lembretes.
