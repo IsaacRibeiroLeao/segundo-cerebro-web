@@ -1,6 +1,7 @@
 import { authenticatedDb, ServerAuthError } from "@/lib/server/supabase";
 import { privateJson as json, bearerToken } from "@/lib/server/http";
-import { isAdminStats, isDailyActivity } from "@/lib/admin-stats";
+import { inviteBackend, inviteEnabled } from "@/lib/server/invites";
+import { isInviteStats, isAdminStats, isDailyActivity } from "@/lib/admin-stats";
 
 export async function GET(request: Request) {
   const token = bearerToken(request);
@@ -26,6 +27,14 @@ export async function GET(request: Request) {
     // A missing activity migration must not take down the rest of the dashboard.
     const { data: activity } = await db.rpc("sc_admin_daily_activity");
     if (isDailyActivity(activity, stats.today)) stats.activity = activity;
+    if (inviteEnabled()) {
+      // The existing verified AAL2 access check above is required before
+      // querying aggregate invitation data. Fail independently of other KPIs.
+      try {
+        const invites = await inviteBackend("admin");
+        if (isInviteStats(invites)) stats.invites = invites;
+      } catch { /* Existing dashboard remains available. */ }
+    }
     return json({ access: "granted", stats });
   } catch (error) {
     if(error instanceof ServerAuthError && error.status===401)return json({access:"denied"},401);

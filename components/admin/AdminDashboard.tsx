@@ -64,6 +64,15 @@ export function Dashboard({ stats: s, view, setView, days, setDays, refresh, ref
           {metric("Conversion to Pro", percent(s.pro_active,s.total_users), "trend", number(s.pro_active) + " / " + number(s.total_users) + " " + tr("users"))}
         </div>
         <DailyActivityPanel activity={s.activity} />
+        {s.invites && <section className="panel admin-panel">
+          <h2>{tr("Invite a friend")}</h2>
+          <div className="admin-kpi-grid">
+            {metric("Invited accounts", number(s.invites.referrals), "users", tr("All time"))}
+            {metric("Reached three notes", number(s.invites.qualified), "trend", tr("All time"))}
+            {metric("Paid invite rewards", number(s.invites.paid), "card", tr("All time"))}
+            {metric("Bonus tokens issued", number(s.invites.tokens_issued), "crown", tr("All time"))}
+          </div>
+        </section>}
         {s.journey && <PublicJourney stats={s} />}
         <LoginVisits stats={s} />
         <div className="admin-two">

@@ -5,6 +5,8 @@ import { AuthTransition } from "@/components/auth/AuthTransition";
 import { Icon } from "@/components/Icon";
 import { useLanguage } from "@/components/Language";
 import { googleAvailable, googleAuthPath, googleLinkKey, googleLinkPath, googleLinkResult, googleRedirect, googleStartPath, isGoogleStart } from "@/lib/google-auth";
+import { inviteSignupActive } from "@/lib/invite-client";
+import { inviteOAuthMarker, inviteOAuthCallback } from "@/lib/invite-oauth";
 import { supabase } from "@/lib/supabase";
 import {recordJourney} from "@/lib/journey";
 
@@ -62,6 +64,19 @@ export default function GoogleAuth() {
       try {
         // The main SDK on this route uses PKCE. getSession waits for the
         // SDK's initialization and code exchange before we leave this page.
+        if (!start && !linking && !account && inviteOAuthCallback() && url.searchParams.has("code")) {
+          if (initiating.current) return;
+          initiating.current = true;
+          const response = await fetch("/api/invites/google", { method:"POST",
+            headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"finish",code:url.searchParams.get("code")}), cache:"no-store" });
+          const result = await response.json();
+          sessionStorage.removeItem(inviteOAuthMarker);
+          if (!response.ok || !result.session) return failure("failed");
+          const session = await supabase.auth.setSession(result.session);
+          if (session.error) return failure("failed");
+          window.location.replace("/");
+          return;
+        }
         const { data, error } = await supabase.auth.getSession();
         if (!alive) return;
         const credentials = {
@@ -105,6 +120,19 @@ export default function GoogleAuth() {
         }
         if (!alive || initiating.current) return;
         initiating.current = true;
+        if (await inviteSignupActive()) {
+          const invitation = await fetch("/api/invites/google", {method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({action:"start"}),cache:"no-store"});
+          if (!invitation.ok) return failure("failed");
+          const invite = await invitation.json();
+          if (invite.handled) {
+            if (typeof invite.url !== "string") return failure("failed");
+            sessionStorage.setItem(inviteOAuthMarker,"1");
+            window.location.assign(invite.url);
+            return;
+          }
+        }
+        sessionStorage.removeItem(inviteOAuthMarker);
         const result = await supabase.auth.signInWithOAuth(credentials);
         if (result.error || !result.data.url) failure("failed");
       } catch {
