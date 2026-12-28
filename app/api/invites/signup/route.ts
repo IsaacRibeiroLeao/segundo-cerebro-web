@@ -1,10 +1,14 @@
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { createServerDb } from "@/lib/server/supabase";
 import { privateJson, readJsonObject, BodyError } from "@/lib/server/http";
 import { bindAttempt, currentIntent, inviteCookie, inviteCookieOptions, sameOrigin, startAttempt } from "@/lib/server/invites";
 import { senhaValida } from "@/lib/senha";
 
-export async function GET() { return privateJson({ active: !!await currentIntent() }); }
+export async function GET() {
+  await connection();
+  return privateJson({ active: !!await currentIntent() });
+}
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return privateJson({}, 403);

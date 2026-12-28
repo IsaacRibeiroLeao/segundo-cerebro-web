@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { currentIntent, inviteBackend, inviteCookie, inviteCookieOptions, inviteEnabled, isUuid } from "@/lib/server/invites";
 
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
+  await connection();
   const { code } = await params;
   const target = new URL("/cadastro", request.url);
   const response = NextResponse.redirect(target, 303);
