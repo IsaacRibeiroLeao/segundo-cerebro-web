@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { TextoComCitacoes } from "../components/Citacoes";
+import { fontesCitadas, TextoComCitacoes } from "../components/Citacoes";
 
 function render(texto: string) {
   const fontes = [{ n: 4, id: "nota-4", trecho: "Uma nota", referencias: [], created_at: "2026-12-24" }];
@@ -27,4 +27,15 @@ it("mantém texto incompleto, referências desconhecidas e HTML como texto", () 
   expect(html).toContain("<strong>&lt;b&gt;texto&lt;/b&gt;</strong>");
   expect(html).toContain("[9]");
   expect(html).toContain("**sem fechamento");
+});
+
+it("identifica fontes agrupadas, evita duplicatas e preserva números sem fonte", () => {
+  const texto = "Veja [2, 4, 8] e [4].";
+  const html = render(texto);
+  expect(html).toContain("[2]");
+  expect(html).toContain("[8]");
+  expect(html).toContain('aria-label="Note 4"');
+  expect(html).not.toContain('title="Uma nota"');
+  const fontes = [1, 2, 4, 8].map(n => ({ n, id: String(n), trecho: "", referencias: [], created_at: "" }));
+  expect(fontesCitadas(texto, fontes).map(f => f.n)).toEqual([2, 4, 8]);
 });

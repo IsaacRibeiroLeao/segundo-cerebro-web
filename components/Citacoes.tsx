@@ -1,28 +1,34 @@
 "use client";
 
 import { useLanguage } from "@/components/Language";
-import Link from "next/link";
+import { NotaPreview } from "./NotaPreview";
 import type { Fonte } from "@/lib/types";
 import { formatarData } from "@/lib/cerebro";
 
-// Troca marcações [1], [2] do texto por links para a nota correspondente.
+const citacao = /(\[\d+(?:,\s*\d+)*\])/g;
+
+export function fontesCitadas(texto: string, fontes: Fonte[]) {
+  const numeros = new Set(Array.from(texto.matchAll(citacao)).flatMap(([grupo]) =>
+    grupo.slice(1, -1).split(",").map(Number)
+  ));
+  return fontes.filter(f => numeros.has(f.n));
+}
+
 export function TextoComCitacoes({ texto, fontes }: { texto: string; fontes: Fonte[] }) {
+  const porNumero = new Map(fontes.map(f => [f.n, f]));
+
   function comLinks(trecho: string) {
-    return trecho.split(/(\[\d+\])/g).map((parte, i) => {
+    return trecho.split(citacao).map((parte, i) => {
       if (i % 2 === 0) return parte;
-      const numero = Number(parte.slice(1, -1));
-      const fonte = fontes.find((f) => f.n === numero);
-      if (!fonte) return parte;
-      return (
-        <Link
-          key={i}
-          href={`/notas#${fonte.id}`}
-          className="citation-ref press mx-0.5 rounded-md bg-accent-soft px-1.5 py-0.5 align-baseline text-xs font-medium text-accent"
-          title={fonte.trecho}
-        >
-          {fonte.n}
-        </Link>
-      );
+      const numeros = parte.slice(1, -1).split(",").map(Number);
+      if (!numeros.some(n => porNumero.has(n))) return parte;
+      return numeros.map((n, j) => {
+        const fonte = porNumero.get(n);
+        return fonte ? (
+          <NotaPreview key={j} fonte={fonte}
+            className="citation-ref press mx-0.5 rounded-md bg-accent-soft px-1.5 py-0.5 align-baseline text-xs font-medium text-accent" />
+        ) : `[${n}]`;
+      });
     });
   }
 
@@ -44,7 +50,7 @@ export function ListaFontes({ fontes }: { fontes: Fonte[] }) {
     <ul className="citation-list mt-3 space-y-1.5">
       {fontes.map((f, i) => (
         <li key={f.id} className="anim-fade-up" style={{ animationDelay: `${i * 35}ms` }}>
-          <Link href={`/notas#${f.id}`} className="flex gap-2 text-sm text-muted hover:text-ink">
+          <NotaPreview fonte={f} className="flex gap-2 text-sm text-muted hover:text-ink">
             <span className="mt-0.5 h-5 min-w-5 rounded-md bg-accent-soft text-center text-xs font-medium leading-5 text-accent">
               {f.n}
             </span>
@@ -52,7 +58,7 @@ export function ListaFontes({ fontes }: { fontes: Fonte[] }) {
               {formatarData(f.created_at, locale)}
               {f.referencias?.length ? ` · ${f.referencias.join(", ")}` : ""} — {f.motivo ?? f.trecho}
             </span>
-          </Link>
+          </NotaPreview>
         </li>
       ))}
     </ul>

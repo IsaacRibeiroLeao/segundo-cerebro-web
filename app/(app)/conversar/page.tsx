@@ -10,7 +10,7 @@ import {Conta} from "@/components/Conta";
 import {accountStorage,LOCAL_KEYS} from "@/lib/client/account-storage";
 import { supabase } from "@/lib/supabase";
 import type { Mensagem, Percepcao } from "@/lib/types";
-import { ListaFontes, TextoComCitacoes } from "@/components/Citacoes";
+import { fontesCitadas, ListaFontes, TextoComCitacoes } from "@/components/Citacoes";
 import { Mark } from "@/components/Mark";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
@@ -193,7 +193,7 @@ function ChatContent() {
               <span className="shrink-0 text-accent"><Mark/></span>
               <div className="min-w-0 rounded-2xl rounded-bl-md border border-line bg-card px-4 py-3 shadow-sm">
                 <TextoComCitacoes texto={m.content} fontes={m.fontes ?? []} />
-                <ListaFontes fontes={(m.fontes ?? []).filter((f) => m.content.includes(`[${f.n}]`))} />
+                <ListaFontes fontes={fontesCitadas(m.content, m.fontes ?? [])} />
                 {m.percepcao && m.percepcao.estado !== "dispensada" && (
                   <div className="cartao-ouro anim-fade-up mt-3 rounded-xl p-3 text-sm">
                     <p className="text-xs font-medium uppercase tracking-wide text-accent">{tr("✦ I noticed something")}</p>
