@@ -285,3 +285,33 @@
 .admin-hours li span { width:100%;min-height:3px;background:var(--accent);border-radius:4px; }
 .admin-hours small { display:block;color:var(--muted);font-size:11px;margin-top:4px; }
 @media(max-width:760px) { .admin-activity { grid-template-columns:minmax(0,1fr); } }
+
+.admin-registrations h2 button {
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left; min-height:44px;
+}
+.admin-registrations h2 svg { width:21px; height:21px; color:var(--accent); flex:none; }
+.admin-registrations h2 svg:last-child { margin-left:auto; transform:rotate(90deg); }
+.admin-registrations h2 button[aria-expanded=true] svg:last-child { transform:rotate(-90deg); }
+.registration-tools { display:flex; align-items:center; gap:12px; margin:14px 0; flex-wrap:wrap; }
+.registration-tools .field { min-height:44px; font-size:14px; }
+.registration-tools input { min-width:0; flex:1; }
+.registration-tools select { width:auto; }
+.registration-tools span, .registration-rows li { font-size:13px; color:var(--muted); }
+.registration-rows li {
+  display:grid; grid-template-columns:minmax(0,1fr) 84px 90px auto;
+  align-items:center; gap:8px 14px; padding:14px 0; border-top:1px solid var(--line);
+}
+.registration-rows li div { display:grid; gap:3px; overflow-wrap:anywhere; }
+.registration-rows strong { font-size:15px; color:var(--ink); }
+.registration-rows b { color:var(--ink); }
+.registration-plan { justify-self:start; padding:4px 10px; border-radius:20px; border:1px solid var(--line); font-size:12px; font-weight:600; }
+.registration-plan[data-pro=true] { background:var(--accent-soft); color:var(--accent); }
+@media (max-width:760px) {
+  .registration-tools input { flex-basis:100%; }
+  .registration-tools .field { font-size:16px; }
+  .registration-tools { justify-content:space-between; }
+  .registration-rows li { grid-template-columns:minmax(0,1fr) auto; }
+  .registration-rows li div { grid-column:1/-1; }
+  .registration-rows .registration-plan { grid-column:2; grid-row:2; justify-self:end; }
+  .registration-rows time { grid-column:1/-1; }
+}

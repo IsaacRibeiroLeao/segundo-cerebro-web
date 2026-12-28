@@ -1,4 +1,10 @@
 {
+  "Search by name or email": "Buscar por nome ou e-mail",
+  "No name provided": "Nome não informado",
+  "Registration period": "Período de cadastro",
+  "Registration date": "Data de cadastro",
+  "Last {days} days": "Últimos {days} dias",
+  "Could not load registrations.": "Não foi possível carregar os cadastros.",
   "Share reflection": "Compartilhar reflexão",
   "On {reference}": "Sobre {reference}",
   "A reflection I saved in Second Brain.": "Uma reflexão que guardei no Second Brain. 🌱",

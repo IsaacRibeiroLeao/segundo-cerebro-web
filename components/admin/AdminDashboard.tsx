@@ -1,5 +1,6 @@
 "use client";
 import {DailyActivityPanel} from "./DailyActivityPanel";
+import { Registrations } from "./Registrations";
 import Link from "next/link";
 import {useLanguage} from "@/components/Language";
 import {Icon} from "@/components/Icon";
@@ -87,6 +88,7 @@ export function Dashboard({ stats: s, view, setView, days, setDays, refresh, ref
           {metric("Users with notes", number(s.users_with_notes), "users", tr("Already created a note"))}
           {metric("Without active Pro", number(free), "crown", tr("Free plan"))}
         </div>
+        <Registrations token={token} revision={revision} days={days} />
         {s.journey && <PublicJourney stats={s} />}
         <LoginVisits stats={s} />
         <div className="admin-two"><GrowthChart stats={s} title={tr("Registration growth")} />
