@@ -9,6 +9,7 @@ import { formatarData, parseLista, processarNota } from "@/lib/cerebro";
 import type { Conexao, Nota, Reflexao } from "@/lib/types";
 import { ListaConexoes } from "@/components/Conexoes";
 import { Icon } from "@/components/Icon";
+import { ShareReflection } from "./ShareReflection";
 import { Passagem } from "@/components/Passagem";
 import { Pensando } from "@/components/Pensando";
 import { passagemPrincipal } from "@/lib/types";
@@ -101,6 +102,7 @@ export function Cartao({
           </time>
           {!editando && (
             <div className="note-actions">
+              <ShareReflection note={nota} />
               <button onClick={abrirEdicao} disabled={!legal?.study || !!ocupado} aria-label={tr("Edit")}>
                 <Icon nome="editar" className="size-4" /><span>{tr("Edit")}</span>
               </button>

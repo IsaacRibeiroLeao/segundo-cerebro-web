@@ -83,3 +83,6 @@ export function parseLista(texto: string, removerHash = false): string[] {
 export function formatarData(iso: string, locale = "en-US") {
   return new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" });
 }
+
+export const summarizeForSharing = (notaId: string, locale: string) =>
+  chamar<{ text: string }>({ acao: "share_excerpt", nota_id: notaId, locale });
