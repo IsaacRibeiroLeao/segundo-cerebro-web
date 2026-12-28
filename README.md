@@ -211,14 +211,15 @@ segurança de autenticação compartilhada descritas acima.
   Perfil → Privacidade. Nenhum cadastro antigo é promovido a opt-in.
 - O worker privado existente no Supabase (`sc_mail_private`) seleciona
   endereços confirmados com autorização ativa e controla os estágios de
-  inatividade de 3 e 7 dias. A RPC de descadastro é usada por
+  inatividade de 48 horas e 7 dias. A RPC de descadastro é usada por
   `/api/reminders/unsubscribe`; GET só exibe uma confirmação, POST desativa.
 - Configure `RESEND_API_KEY` (chave de envio), `SC_REMINDER_FROM` (remetente
   verificado), `SC_REMINDER_DATABASE_KEY` (chave do worker, vinculada ao hash
   de configuração no banco) e `CRON_SECRET` exclusivamente no servidor.
-  O endpoint `POST /api/reminders/send`, protegido pelo segredo de operação,
+  A rota `/api/reminders/send` exige CRON_SECRET e
   processa até 3 candidatos por chamada. Sem configuração completa ele
-  retorna 503 sem reivindicar trabalhos. Não há agendamento automático
-  habilitado por esta alteração. Antes de enviar, verifique a identidade e
+  retorna 503 sem reivindicar trabalhos. A Vercel agenda um GET diário às 12h UTC (9h de Brasília).
+  O primeiro aviso sai na primeira execução elegível após 48h, o segundo
+  após 7 dias, antes de 9 dias. POST permite execução manual autenticada. Antes de enviar, verifique a identidade e
   endereço válido do remetente e as regras do provedor. Não utilize o worker
   para enviar a contas que não optaram por receber lembretes.

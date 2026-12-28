@@ -5,7 +5,8 @@ import { reminderMessage, validReminderToken } from "@/lib/reminder-message";
 
 export const maxDuration = 60;
 
-// Manual operation only. No background schedule is enabled by this route.
+// Vercel Cron uses GET. Retain POST for protected manual runs.
+export const GET = POST;
 export async function POST(request: Request) {
   const expected = process.env.CRON_SECRET;
   const actual = bearerToken(request);

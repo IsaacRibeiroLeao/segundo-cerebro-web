@@ -60,9 +60,13 @@ export function EmailReminderInvitation({ show, path }: { show: boolean; path: s
         if (live) setVisible(show && !enabled && !invitationDismissed(account));
       } catch { if (live) setVisible(false); }
     }
-    void refresh();
+    function onReturn() {
+      if (document.visibilityState === "visible") void refresh();
+    }
+    onReturn();
+    document.addEventListener("visibilitychange", onReturn);
     window.addEventListener("sc-reminder-preference-changed", refresh);
-    return () => { live = false; window.removeEventListener("sc-reminder-preference-changed", refresh); };
+    return () => { live = false; document.removeEventListener("visibilitychange", onReturn); window.removeEventListener("sc-reminder-preference-changed", refresh); };
   }, [account, locale, show, path]);
   function dismiss() { dismissInvitation(account); setVisible(false); }
   async function enable() {
