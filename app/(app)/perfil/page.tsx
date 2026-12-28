@@ -1,4 +1,5 @@
 "use client";
+import { InvitePanel } from "@/components/InvitePanel";
 import type { User } from "@supabase/supabase-js";
 import { useLanguage, LanguagePicker } from "@/components/Language";
 import { GoogleAccount } from "@/components/GoogleAccount";
@@ -173,6 +174,7 @@ export default function PerfilPage() {
           </div>
           {erro && <p role="alert" className="notice mt-4">{tr(erro)}</p>}
           {user && <GoogleAccount user={user} disabled={ocupado} />}
+          {user && <InvitePanel />}
           <section className="panel session-panel">
             <Icon nome="sair" />
             <div>

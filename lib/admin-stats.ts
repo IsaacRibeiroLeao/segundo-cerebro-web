@@ -14,7 +14,15 @@ export type JourneyStats = {
   first_note: number;
   detail?: JourneyDetailStats;
 };
+export type InviteStats = { referrals: number; qualified: number; paid: number; tokens_issued: number };
+export function isInviteStats(value: unknown): value is InviteStats {
+  if (!value || typeof value !== "object") return false;
+  const s = value as InviteStats;
+  return [s.referrals,s.qualified,s.paid,s.tokens_issued].every(n => Number.isSafeInteger(n) && n >= 0)
+    && s.qualified <= s.referrals && s.paid <= s.referrals;
+}
 export type AdminStats = {
+  invites?: InviteStats;
   as_of: string;
   today: string;
   days: number;
@@ -74,7 +82,7 @@ export function isAdminStats(value: unknown): value is AdminStats {
   const validSplit=split.every(n=>n===undefined) ||
     (split.every(count) && (s.pro_monthly ?? 0)+(s.pro_annual ?? 0)===s.pro_active &&
     (s.renewing_monthly ?? 0)+(s.renewing_annual ?? 0)===s.renewing);
-  return validSplit && (s.renewing_launch===undefined || (count(s.renewing_launch) && s.renewing_launch<=(s.renewing_monthly??0))) && typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
+  return (s.invites===undefined || isInviteStats(s.invites)) && validSplit && (s.renewing_launch===undefined || (count(s.renewing_launch) && s.renewing_launch<=(s.renewing_monthly??0))) && typeof s.as_of === "string" && Number.isFinite(Date.parse(s.as_of)) &&
     date(s.today) && [7, 30, 90].includes(s.days) &&
     totalKeys.every(key => count(s[key])) &&
     (s.activity === undefined || isDailyActivity(s.activity, s.today)) &&

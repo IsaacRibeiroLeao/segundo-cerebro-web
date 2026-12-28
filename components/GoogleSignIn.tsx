@@ -21,7 +21,9 @@ export function GoogleSignIn({ disabled, signup=false }: { disabled: boolean; si
 
   async function copyLink(){
     try{
-      await navigator.clipboard.writeText(new URL(signup ? "/cadastro" : "/login",window.location.origin).href);
+      const code = new URLSearchParams(window.location.search).get("convite");
+      const path = code && /^[0-9a-f-]{36}$/i.test(code) ? "/convite/"+code : signup ? "/cadastro" : "/login";
+      await navigator.clipboard.writeText(new URL(path,window.location.origin).href);
       setCopied(true);
     }catch{setCopied(false);}
   }

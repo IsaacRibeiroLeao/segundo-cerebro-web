@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { inviteOAuthCallback } from "./invite-oauth";
 import { isGoogleAuthPage } from "./google-auth";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -14,5 +15,5 @@ if ((!url || !key) && process.env.NODE_ENV !== "production") {
 // the same SDK session storage; the Google redirect makes a full navigation.
 const googleFlow = typeof window !== "undefined" && isGoogleAuthPage(window.location.pathname);
 export const supabase = createClient(url || "http://localhost", key || "missing-key", {
-  auth: { flowType: googleFlow ? "pkce" : "implicit" },
+  auth: { flowType: googleFlow ? "pkce" : "implicit", ...(googleFlow && inviteOAuthCallback() ? { detectSessionInUrl: false } : {}) },
 });

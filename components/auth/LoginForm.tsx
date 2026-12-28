@@ -6,6 +6,7 @@ import {GoogleSignIn} from "@/components/GoogleSignIn";
 import {LegalLinks} from "@/components/LegalLinks";
 import {recordJourney} from "@/lib/journey";
 import {signupIssue,signupErrorMessage} from "@/lib/signup";
+import {inviteEmailSignup} from "@/lib/invite-client";
 import {supabase} from "@/lib/supabase";
 import {Icon} from "@/components/Icon";
 import {Landscape,Regras} from "./AuthPresentation";
@@ -94,7 +95,8 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
     try {
       if (criando) {
         if (trackJourney) recordJourney("signup_submit");
-        const { data, error } = await supabase.auth.signUp({
+        const invite = trackJourney ? await inviteEmailSignup(address,password) : {handled:false,session:null,error:undefined,inviteUnavailable:false};
+        const { data, error } = invite.handled ? {data:{session:invite.session},error:invite.error ? {code:invite.error} : null} : await supabase.auth.signUp({
           email: address,
           password,
           options: { emailRedirectTo: window.location.origin + "/" },
@@ -110,7 +112,7 @@ export function Login({ initialSignup = false, trackJourney = false, onPresentat
           setSenha("");
           setVer(false);
           setAviso(
-            "No session was started. Check your inbox for any instructions or sign in if you already have an account.",
+            invite.handled && invite.inviteUnavailable ? "Check your inbox. Your invitation could not be linked; contact support." : "No session was started. Check your inbox for any instructions or sign in if you already have an account.",
           );
         }
       } else {
