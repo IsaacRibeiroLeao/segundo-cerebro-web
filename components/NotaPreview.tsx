@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   autoUpdate, flip, FloatingPortal, hide, offset, safePolygon, shift,
-  useDismiss, useFloating, useFocus, useHover, useInteractions, useRole,
+  useDismiss, useFloating, useHover, useInteractions, useRole,
 } from "@floating-ui/react";
 import type { Fonte } from "@/lib/types";
 import { formatarData } from "@/lib/cerebro";
@@ -26,15 +26,21 @@ export function NotaPreview({ fonte, children, className }: {
   const hover = useHover(context, {
     mouseOnly: true, delay: { open: 140 }, handleClose: safePolygon(),
   });
-  const focus = useFocus(context);
   const dismiss = useDismiss(context);
   const role = useRole(context, { role: "tooltip" });
-  const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, dismiss, role]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([hover, dismiss, role]);
   const label = tr("Note {number}").replace("{number}", String(fonte.n));
 
   return <>
     <Link ref={setReference} href={`/notas#${fonte.id}`} className={className}
-      aria-label={children ? undefined : label} {...getReferenceProps({ onClick: () => setOpen(false) })}>
+      aria-label={children ? undefined : label}
+      {...getReferenceProps({
+        onFocus: (event: React.FocusEvent<HTMLAnchorElement>) => {
+          if (event.currentTarget.matches(":focus-visible")) setOpen(true);
+        },
+        onBlur: () => setOpen(false),
+        onClick: () => setOpen(false),
+      })}>
       {children ?? fonte.n}
     </Link>
     {open && <FloatingPortal>
