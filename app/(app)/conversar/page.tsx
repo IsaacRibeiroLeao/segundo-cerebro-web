@@ -5,6 +5,7 @@ import { ChoiceGroup } from "@/components/Controls";
 import { useLanguage } from "@/components/Language";
 
 import { useEffect,useMemo,useContext, useRef, useState } from "react";
+import { takeMemoryDraft } from "@/lib/client/memory-draft";
 import { conversar, processarNota, prosear, transcrever } from "@/lib/cerebro";
 import {Conta} from "@/components/Conta";
 import {accountStorage,LOCAL_KEYS} from "@/lib/client/account-storage";
@@ -47,6 +48,8 @@ function ChatContent() {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const draft = useRef("");
+  const composer = useRef<HTMLTextAreaElement>(null);
   const fim = useRef<HTMLDivElement>(null);
   const [voz, setIdioma] = useState<"en-US" | "pt-BR">();
   const idioma = voz ?? locale;
@@ -66,17 +69,30 @@ function ChatContent() {
 
   useEffect(() => {
     try {
-      const m = storage.get(CHAVE_MODO) === "notas" ? "notas" : "conversa";
+      draft.current ||= takeMemoryDraft(account);
+      const m = (draft.current || storage.get(CHAVE_MODO) === "notas") ? "notas" : "conversa";
       const salvo = storage.get(m === "notas" ? CHAVE : CHAVE_PROSA);
       /* eslint-disable react-hooks/set-state-in-effect */
       setModo(m);
-      if (salvo) setMsgs(lerMensagens(salvo));
+      if (draft.current) {
+        const prompt = draft.current;
+        setTexto(current => current && !current.includes(prompt) ? current + "\n" + prompt : prompt);
+      }
+      setMsgs(salvo ? lerMensagens(salvo) : []);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       /* ignora */
     }
     setCarregado(true);
-  }, [storage]);
+  }, [storage, account]);
+
+  useEffect(() => {
+    const field = composer.current;
+    if (!carregado || !draft.current || !field) return;
+    draft.current = "";
+    field.style.height = Math.min(field.scrollHeight, 160) + "px";
+    field.focus();
+  }, [carregado]);
 
   useEffect(() => {
     if (!carregado) return;
@@ -242,6 +258,7 @@ function ChatContent() {
           </div>
         ) : (
           <textarea
+            ref={composer}
             value={texto}
             rows={1}
             aria-label={tr("Message")}

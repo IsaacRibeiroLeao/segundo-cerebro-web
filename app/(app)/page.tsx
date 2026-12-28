@@ -1,4 +1,5 @@
 "use client";
+import { MemoryActions, useDailyMemory } from "@/components/DailyMemory";
 import { Progress } from "@/components/Controls";
 import { useLegal } from "@/components/LegalGate";
 import { useLanguage } from "@/components/Language";
@@ -190,7 +191,9 @@ export default function Hoje() {
   const hoje = useHoje();
   const dia = diaLocal(hoje);
   const verso = versiculoDoDia(dia, locale);
-  const memoria = useMemo(() => lembrancaDoDia(notas ?? [], dia), [notas, dia]);
+  const basicMemory = useMemo(() => lembrancaDoDia(notas ?? [], dia), [notas, dia]);
+  const smart = useDailyMemory(account, dia, !!basicMemory && !!legal?.ai && !!legal.study, notas);
+  const memoria = smart ?? basicMemory;
   const passagem = memoria && passagemPrincipal(memoria.nota);
   const recentes = notas?.slice(0, 2) ?? [];
 
@@ -441,13 +444,19 @@ export default function Hoje() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
               <path d="M12 21v-8C5 13 3 9 2 5c6 0 10 1 10 8 0-7 4-10 10-10 0 6-4 10-10 10" />
             </svg>
-            {tr("To remember today")}
+            {tr("To remember today")} {smart && <small className="memory-pro">Pro</small>}
           </h2>
           {memoria ? <>
             <p>{memoria.dias === 1 ? tr("Yesterday you wrote…") : tr("{days} days ago you wrote…").replace("{days}", String(memoria.dias))}</p>
             <blockquote>“{memoria.nota.conteudo.trim()}”</blockquote>
             {passagem && <p>{passagem.rotulo}{passagem.sugerida && ` (${tr("suggested")})`}</p>}
+            {smart && <div className="memory-insight">
+              <p>{smart.memory.context}</p>
+              <p>{smart.memory.question}</p>
+            </div>}
             <Link href={`/notas#${memoria.nota.id}`}>{tr("Revisit reflection")} <Icon nome="avancar" /></Link>
+            {smart && <MemoryActions key={smart.memory.day + smart.nota.id} account={account}
+              memory={smart.memory} quote={smart.nota.conteudo.trim()} />}
           </> : <>
             <p>{tr(firstReflection ? "Welcome to Second Brain!" : "Your reflection is saved.")}</p>
             <p className="memory-welcome">{tr(firstReflection ? "Write your first reflection. We’ll help you remember it." : "Come back tomorrow to revisit what you wrote today.")}</p>

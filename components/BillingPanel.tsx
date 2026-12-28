@@ -87,6 +87,7 @@ export function BillingPanel(){
     tr("100 note analyses"),
     tr("30 minutes of transcription"),
     tr("Weekly reviews and theme summaries"),
+    tr("Smart daily memory"),
   ];
   const pending = sub === "pending";
   const renewing = sub === "authorized";

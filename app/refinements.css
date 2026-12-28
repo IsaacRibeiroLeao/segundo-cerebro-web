@@ -489,3 +489,19 @@
 .note-preview-passage { margin-top:14px; color:var(--accent); font-weight:550; font-size:14px; }
 .note-preview p { margin-top:12px; white-space:pre-line; font:450 19px/1.38 var(--font-newsreader),Georgia,serif; }
 .note-preview .note-preview-reason { padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font:400 13px/1.5 var(--font-inter),sans-serif; }
+
+.daily-memory .memory-pro {
+  font-size: .75rem;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.memory-insight { margin: 12px 0 0; max-width: 100%; }
+.memory-insight p + p { margin-top: 8px; font-weight: 550; color: var(--ink); }
+.memory-actions, .memory-actions [role=group] { display: flex; align-items: center; flex-wrap: wrap; }
+.memory-actions { margin-top: 10px; gap: 4px 16px; }
+.memory-actions [role=group] { gap: 4px; font-size: .875rem; color: var(--muted); }
+.memory-actions [aria-pressed] { min-height: 40px; padding: 0 8px; color: var(--accent); border-radius: 8px; }
+.memory-actions [aria-pressed]:hover, .memory-actions [aria-pressed=true] { background: var(--accent-soft); }
+.memory-actions [aria-pressed=true] { outline: 1px solid currentColor; }

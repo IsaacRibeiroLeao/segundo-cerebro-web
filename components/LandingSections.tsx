@@ -30,6 +30,7 @@ const plans = [
     "100 note analyses",
     "30 minutes of transcription",
     "Weekly reviews and theme summaries",
+    "Smart daily memory",
   ],
 ];
 
