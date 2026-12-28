@@ -497,11 +497,52 @@
   border-radius: 6px;
   padding: 2px 6px;
 }
-.memory-insight { margin: 12px 0 0; max-width: 100%; }
-.memory-insight p + p { margin-top: 8px; font-weight: 550; color: var(--ink); }
-.memory-actions, .memory-actions [role=group] { display: flex; align-items: center; flex-wrap: wrap; }
-.memory-actions { margin-top: 10px; gap: 4px 16px; }
-.memory-actions [role=group] { gap: 4px; font-size: .875rem; color: var(--muted); }
-.memory-actions [aria-pressed] { min-height: 40px; padding: 0 8px; color: var(--accent); border-radius: 8px; }
+.smart-memory .sprig { opacity: .13; }
+.smart-memory blockquote {
+  margin: 22px 0 0;
+  max-width: 100%;
+  -webkit-line-clamp: 3;
+  font-size: clamp(22px, 6cqw, 28px);
+  line-height: 1.2;
+}
+.memory-meta, .memory-actions, .memory-actions [role=group] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.memory-meta a, .memory-toggle, .memory-actions [aria-pressed] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 550;
+}
+.memory-meta a:hover, .memory-toggle:hover { text-decoration: underline; text-underline-offset: 4px; }
+.smart-memory .memory-question {
+  color: var(--ink);
+  margin: 6px 0 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.memory-actions { width: 100%; margin-top: auto; gap: 4px 18px; }
+.memory-actions .action { min-height: 44px; }
+.memory-toggle { gap: 5px; }
+.memory-toggle svg { width: 16px; height: 16px; transform: rotate(90deg); }
+.memory-toggle[aria-expanded=true] svg { transform: rotate(-90deg); }
+#memory-context { width: 100%; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); line-height: 1.6; }
+#memory-context .memory-passage { margin-bottom: 6px; color: var(--accent); }
+.memory-actions [role=group] { margin-top: 8px; gap: 6px; }
+.memory-actions [aria-pressed] { min-width: 48px; border-radius: 8px; }
 .memory-actions [aria-pressed]:hover, .memory-actions [aria-pressed=true] { background: var(--accent-soft); }
 .memory-actions [aria-pressed=true] { outline: 1px solid currentColor; }
+@container (max-width: 380px) {
+  .smart-memory h2 { font-size: 1.25rem; gap: 8px; }
+  .smart-memory blockquote { margin-top: 16px; }
+  .memory-actions > button { width: 100%; }
+  .memory-actions { gap: 0; }
+  #memory-context { margin-top: 0; }
+}

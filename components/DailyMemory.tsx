@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "./Icon";
 import { useLanguage } from "./Language";
 import { supabase } from "@/lib/supabase";
 import { prepareMemoryDraft } from "@/lib/client/memory-draft";
@@ -50,9 +51,10 @@ export function useDailyMemory(account: string, day: number, enabled: boolean, n
   return { nota, dias: day - diaLocal(new Date(nota.created_at)), memory };
 }
 
-export function MemoryActions({ account, memory, quote }: { account: string; memory: Memory; quote: string }) {
+export function MemoryActions({ account, memory, quote, passage }: { account: string; memory: Memory; quote: string; passage?: string }) {
   const { locale, tr } = useLanguage();
   const router = useRouter();
+  const [expanded, setExpanded] = useState(false);
   const [useful, setUseful] = useState(memory.useful);
   const [status, setStatus] = useState<"idle" | "busy" | "error">("idle");
 
@@ -79,11 +81,19 @@ export function MemoryActions({ account, memory, quote }: { account: string; mem
 
   return <div className="memory-actions">
     <button className="action action-primary" onClick={reflect}>{tr("Keep reflecting")}</button>
-    <div role="group" aria-label={tr("Was this helpful?")}>
-      {tr("Was this helpful?")}
-      {[true, false].map(value => <button key={String(value)} aria-pressed={useful === value}
-        disabled={status === "busy"} onClick={() => rate(value)}>{tr(value ? "Yes" : "No")}</button>)}
+    <button className="memory-toggle" aria-expanded={expanded} aria-controls="memory-context"
+      onClick={() => setExpanded(!expanded)}>
+      {tr(expanded ? "Hide context" : "Show context")} <Icon nome="seta" />
+    </button>
+    <div id="memory-context" hidden={!expanded}>
+      {passage && <p className="memory-passage">{passage}</p>}
+      <p>{memory.context}</p>
+      <div role="group" aria-label={tr("Was this helpful?")}>
+        {tr("Was this helpful?")}
+        {[true, false].map(value => <button key={String(value)} aria-pressed={useful === value}
+          disabled={status === "busy"} onClick={() => rate(value)}>{tr(value ? "Yes" : "No")}</button>)}
+      </div>
+      {status === "error" && <p role="alert">{tr("Could not save your feedback. Try again.")}</p>}
     </div>
-    {status === "error" && <p role="alert">{tr("Could not save your feedback. Try again.")}</p>}
   </div>;
 }

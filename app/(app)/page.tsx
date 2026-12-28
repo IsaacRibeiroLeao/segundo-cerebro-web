@@ -436,7 +436,7 @@ export default function Hoje() {
             </p>
           </div>}
         </section>
-        {notas && <section className="panel daily-memory">
+        {notas && <section className={smart ? "panel daily-memory smart-memory" : "panel daily-memory"}>
           <svg className="sprig" viewBox="0 0 110 140" fill="none" stroke="currentColor" aria-hidden="true">
             <path d="M4 139Q76 95 92 24M32 118Q26 96 14 89Q13 108 32 118M50 100Q68 81 91 88Q75 100 50 100M62 84Q42 72 45 49Q59 58 62 84M76 59Q86 45 107 44Q97 60 76 59M86 37Q79 14 101 2Q101 22 86 37M23 125Q50 111 74 123Q55 133 23 125" />
           </svg>
@@ -446,17 +446,21 @@ export default function Hoje() {
             </svg>
             {tr("To remember today")} {smart && <small className="memory-pro">Pro</small>}
           </h2>
-          {memoria ? <>
+          {smart ? <>
+            <blockquote>“{smart.nota.conteudo.trim()}”</blockquote>
+            <div className="memory-meta">
+              <span>{smart.dias === 1 ? tr("Yesterday") : tr("{days} days ago").replace("{days}", String(smart.dias))}</span>
+              <Link href={`/notas#${smart.nota.id}`}>{tr("Open note →")}</Link>
+            </div>
+            <p className="memory-question">{smart.memory.question}</p>
+            <MemoryActions key={smart.memory.day + smart.nota.id} account={account}
+              memory={smart.memory} quote={smart.nota.conteudo.trim()}
+              passage={passagem ? passagem.rotulo + (passagem.sugerida ? ` (${tr("suggested")})` : "") : undefined} />
+          </> : memoria ? <>
             <p>{memoria.dias === 1 ? tr("Yesterday you wrote…") : tr("{days} days ago you wrote…").replace("{days}", String(memoria.dias))}</p>
             <blockquote>“{memoria.nota.conteudo.trim()}”</blockquote>
             {passagem && <p>{passagem.rotulo}{passagem.sugerida && ` (${tr("suggested")})`}</p>}
-            {smart && <div className="memory-insight">
-              <p>{smart.memory.context}</p>
-              <p>{smart.memory.question}</p>
-            </div>}
             <Link href={`/notas#${memoria.nota.id}`}>{tr("Revisit reflection")} <Icon nome="avancar" /></Link>
-            {smart && <MemoryActions key={smart.memory.day + smart.nota.id} account={account}
-              memory={smart.memory} quote={smart.nota.conteudo.trim()} />}
           </> : <>
             <p>{tr(firstReflection ? "Welcome to Second Brain!" : "Your reflection is saved.")}</p>
             <p className="memory-welcome">{tr(firstReflection ? "Write your first reflection. We’ll help you remember it." : "Come back tomorrow to revisit what you wrote today.")}</p>
